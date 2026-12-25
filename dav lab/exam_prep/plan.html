@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAV Exam Checklist</title>
+<meta name="description" content="Tick-off study schedule for the DAV lab exam: Power BI, MultiIndex, JSON (Lab 6) and HTML scraping.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--card:#fff;--line:#e4e1d8;--accent:#1f5f8b;--hi:#e8f1f8;
+--done:#2f7d4f;--done-bg:#eaf5ee;--warn:#fdf0dc;--bar:#e4e1d8;--code:#f4f2ec}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;
+--line:#33363c;--accent:#7cb7e6;--hi:#1d2c38;--done:#6fcf97;--done-bg:#1b2b22;--warn:#3a2f1a;--bar:#33363c;--code:#202328}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--hi:#1d2c38;
+--done:#6fcf97;--done-bg:#1b2b22;--warn:#3a2f1a;--bar:#33363c;--code:#202328}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:24px 16px 90px}
+h1{font-size:1.75rem;margin:0 0 .15em;line-height:1.2}
+.sub{color:var(--muted);margin:0 0 1.2em}
+h2{font-size:1.3rem;margin:2em 0 .3em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2 .count{font-size:.85rem;color:var(--muted);font-weight:500}
+.sticky{position:sticky;top:0;background:var(--bg);padding:10px 0 8px;z-index:5;border-bottom:1px solid var(--line)}
+.track{background:var(--bar);border-radius:99px;height:12px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--done);transition:width .3s}
+.prog-row{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:5px;font-variant-numeric:tabular-nums}
+.block{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.block-head{display:flex;gap:12px;align-items:baseline;padding:12px 16px;background:var(--hi);flex-wrap:wrap}
+.time{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.block-title{font-weight:600}
+.files{font-size:.85rem;color:var(--muted)}
+ul.tasks{list-style:none;margin:0;padding:6px 8px 10px}
+ul.tasks li{padding:6px 8px;border-radius:8px}
+ul.tasks li.done{background:var(--done-bg)}
+ul.tasks li.done > label > span.t{text-decoration:line-through;color:var(--muted)}
+label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--done)}
+.why{display:block;font-size:.88rem;color:var(--muted);margin-top:2px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:13px;margin:6px 0}
+details{margin:4px 0 2px 30px;font-size:.9rem}
+summary{cursor:pointer;color:var(--accent)}
+.note{background:var(--warn);border-radius:10px;padding:12px 16px;margin:1em 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .lbl{color:var(--muted);font-size:.85rem}.big{font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.prob{display:grid;grid-template-columns:100px 1fr 48px;gap:10px;align-items:center;margin:7px 0;font-variant-numeric:tabular-nums}
+.prob .track{height:12px}.prob .fill{background:var(--accent)}
+a{color:var(--accent)}
+button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.tbl{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>DAV Exam Checklist</h1>
+<p class="sub">Exam Wednesday 8:30 · Topics: <strong>Power BI · Pandas basics + cleaning · MultiIndex (Lab 4) · Scraping a downloaded HTML file (Lab 1 = Playwright) · JSON (Lab 6)</strong> · no Spark</p>
+
+<div class="sticky">
+  <div class="prog-row"><span><strong>Overall progress</strong></span><span id="ptext">0 / 0</span></div>
+  <div class="track"><div class="fill" id="pfill"></div></div>
+</div>
+
+<div class="note"><strong>How to use:</strong> do the blocks in order and tick each box when its <em>"done when"</em> is true, not when you've just read it. Ticks are saved in this browser, so open this same file each time. If you fall behind, skip the tasks marked <strong>(optional)</strong>. Don't cut sleep.</div>
+
+<h2>Your files <span class="count">D:\dav lab\exam_prep\</span></h2>
+<div class="block"><ul class="tasks" style="padding:10px 16px">
+<li><a href="0_pandas_cleaning.html">0_pandas_cleaning</a> (.ipynb / .html): <strong>new</strong>. Pandas basics + the 8-step cleaning recipe (duplicates, types, text, missing, outliers, new columns, groupby, merge, save)</li>
+<li><a href="1_lab4_multiindex.html">1_lab4_multiindex</a> (.ipynb to run, .html to read): Lab 4 with every function, parameter and variant explained</li>
+<li><a href="2_lab6_json.html">2_lab6_json</a>: Lab 6. Works offline with a given .json file, and online with <code>requests</code></li>
+<li><a href="3_scraping_html.html">3_scraping_html</a>: downloaded HTML file: Playwright (part C, what Lab 1 used) + BeautifulSoup backup, tables, nested reviews, several pages</li>
+<li><a href="4_powerbi.html">4_powerbi.html</a>: every Power BI click, DAX formula and written-answer template</li>
+<li><a href="mock_paper/paper.html">mock_paper/paper.html</a>: <strong>new</strong>. 2-hour mock exam (100 marks) + my_answers.ipynb + SOLUTIONS_open_after (open only after)</li>
+<li><a href="cheatsheet.html">cheatsheet.html</a>: one page for Wednesday morning</li>
+<li><code>practice_retail.xlsx</code>: messy practice data for Power BI if you don't have <code>Retail_Sales_Data.xlsx</code></li>
+</ul></div>
+
+<!-- ========================= MONDAY ========================= -->
+<h2>Monday evening <span class="count" data-count="mon"></span></h2>
+
+<div class="block" data-day="mon">
+  <div class="block-head"><span class="time">6:00–6:15</span><span class="block-title">Setup</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="m-setup1"><span class="t">Open <strong>Command Prompt</strong> and run: <code>pip install notebook beautifulsoup4 requests lxml openpyxl</code><span class="why">Jupyter and BeautifulSoup are NOT installed on your PC yet. Done when it says "Successfully installed".</span></span></label></li>
+    <li><label><input type="checkbox" data-id="m-setup2"><span class="t">Run <code>cd /d "D:\dav lab\exam_prep"</code> then <code>jupyter notebook</code><span class="why">Done when the browser shows your exam_prep files.</span></span></label></li>
+  </ul>
+</div>
+
+<div class="block" data-day="mon">
+  <div class="block-head"><span class="time">6:15–7:45</span><span class="block-title">Lab 4 MultiIndex: run and understand</span><span class="files">1_lab4_multiindex.ipynb</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="m-l4-0"><span class="t">Task 0 + A1–A4: run each cell, read its Situation/Functions box<span class="why">Done when you can say out loud what <code>groupby().agg(Name=('col','sum'))</code> and <code>from_product</code> + <code>reindex</code> do.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="m-l4-b"><span class="t">Task B: change <code>'Germany'</code> → <code>'France'</code>, <code>'2010-12'</code> → <code>'2011-01'</code>, re-run<span class="why">Done when you know which of <code>.loc</code> / <code>idx[...]</code> / <code>.xs</code> fits each case (see the table in Task B).</span></span></label></li>
+    <li><label><input type="checkbox" data-id="m-l4-c"><span class="t">Task C: see the <code>UnsortedIndexError</code> and fix it with <code>sort_index()</code><span class="why">Done when you can write the one-line "why" comment from memory.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="m-l4-d"><span class="t">Task D: <code>unstack</code> / <code>stack</code> / <code>pivot_table(margins=True)</code> / <code>melt</code></span></label></li>
+    <li><label><input type="checkbox" data-id="m-l4-e"><span class="t">Task E: multi-level columns, <code>xs(axis=1)</code>, flatten names</span></label></li>
+    <li><label><input type="checkbox" data-id="m-l4-f"><span class="t">Task F + G: <code>transform('sum')</code> share, <code>idxmax</code>, top-2 IndexSlice<span class="why">F3 is the "payoff" task. Make sure you understand transform vs agg.</span></span></label></li>
+  </ul>
+</div>
+
+<div class="block" data-day="mon">
+  <div class="block-head"><span class="time">7:45–8:15</span><span class="block-title">Lab 4 self-test (no peeking until you've tried)</span><span class="files">new cells at the bottom of the same notebook</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="m-q1"><span class="t">Q1: total Quantity per Month for France only</span></label>
+      <details><summary>answer</summary><pre>df_clean[df_clean['Country'] == 'France'].groupby('Month')['Quantity'].sum()</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-q2"><span class="t">Q2: rows for products 22633 and 22752, month 2011-01, every country (one <code>.loc</code>)</span></label>
+      <details><summary>answer</summary><pre>summary = summary.sort_index()
+summary.loc[idx[:, ['22633', '22752'], '2011-01'], :]</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-q3"><span class="t">Q3: wide table of TotalQty with months as columns, empty cells = 0</span></label>
+      <details><summary>answer</summary><pre>summary['TotalQty'].unstack('Month', fill_value=0)</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-q4"><span class="t">Q4: each row's % of its <em>country's</em> total revenue (all months)</span></label>
+      <details><summary>answer</summary><pre>summary['CountryShare'] = summary['TotalRevenue'] / summary.groupby(level='Country')['TotalRevenue'].transform('sum') * 100</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-q5"><span class="t">Q5: which country had the highest revenue in 2011-01?</span></label>
+      <details><summary>answer</summary><pre>summary.xs('2011-01', level='Month').groupby(level='Country')['TotalRevenue'].sum().idxmax()</pre></details></li>
+  </ul>
+</div>
+
+<div class="block" data-day="mon">
+  <div class="block-head"><span class="time">8:15–8:40</span><span class="block-title">Dinner break: away from the screen</span></div>
+</div>
+
+<div class="block" data-day="mon">
+  <div class="block-head"><span class="time">8:40–9:30</span><span class="block-title">Pandas basics + cleaning: run, then self-test</span><span class="files">0_pandas_cleaning.ipynb</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="m-pc1"><span class="t">Run Tasks 1–6 (look, select/filter, column names, duplicates, types, text)<span class="why">Done when you can explain why <code>errors='coerce'</code> is used and what <code>value_counts(dropna=False)</code> shows.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="m-pc2"><span class="t">Run Tasks 7–12 (missing, invalid/outliers, new columns, groupby, merge + save, cleaning report)<span class="why">Remember: always assign back, <code>df['c'] = df['c'].fillna(...)</code>. <code>inplace=True</code> on a column does nothing in new pandas.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="m-pc3"><span class="t">Write the 8-step recipe (top of the notebook) on paper from memory</span></label></li>
+    <li><label><input type="checkbox" data-id="m-c1"><span class="t">Q1: % of students in each city</span></label>
+      <details><summary>answer</summary><pre>(df['city'].value_counts(normalize=True) * 100).round(1)</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-c2"><span class="t">Q2: names of students who passed AND are from Lahore</span></label>
+      <details><summary>answer</summary><pre>df.loc[(df['result'] == 'Pass') &amp; (df['city'] == 'Lahore'), 'name']</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-c3"><span class="t">Q3: fill missing join dates with the earliest join date</span></label>
+      <details><summary>answer</summary><pre>df['joined'] = df['joined'].fillna(df['joined'].min())</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-c4"><span class="t">Q4: average fee per province, highest first</span></label>
+      <details><summary>answer</summary><pre>df.groupby('province')['fee'].mean().sort_values(ascending=False)</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-c5"><span class="t">Q5: turn a price column like <code>'Rs 1,200'</code> into numbers</span></label>
+      <details><summary>answer</summary><pre>df['price'] = pd.to_numeric(df['price'].str.replace(r'[^0-9.]', '', regex=True), errors='coerce')</pre></details></li>
+  </ul>
+</div>
+
+<div class="block" data-day="mon">
+  <div class="block-head"><span class="time">9:30–10:20</span><span class="block-title">Lab 6 JSON: run and learn the recursion</span><span class="files">2_lab6_json.ipynb</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="m-l6-1"><span class="t">Run all cells. Note the "Request error → loaded local file" message: that's what happens in an exam with no internet</span></label></li>
+    <li><label><input type="checkbox" data-id="m-l6-2"><span class="t">Read <code>describe_keys</code>: <code>.items()</code>, <code>type(v).__name__</code>, <code>isinstance</code></span></label></li>
+    <li><label><input type="checkbox" data-id="m-l6-3"><span class="t">Type <code>extract_all_keys</code> from memory in a new cell, <strong>3 times</strong><span class="why">Remember the 3 cases: dict → add keys + recurse into values · list → recurse into items · else → nothing. Done when the 3rd attempt works with no peeking.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="m-l6-4"><span class="t"><code>json_normalize(..., sep='_')</code>, safe column selection, Task 4 filter with <code>isin</code> + <code>&amp;</code>, groupby summary, <code>to_csv</code></span></label></li>
+  </ul>
+</div>
+
+<div class="block" data-day="mon">
+  <div class="block-head"><span class="time">10:20–10:50</span><span class="block-title">Lab 6 self-test</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="m-j1"><span class="t">Q1: average age per country from the users DataFrame</span></label>
+      <details><summary>answer</summary><pre>df.groupby('location_country')['dob_age'].mean()</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-j2"><span class="t">Q2: list every <code>username</code> anywhere in the JSON (recursion)</span></label>
+      <details><summary>answer</summary><pre>find_values(data10, 'username')</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-j3"><span class="t">Q3: average review rating per product title</span></label>
+      <details><summary>answer</summary><pre>rv = pd.json_normalize(pdata['products'], record_path='reviews', meta=['title'])
+rv.groupby('title')['rating'].mean()</pre></details></li>
+    <li><label><input type="checkbox" data-id="m-j4"><span class="t">Q4: products with price between 10 and 600, sorted by rating (high first)</span></label>
+      <details><summary>answer</summary><pre>prod[prod['price'].between(10, 600)].sort_values('rating', ascending=False)</pre></details></li>
+  </ul>
+</div>
+
+<div class="block" data-day="mon">
+  <div class="block-head"><span class="time">10:50–11:00</span><span class="block-title">Wind down</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="m-end"><span class="t">Read <code>cheatsheet.html</code> sections 0–2 once, then <strong>sleep by 11</strong></span></label></li>
+  </ul>
+</div>
+
+<!-- ========================= TUESDAY ========================= -->
+<h2>Tuesday night: the big session <span class="count" data-count="tue"></span></h2>
+<div class="note"><strong>Starting 5:00 pm.</strong> Hard work until 1:00, then <strong>sleep 1:00–7:00</strong>. Six hours of sleep is when today's practice gets stored: recall and typing accuracy are what the exam tests. If you still choose to go later, <strong>2:00 is the absolute latest</strong>. Don't pull an all-nighter.</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">5:00–5:15</span><span class="block-title">Setup</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="t-setup"><span class="t">Jupyter opens (<code>cd /d "D:\dav lab\exam_prep"</code> → <code>jupyter notebook</code>), Power BI opens<span class="why">If Jupyter is missing: <code>pip install notebook beautifulsoup4 requests lxml openpyxl</code></span></span></label></li>
+  </ul>
+</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">5:15–6:45</span><span class="block-title">Power BI hands-on (Lab 5)</span><span class="files">4_powerbi.html + practice_retail.xlsx</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="t-pb1"><span class="t">Import, save the .pbix, column quality / distribution / profile (entire data set)</span></label></li>
+    <li><label><input type="checkbox" data-id="t-pb2"><span class="t">Power Query: rename, types, remove InternalNotes, duplicates, null → Unknown, Trim + Capitalize Region, filters &gt; 0, conditional column<span class="why">Done when Region has 4 values and the row count is 200.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="t-pb3"><span class="t">Reference queries → Dim_Product, Dim_Region → Close &amp; Apply → card check<span class="why">Retail_Sales_Data: <strong>105,932.52</strong>. practice_retail: <strong>146,070.40</strong>.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="t-pb4"><span class="t">Dim_Date DAX table, sort Month by Month Number, mark as date table, relationships (1:*, single)</span></label></li>
+    <li><label><input type="checkbox" data-id="t-pb5"><span class="t">Measures: Total Sales, Total Profit, Profit Margin (%), Order Count</span></label></li>
+    <li><label><input type="checkbox" data-id="t-pb6"><span class="t">Visuals: column, line (Jan→Dec), bar, card, slicer, matrix, with titles + data labels</span></label></li>
+  </ul>
+</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">6:45–7:00</span><span class="block-title">Break</span></div>
+</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">7:00–7:45</span><span class="block-title">Speed redo from BLANK cells: cleaning + Lab 4</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="t-r1"><span class="t">Cleaning recipe on <code>students.csv</code>: names, duplicates, to_numeric, text, fillna, invalid values, save<span class="why">From memory. Check against 0_pandas_cleaning only after you finish.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="t-l4-1"><span class="t">Lab 4 Task 0: load with encoding + dtype, dates, Month, df_clean, Revenue</span></label></li>
+    <li><label><input type="checkbox" data-id="t-l4-2"><span class="t">groupby → agg → sort_index; from_product + reindex</span></label></li>
+    <li><label><input type="checkbox" data-id="t-l4-3"><span class="t">loc / tuple / IndexSlice / xs</span></label></li>
+    <li><label><input type="checkbox" data-id="t-l4-6"><span class="t">transform share + unstack(fill_value=0) + pivot_table(margins=True)</span></label></li>
+  </ul>
+</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">7:45–8:30</span><span class="block-title">Speed redo: scraping + JSON</span><span class="files">3_scraping_html + 2_lab6_json</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="t-sc"><span class="t"><strong>Playwright</strong> on a local file (part C): <code>Path(...).resolve().as_uri()</code>, popup in try/except, screenshot, extract<span class="why">In Jupyter: <code>async_playwright</code> + <code>await</code>.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="m-s1"><span class="t">BeautifulSoup backup (part B) with the <code>text_of</code> helper</span></label></li>
+    <li><label><input type="checkbox" data-id="t-l6-2"><span class="t"><code>extract_all_keys</code> from memory, plus <code>json_normalize(record_path=, meta=)</code></span></label></li>
+  </ul>
+</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">8:30–9:00</span><span class="block-title">Dinner, away from the screen</span></div>
+</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">9:00–11:00</span><span class="block-title">MOCK PAPER: 2 hours, timed, nothing open</span><span class="files">mock_paper\</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="mk-0"><span class="t">Open <code>mock_paper\paper.html</code> + <code>mock_paper\my_answers.ipynb</code>, press <strong>Start</strong> on the timer</span></label></li>
+    <li><label><input type="checkbox" data-id="mk-e"><span class="t">Section E: Power BI (25 min)</span></label></li>
+    <li><label><input type="checkbox" data-id="mk-c"><span class="t">Section C: cleaning (20 min)</span></label></li>
+    <li><label><input type="checkbox" data-id="mk-d"><span class="t">Section D: MultiIndex (25 min)</span></label></li>
+    <li><label><input type="checkbox" data-id="mk-a"><span class="t">Section A: JSON (25 min)</span></label></li>
+    <li><label><input type="checkbox" data-id="mk-b"><span class="t">Section B: scraping (25 min)</span></label></li>
+  </ul>
+</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">11:00–11:15</span><span class="block-title">Break: walk, water</span></div>
+</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">11:15–12:15</span><span class="block-title">Mark yourself</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="mk-m1"><span class="t">Open <code>SOLUTIONS_open_after.html</code>, compare with every <strong>✔ check value</strong>, and give marks<span class="why">Full marks = number matches + runs. Half = right method, wrong number.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="mk-m2"><span class="t">Write down your score /100 (÷4 = /25) and the list of questions you lost marks on</span></label></li>
+  </ul>
+</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">12:15–1:00</span><span class="block-title">Fix weak spots</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="mk-f1"><span class="t">Redo every lost question from a blank cell, without looking</span></label></li>
+    <li><label><input type="checkbox" data-id="mk-f2"><span class="t">Read the cheat sheet once</span></label></li>
+  </ul>
+</div>
+
+<div class="block" data-day="tue">
+  <div class="block-head"><span class="time">1:00</span><span class="block-title">Sleep (alarm 7:00)</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="t-end"><span class="t">Pack charger, ID and water. Lights off</span></label></li>
+  </ul>
+</div>
+
+<!-- ========================= WEDNESDAY ========================= -->
+<h2>Wednesday <span class="count" data-count="wed"></span></h2>
+<div class="block" data-day="wed">
+  <div class="block-head"><span class="time">Morning</span><span class="block-title">Before and during the exam</span></div>
+  <ul class="tasks">
+    <li><label><input type="checkbox" data-id="w-1"><span class="t">7:00 wake → 7:30–8:00 cheat sheet + your list of lost-mark questions</span></label></li>
+    <li><label><input type="checkbox" data-id="w-2"><span class="t">First cell in the exam: <code>import pandas as pd, numpy as np, json</code> + <code>from playwright.async_api import async_playwright</code><span class="why">If Playwright fails (browser not installed), use BeautifulSoup and write a comment saying why.</span></span></label></li>
+    <li><label><input type="checkbox" data-id="w-3"><span class="t">Order: Power BI → cleaning/MultiIndex → JSON → scraping. Save (Ctrl+S) often</span></label></li>
+    <li><label><input type="checkbox" data-id="w-4"><span class="t">Stuck for more than 5 minutes? Write the idea as a <code># comment</code>, print something, and move on</span></label></li>
+  </ul>
+</div>
+
+<!-- ========================= SCORE ========================= -->
+<h2>Score estimate (out of 25)</h2>
+<div class="note"><strong>Rough estimate, not a prediction.</strong> There are no past papers and I don't know the marking scheme. It assumes the exam resembles Labs 1, 4, 5 and 6 and that you complete most of this checklist, especially the blank-notebook sessions and the mock. Dropping Spark removed the biggest risk (Spark not working on the lab PC).</div>
+<div class="kpis">
+  <div class="kpi"><div class="lbl">Most likely if checklist ≥ 80% done</div><div class="big">17–21</div></div>
+  <div class="kpi"><div class="lbl">If you only read, no typing</div><div class="big">11–15</div></div>
+  <div class="kpi"><div class="lbl">Biggest remaining risk</div><div style="font-weight:600;margin-top:6px">A question combining steps in a way not shown in the labs</div></div>
+</div>
+<div class="kpi" style="margin-top:12px">
+  <div class="prob"><span>≥ 12 / 25</span><div class="track"><div class="fill" style="width:90%"></div></div><span>~90%</span></div>
+  <div class="prob"><span>≥ 15 / 25</span><div class="track"><div class="fill" style="width:75%"></div></div><span>~75%</span></div>
+  <div class="prob"><span>≥ 18 / 25</span><div class="track"><div class="fill" style="width:55%"></div></div><span>~55%</span></div>
+  <div class="prob"><span>≥ 21 / 25</span><div class="track"><div class="fill" style="width:30%"></div></div><span>~30%</span></div>
+  <div class="prob"><span>25 / 25</span><div class="track"><div class="fill" style="width:5%"></div></div><span>~5%</span></div>
+</div>
+<div class="block tbl" style="margin-top:12px"><table>
+<tr><th>Topic</th><th>Confidence after plan</th><th>Why</th></tr>
+<tr><td>Power BI</td><td>High</td><td>Fixed clicks, practised twice (lab + mock), answer templates ready</td></tr>
+<tr><td>JSON (Lab 6)</td><td>High</td><td>Short code, works offline with a file, recursion practised 3+ times</td></tr>
+<tr><td>Scraping HTML file</td><td>Medium–High</td><td>Only the selectors change; safe helper prevents crashes</td></tr>
+<tr><td>Pandas cleaning</td><td>High</td><td>Same 8-step recipe every time; most steps are one line</td></tr>
+<tr><td>MultiIndex</td><td>Medium–High</td><td>Hardest topic; covered by template + self-test + blank-notebook redo</td></tr>
+</table></div>
+
+<p style="margin-top:2em"><button id="reset">Reset all ticks</button></p>
+</main>
+
+<script>
+(function () {
+  var KEY = 'dav-exam-checklist-v2';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox][data-id]'));
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function refresh() {
+    var done = 0;
+    boxes.forEach(function (b) {
+      b.checked = !!state[b.dataset.id];
+      b.closest('li').classList.toggle('done', b.checked);
+      if (b.checked) done++;
+    });
+    document.getElementById('ptext').textContent = done + ' / ' + boxes.length + ' tasks';
+    document.getElementById('pfill').style.width = (boxes.length ? done / boxes.length * 100 : 0) + '%';
+    ['mon', 'tue', 'wed'].forEach(function (d) {
+      var all = document.querySelectorAll('[data-day="' + d + '"] input[type=checkbox]');
+      var n = 0; all.forEach(function (b) { if (b.checked) n++; });
+      var el = document.querySelector('[data-count="' + d + '"]');
+      if (el) el.textContent = n + ' / ' + all.length + ' done';
+    });
+  }
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () { state[b.dataset.id] = b.checked; save(); refresh(); });
+  });
+  document.getElementById('reset').addEventListener('click', function () { state = {}; save(); refresh(); });
+  refresh();
+})();
+</script>
+</body>
+</html>

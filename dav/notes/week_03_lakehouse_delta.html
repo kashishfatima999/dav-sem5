@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 05 — Lakehouse and Delta Lake · DAV Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622;
+    --bg-2:#0e1c2b;
+    --surface:#122536;
+    --surface-2:#173049;
+    --line:#24435f;
+    --text:#e9eef2;
+    --text-dim:#8fa4b5;
+    --teal:#4fb8ae;
+    --teal-dim:#2c5c58;
+    --bronze:#b3814b;
+    --silver:#b9c3cb;
+    --gold:#d9a441;
+    --danger:#e0685a;
+    --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 90px;}
+  h1,h2,h3,h4{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+
+  /* Masthead */
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--bg);background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));
+    padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap;
+  }
+  .brand h1{font-size:28px;line-height:1.2;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:4px;max-width:640px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:28px 0;opacity:.55;}
+  .crumbs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px;letter-spacing:.02em;}
+  .crumbs a{color:var(--teal);text-decoration:none;}
+  .crumbs a:hover{text-decoration:underline;}
+
+  /* Table of contents */
+  .toc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:16px 20px;margin-bottom:8px;}
+  .toc h4{font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-weight:500;letter-spacing:.04em;margin-bottom:10px;}
+  .toc ol{margin:0;padding-left:20px;color:var(--text-dim);font-size:14.5px;}
+  .toc li{margin:5px 0;}
+  .toc a{color:var(--text);text-decoration:none;}
+  .toc a:hover{color:var(--teal);}
+
+  /* Section shells */
+  section.block{margin-top:44px;scroll-margin-top:18px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--bg);
+    background:var(--teal);padding:3px 8px;border-radius:3px;font-weight:600;
+  }
+  .sec-head h2{font-size:23px;}
+  .sec-head .sub{color:var(--text-dim);font-size:13.5px;width:100%;margin-top:2px;}
+  .block h3{font-size:19px;margin:30px 0 10px;color:var(--text);}
+  .block h4{font-size:15.5px;margin:20px 0 8px;color:var(--teal);}
+  .block p{font-size:15px;color:#cfdae3;margin:10px 0;}
+  .block ul,.block ol{font-size:15px;color:#cfdae3;padding-left:22px;margin:10px 0;}
+  .block li{margin:6px 0;}
+  .block strong{color:var(--text);}
+  .block em{color:var(--silver);font-style:italic;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:3px;color:#a8e0d8;}
+
+  /* Callouts */
+  .callout{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--surface);
+    border-radius:var(--radius);padding:14px 18px;margin:18px 0;font-size:14.5px;color:#cfdae3;}
+  .callout .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;
+    color:var(--teal);margin-bottom:6px;font-weight:600;}
+  .callout p{margin:6px 0;font-size:14.5px;}
+  .callout.exam{border-left-color:var(--gold);}
+  .callout.exam .lbl{color:var(--gold);}
+  .callout.trap{border-left-color:var(--danger);}
+  .callout.trap .lbl{color:var(--danger);}
+  .callout.key{border-left-color:var(--success);}
+  .callout.key .lbl{color:var(--success);}
+
+  /* Concept cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;border-top:3px solid var(--teal);}
+  .card.bronze{border-top-color:var(--bronze);}
+  .card.silver{border-top-color:var(--silver);}
+  .card.gold{border-top-color:var(--gold);}
+  .card h4{margin:0 0 6px;font-size:16px;color:var(--text);font-family:'Source Serif 4',Georgia,serif;}
+  .card p{margin:0;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:.05em;display:block;margin-bottom:8px;}
+
+  /* Tables */
+  .tbl-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;min-width:460px;}
+  table.breakdown th,table.breakdown td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.breakdown thead th{color:var(--text-dim);font-weight:600;font-size:12px;background:var(--bg-2);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;text-transform:uppercase;}
+  table.breakdown tbody tr:last-child td{border-bottom:none;}
+  table.breakdown tbody tr:nth-child(even){background:rgba(23,48,73,0.35);}
+  table.breakdown td strong{color:var(--text);}
+
+  /* Diagrams */
+  pre.diagram{
+    background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--silver);
+    border-radius:var(--radius);padding:16px 18px;overflow-x:auto;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;color:#b7cbd8;margin:18px 0;
+  }
+  .svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:18px 0;overflow-x:auto;}
+  .svg-wrap svg{display:block;width:100%;height:auto;min-width:430px;}
+  .fig-cap{font-size:12.5px;color:var(--text-dim);margin-top:8px;font-style:italic;}
+
+  /* Code blocks */
+  .code-block{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);}
+  .code-block .code-head{
+    background:var(--surface-2);padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--text-dim);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .code-block .code-head .lang{color:var(--gold);font-weight:600;}
+  .code-block pre{margin:0;padding:15px 18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;
+    font-size:12.8px;line-height:1.62;color:#d6e3ec;}
+  .code-block pre .c{color:#6f8a9c;font-style:italic;}
+  .code-block pre .k{color:#d9a441;}
+  .code-block pre .s{color:#7fd3a4;}
+  .code-block pre .f{color:#6fc9de;}
+  .code-block pre .n{color:#e0968a;}
+  .code-note{font-size:13.5px;color:var(--text-dim);margin:-8px 0 18px;padding-left:12px;border-left:2px solid var(--line);}
+
+  /* Line-by-line breakdown */
+  ol.linebreak{list-style:none;padding-left:0;}
+  ol.linebreak li{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;margin:8px 0;font-size:14px;color:#cfdae3;
+  }
+  ol.linebreak li code{background:var(--bg);}
+
+  /* Flashcards */
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0;}
+  .fcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;min-height:126px;display:flex;flex-direction:column;justify-content:center;
+    transition:border-color .12s ease, transform .12s ease, background .12s ease;position:relative;
+  }
+  .fcard:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+  .fcard .fq{font-size:15px;font-weight:600;line-height:1.45;padding-right:36px;}
+  .fcard .fa{font-size:14px;color:#bfeee4;line-height:1.5;}
+  .fcard .fa .term{color:var(--success);font-family:'IBM Plex Mono',monospace;font-size:12px;display:block;margin-bottom:6px;letter-spacing:.03em;}
+  .fcard .flip-hint{position:absolute;top:10px;right:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.65;}
+  .fcard.flipped{background:var(--surface-2);border-color:var(--teal-dim);}
+  .flash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+
+  /* Quiz */
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px;}
+  .q-text{font-size:16px;line-height:1.5;margin-bottom:16px;font-weight:600;}
+  .q-text .qn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option{
+    display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);font-size:14.5px;color:#cfdae3;
+    transition:border-color .1s ease, background .1s ease;
+  }
+  .option:hover{border-color:var(--teal-dim);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option.disabled{cursor:default;}
+  .feedback{margin-top:16px;padding:13px 16px;border-radius:var(--radius);font-size:14px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:120px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;
+    border:1px solid var(--line);color:var(--text-dim);letter-spacing:.02em;display:inline-block;
+  }
+  .badge.t{border-color:var(--teal-dim);color:var(--teal);}
+  .badge.g{border-color:var(--bronze);color:#e0be8b;}
+  .badge.d{border-color:rgba(224,104,90,.5);color:var(--danger);}
+
+  /* Collapsible answer keys */
+  .qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;}
+  .qa > .qa-q{
+    padding:15px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;
+    font-size:15px;font-weight:600;line-height:1.5;background:var(--surface);
+    transition:background .12s ease;
+  }
+  .qa > .qa-q:hover{background:var(--surface-2);}
+  .qa > .qa-q .chev{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:13px;flex:0 0 auto;transition:transform .15s ease;margin-top:2px;}
+  .qa.open > .qa-q .chev{transform:rotate(90deg);}
+  .qa > .qa-q .marks{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:400;flex:0 0 auto;
+  }
+  .qa-a{display:none;padding:2px 18px 18px;border-top:1px solid var(--line);background:var(--bg-2);}
+  .qa.open .qa-a{display:block;}
+  .qa-a .model{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--success);
+    margin:14px 0 8px;font-weight:600;
+  }
+  .qa-a p,.qa-a li{font-size:14.5px;color:#cfdae3;}
+  .qa-a h4{font-size:15px;margin:16px 0 6px;color:var(--teal);}
+
+  /* Buttons */
+  button.primary{
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;
+    font-weight:700;font-size:14px;padding:10px 18px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    font-size:13px;padding:8px 15px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+
+  /* Score box */
+  .score-block{display:flex;align-items:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+  .score-circle{
+    width:104px;height:104px;border-radius:50%;flex:0 0 104px;
+    background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-circle .inner{width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;}
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.03em;}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;}
+  .score-meta strong{color:var(--text);}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--text-dim);font-size:12.5px;text-align:center;line-height:1.7;}
+  footer a{color:var(--teal);text-decoration:none;}
+
+  .totop{position:fixed;right:18px;bottom:18px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s ease;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);border-radius:var(--radius);
+    padding:8px 13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .totop.show{opacity:1;pointer-events:auto;}
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 80px;}
+    .brand h1{font-size:23px;}
+    .sec-head h2{font-size:20px;}
+    .code-block pre{font-size:12px;}
+  }
+  @media print{
+    body{background:#fff;color:#000;}
+    .qa-a{display:block !important;}
+    .totop{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="DAV_00_Index.html">DAV Study Hub</a> &nbsp;/&nbsp; Module 05 &nbsp;/&nbsp; Week 3</div>
+
+<div class="brand"><span class="mark">MODULE 05</span><h1>Warehouse &rarr; Lake &rarr; Lakehouse</h1></div>
+<p class="tagline">The evolution of analytical storage, ACID versus BASE, and the internals of a Delta table &mdash; the <code>_delta_log</code>, JSON commits, Parquet checkpoints, MVCC, tombstones, <code>VACUUM</code> and <code>OPTIMIZE</code>.</p>
+
+<div class="divider"></div>
+
+<div class="toc">
+  <h4>IN THIS MODULE</h4>
+  <ol>
+    <li><a href="#s1">Core conceptual notes</a> &mdash; the three architectures, Delta features, anatomy, protocol, MVCC</li>
+    <li><a href="#s2">Coding templates</a> &mdash; Delta DDL/DML, time travel, OPTIMIZE, VACUUM, schema evolution</li>
+    <li><a href="#s3">Active-recall flashcards</a> &mdash; 24 cards</li>
+    <li><a href="#s4">Interactive quiz</a> &mdash; 18 MCQs in DAV Quiz 2 style</li>
+    <li><a href="#s5">Past-paper practice</a> &mdash; model answers + failure scenarios</li>
+  </ol>
+</div>
+
+<div class="callout exam">
+  <span class="lbl">PAST-PAPER SIGNAL</span>
+  <p><strong>DAV Quiz 2 (both versions) drew every one of its twenty questions from this module and Module&nbsp;06.</strong> Delta-specific items that appeared: BASE model for unmanaged lakes (A&nbsp;Q1), the <code>_delta_log/</code> with ordered JSON commits (A&nbsp;Q4), <code>OPTIMIZE</code> and the small-file problem (A&nbsp;Q8), checkpoints every 10 transactions (A&nbsp;Q9), the log as single source of truth (B&nbsp;Q1), copy-on-write plus tombstones (B&nbsp;Q2), schema enforcement vs evolution (B&nbsp;Q7), and <code>VACUUM</code> restricting time travel (B&nbsp;Q8). The local <code>davnoteschap1,3.html</code> quiz app drills the same ground &mdash; use both.</p>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section class="block" id="s1">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 1</span>
+    <h2>Core Conceptual Notes</h2>
+    <span class="sub">Source: Delta Lake &mdash; The Definitive Guide, Chapter 1 (local file <code>ch01.html</code>).</span>
+  </div>
+
+  <h3>5.1 Three generations of analytical storage</h3>
+  <p>All three address <strong>OLAP</strong> (online analytical processing) workloads. Each arose to fix a specific failure of the one before.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 660 260" role="img" aria-label="Evolution diagram from data warehouse to data lake to lakehouse, showing what each fixes and what it breaks">
+      <style>
+        .bx5{fill:#122536;stroke-width:1.6;rx:6}
+        .ti{fill:#e9eef2;font-family:'Source Serif 4',Georgia,serif;font-size:14px;font-weight:700}
+        .bd{fill:#cfdae3;font-family:'Inter',sans-serif;font-size:10.5px}
+        .gd{fill:#5cc28f;font-family:'Inter',sans-serif;font-size:10.5px}
+        .bd2{fill:#e0685a;font-family:'Inter',sans-serif;font-size:10.5px}
+        .ar5{stroke:#4fb8ae;stroke-width:1.8;fill:none;marker-end:url(#a5)}
+        .cap5{fill:#8fa4b5;font-family:'IBM Plex Mono',monospace;font-size:9.5px}
+      </style>
+      <defs><marker id="a5" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#4fb8ae"/></marker></defs>
+
+      <rect class="bx5" x="10" y="34" width="190" height="180" style="stroke:#b3814b"/>
+      <text class="ti" x="24" y="58">Data Warehouse</text>
+      <text class="cap5" x="24" y="74">1980s &ndash; structured OLAP</text>
+      <text class="gd" x="24" y="98">+ ACID transactions</text>
+      <text class="gd" x="24" y="114">+ Management features</text>
+      <text class="gd" x="24" y="130">+ Indexes, partitioning</text>
+      <text class="gd" x="24" y="146">+ Fast on structured data</text>
+      <text class="bd2" x="24" y="172">&minus; Hard to scale for</text>
+      <text class="bd2" x="36" y="186">volume/variety/velocity</text>
+      <text class="bd2" x="24" y="202">&minus; Structured data only</text>
+
+      <path class="ar5" d="M204,124 L232,124"/>
+
+      <rect class="bx5" x="236" y="34" width="190" height="180" style="stroke:#b9c3cb"/>
+      <text class="ti" x="250" y="58">Data Lake</text>
+      <text class="cap5" x="250" y="74">HDFS / S3 / ADLS / GCS</text>
+      <text class="gd" x="250" y="98">+ Any format: structured,</text>
+      <text class="gd" x="262" y="112">semi- and unstructured</text>
+      <text class="gd" x="250" y="128">+ Scales OUT on commodity</text>
+      <text class="gd" x="262" y="142">hardware clusters</text>
+      <text class="bd2" x="250" y="168">&minus; BASE, not ACID</text>
+      <text class="bd2" x="250" y="184">&minus; Orphan files, wrong counts</text>
+      <text class="bd2" x="250" y="200">&minus; Becomes a &ldquo;data swamp&rdquo;</text>
+
+      <path class="ar5" d="M430,124 L458,124"/>
+
+      <rect class="bx5" x="462" y="34" width="190" height="180" style="stroke:#d9a441"/>
+      <text class="ti" x="476" y="58">Lakehouse</text>
+      <text class="cap5" x="476" y="74">Delta / Iceberg / Hudi</text>
+      <text class="gd" x="476" y="98">+ Scalability &amp; flexibility</text>
+      <text class="gd" x="488" y="112">of the lake</text>
+      <text class="gd" x="476" y="128">+ Management features &amp;</text>
+      <text class="gd" x="488" y="142">performance of the warehouse</text>
+      <text class="gd" x="476" y="158">+ ONE coherent platform</text>
+      <text class="gd" x="476" y="174">+ BI, ML, batch, streaming</text>
+      <text class="gd" x="488" y="188">on the same data</text>
+      <text class="bd" x="476" y="204">No disjointed systems.</text>
+
+      <text class="cap5" x="10" y="238">Earlier attempt: warehouse AND lake side by side &mdash; expensive, duplicated data, constant reconciliation between systems.</text>
+    </svg>
+    <p class="fig-cap">Figure 5-1. Each generation keeps the previous one&rsquo;s strength and repairs its central weakness.</p>
+  </div>
+
+  <div class="callout key">
+    <span class="lbl">ACID vs BASE &mdash; THE MOST-ASKED CONTRAST IN QUIZ 2</span>
+    <div class="tbl-scroll" style="margin:10px 0 0;">
+    <table class="breakdown">
+      <thead><tr><th></th><th>ACID (warehouses, Delta Lake)</th><th>BASE (traditional data lakes)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Expansion</strong></td><td><strong>A</strong>tomicity, <strong>C</strong>onsistency, <strong>I</strong>solation, <strong>D</strong>urability</td><td><strong>B</strong>asically <strong>A</strong>vailable, <strong>S</strong>oft-state, <strong>E</strong>ventually consistent</td></tr>
+        <tr><td><strong>On a failed write</strong></td><td>Changes roll back; the table stays consistent</td><td>Storage is left inconsistent with <strong>orphaned files</strong></td></tr>
+        <tr><td><strong>Consequence for queries</strong></td><td>Readers always see a valid snapshot</td><td>Subsequent queries may include files that should not be counted &mdash; <strong>duplicate counts, i.e. wrong answers</strong></td></tr>
+        <tr><td><strong>Net effect</strong></td><td>Reliable BI and analytics</td><td>Poorly suited to BI; inconsistent and slow; complex setups; degenerates into a <strong>data swamp</strong></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <h3>5.2 What Delta Lake is</h3>
+  <p>Delta Lake is an <strong>open-source lakehouse format</strong> providing ACID transactions and scalable metadata handling, unifying batch and streaming, ML and SQL on a single platform. Its peers are <strong>Apache Iceberg</strong> and <strong>Apache Hudi</strong>.</p>
+  <p><strong>Origin trivia that has been examined:</strong> Delta Lake was originally called <strong>Project Tahoe</strong>, named after Michael Armbrust&rsquo;s idea while skiing at Lake Tahoe in 2017.</p>
+
+  <h4>The ten key features</h4>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>#</th><th>Feature</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>ACID transactions</strong></td><td>Modifications are atomic, consistent, isolated and durable. If a process fails mid-modification, changes roll back and data stays consistent.</td></tr>
+      <tr><td>2</td><td><strong>Scalable metadata</strong></td><td>The metadata <em>is</em> the transaction log. At petabyte scale the metadata itself becomes complex; this feature manages it efficiently <strong>without impacting query or processing performance</strong>.</td></tr>
+      <tr><td>3</td><td><strong>Time travel</strong></td><td>Query previous versions by version number or timestamp. Made possible by the transaction log. Used for audits, regulatory compliance and data recovery.</td></tr>
+      <tr><td>4</td><td><strong>Unified batch/streaming</strong></td><td>Designed hand in hand with Spark Structured Streaming: the same DataFrame API and the same business logic for both; only latency differs.</td></tr>
+      <tr><td>5</td><td><strong>Schema evolution / enforcement</strong></td><td>Enforces a schema on write and lets users modify the schema without breaking existing queries. Prevents inserting wrong columns or types.</td></tr>
+      <tr><td>6</td><td><strong>Audit history</strong></td><td>Detailed logs of every change: who, what, when. Crucial for compliance. Made possible by the transaction log.</td></tr>
+      <tr><td>7</td><td><strong>DML operations</strong></td><td>One of the first lakehouse formats to offer <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>MERGE</code> on lake storage.</td></tr>
+      <tr><td>8</td><td><strong>Open source</strong></td><td>Built at Databricks, donated to the <strong>Linux Foundation</strong>.</td></tr>
+      <tr><td>9</td><td><strong>Performance</strong></td><td>Optimised for ingestion and query speed <em>by default</em>; the defaults usually suffice.</td></tr>
+      <tr><td>10</td><td><strong>Ease of use</strong></td><td>Literally a one-word change: <code>.format("parquet")</code> becomes <code>.format("delta")</code>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">&ldquo;WHICH IS NOT A KEY FEATURE?&rdquo;</span>
+    <p>Distractors invented for this question type include <em>automatic data labelling for machine learning</em>, <em>automatic query optimisation across cloud regions</em>, and <em>built-in data cataloguing</em>. None is a Delta Lake feature. Memorise the list of ten and anything outside it is the answer.</p>
+  </div>
+
+  <h3>5.3 Anatomy of a Delta table</h3>
+  <pre class="diagram">
+  /mnt/datalake/sales_delta/                  ← the table IS a directory
+  │
+  ├── _delta_log/                             ← THE TRANSACTION LOG
+  │   ├── 00000000000000000000.json           ← commit 0  (version 0)
+  │   ├── 00000000000000000001.json           ← commit 1  (version 1)
+  │   ├── 00000000000000000002.json           ← commit 2
+  │   │       ...
+  │   ├── 00000000000000000010.checkpoint.parquet   ← every 10 txns, PARQUET
+  │   ├── 00000000000000000011.json
+  │   └── _last_checkpoint                    ← pointer to the newest checkpoint
+  │
+  ├── part-00000-....snappy.parquet           ← DATA FILES, always Parquet
+  ├── part-00001-....snappy.parquet
+  └── part-00002-....snappy.parquet
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  FILE-FORMAT TABLE — the single most-confused pair in the course │
+  ├──────────────────────────┬───────────────────────────────────────┤
+  │  Data files              │  PARQUET                              │
+  │  Commit files            │  JSON      ← one per transaction      │
+  │  Checkpoint files        │  PARQUET   ← every 10 transactions    │
+  └──────────────────────────┴───────────────────────────────────────┘
+  </pre>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Component</th><th>Format</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Data files</strong></td><td>Parquet</td><td>The actual data, on HDFS, S3, ADLS&nbsp;Gen2, GCS or MinIO. Parquet was chosen for efficiency in storing and querying large datasets.</td></tr>
+      <tr><td><strong>Transaction log</strong> (&ldquo;Delta log&rdquo;)</td><td>JSON, one file per commit</td><td>An <strong>ordered record of every transaction</strong>, in the <code>_delta_log</code> directory. Each file records the operation performed, the files added or removed, and the schema at that time. Numbering starts at <code>000&hellip;00000.json</code> and ascends; <strong>each increment is a new version of the table</strong>.</td></tr>
+      <tr><td><strong>Metadata</strong></td><td>inside the log</td><td>Schema, partitioning and configuration. Retrievable via SQL, Spark, Rust and Python APIs. Drives schema enforcement/evolution, partitioning and data skipping.</td></tr>
+      <tr><td><strong>Schema</strong></td><td>inside the log</td><td>Columns and data types. <strong>Enforced on write.</strong> Evolution (adding/renaming columns) is supported.</td></tr>
+      <tr><td><strong>Checkpoints</strong></td><td><strong>Parquet</strong></td><td>Periodic snapshots of the log state, written <strong>by default every 10 transactions</strong>, created automatically. Let readers catch up from the most recent checkpoint instead of replaying the whole log from the beginning.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>5.4 The Delta transaction protocol</h3>
+  <p>The protocol is the specification defining how clients interact with a table consistently. Its core rule:</p>
+  <div class="callout key">
+    <span class="lbl">THE CORE RULE</span>
+    <p><strong>All interactions with a Delta table must begin by reading the transaction log to know what files to read.</strong> To modify data, a client creates new Parquet files and then inserts new metadata into the log to commit the change. Because a Rust client, a Spark client and a Trino client all follow the same protocol independently, they can write, modify and read the same table without conflict.</p>
+  </div>
+
+  <h4>The five design goals &mdash; a named, examinable list</h4>
+  <div class="cards">
+    <div class="card gold"><span class="tag">GOAL 1 &mdash; WRITERS</span><h4>Serializable ACID writes</h4><p>Multiple writers can modify a Delta table concurrently while maintaining ACID semantics.</p></div>
+    <div class="card gold"><span class="tag">GOAL 2 &mdash; READERS</span><h4>Snapshot isolation for reads</h4><p>Readers read a consistent snapshot <strong>even in the face of concurrent writes</strong>.</p></div>
+    <div class="card gold"><span class="tag">GOAL 3 &mdash; SCALE</span><h4>Scalability to billions of partitions or files</h4><p>Queries can be planned on a single machine or in parallel.</p></div>
+    <div class="card gold"><span class="tag">GOAL 4 &mdash; PORTABILITY</span><h4>Self-describing</h4><p>All metadata is stored <strong>alongside the data</strong>, eliminating the need for a separate metastore and letting static tables be copied or moved with standard filesystem tools.</p></div>
+    <div class="card gold"><span class="tag">GOAL 5 &mdash; STREAMING</span><h4>Support for incremental processing</h4><p>Readers can <em>tail</em> the Delta log to determine what data was added in a period, enabling efficient streaming.</p></div>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">DISTINGUISH GOALS 1 AND 2</span>
+    <p>&ldquo;Readers can read a consistent snapshot even while writes are happening&rdquo; is <strong>snapshot isolation for reads</strong> (reader-focused), not <strong>serializable ACID writes</strong> (writer-focused). Questions deliberately describe one and offer the other.</p>
+  </div>
+
+  <h3>5.5 MVCC, copy-on-write and tombstones</h3>
+  <p><strong>MVCC</strong> = <strong>M</strong>ulti<strong>v</strong>ersion <strong>C</strong>oncurrency <strong>C</strong>ontrol. Delta creates copies of data so it can be read and updated concurrently &mdash; and this is also what makes time travel possible.</p>
+
+  <pre class="diagram">
+  HOW DELTA DELETES ROWS FROM AN IMMUTABLE PARQUET FILE
+  ═══════════════════════════════════════════════════════════════════
+
+  Version 3                        Version 4  (after DELETE WHERE ...)
+  ─────────                        ──────────────────────────────────
+  1.parquet  ← active              1.parquet  ← still active
+  2.parquet  ← active              2.parquet  ← still active
+  3.parquet  ← active              3.parquet  ← TOMBSTONED (soft delete)
+                                   4.parquet  ← NEW: the surviving rows
+                                                    from 3.parquet
+
+  commit 4.json:
+      { "remove": { "path": "3.parquet", ... } }   ← soft delete
+      { "add":    { "path": "4.parquet", ... } }   ← copy-on-write
+
+  Key points
+  ──────────
+  • Parquet files are never modified in place. Delta writes a NEW file
+    containing the rows that survive — "copy-on-write".
+  • 3.parquet STILL EXISTS ON DISK. It is merely unreferenced by the
+    current version. That unreferenced-but-present file is a TOMBSTONE
+    (a "soft delete").
+  • Because 3.parquet is still there, time travel to version 3 works.
+  • VACUUM is the command that PHYSICALLY removes tombstoned files —
+    and therefore destroys the ability to time travel that far back.
+
+  Why new files rather than in-place edits?
+  ─────────────────────────────────────────
+  It is faster on object stores than modifying in place, AND it is
+  what enables MVCC and time travel.
+  </pre>
+
+  <div class="callout trap">
+    <span class="lbl">DELETE vs VACUUM &mdash; EXAMINED IN QUIZ 2-B Q8</span>
+    <p><code>DELETE</code> removes rows <strong>logically</strong> via the transaction log; the underlying files remain. <code>VACUUM</code> removes tombstoned files <strong>physically</strong> from storage. Therefore <strong><code>VACUUM</code> is the command that restricts long-term time travel</strong> &mdash; not <code>OPTIMIZE</code>, not <code>RESTORE</code>, not <code>SHALLOW CLONE</code>.</p>
+  </div>
+
+  <h3>5.6 The single source of truth &mdash; and the partial-file scenario</h3>
+  <p>The transaction log is described explicitly as the <strong>single source of truth</strong>: it tracks exactly which physical Parquet files make up the valid table state, so multiple readers and writers stay synchronised without conflicting.</p>
+
+  <pre class="diagram">
+  WITHOUT a transaction log (plain data lake, BASE)
+  ──────────────────────────────────────────────────────────
+  Job writes 1.parquet ✓  2.parquet ✓  3.parquet ✗ CRASH
+
+  Directory now contains: 1.parquet, 2.parquet, 3.parquet(partial)
+
+  A reader lists the directory → reads ALL THREE → returns
+  duplicated / partial rows → WRONG ANSWER, silently.
+
+  WITH the Delta transaction log
+  ──────────────────────────────────────────────────────────
+  Job writes 1.parquet ✓  2.parquet ✓  3.parquet ✗ CRASH
+  …no commit is ever written to the log.
+
+  A reader consults the LOG, not the directory. The log still
+  lists only the files from the last successful commit, so
+  3.parquet is simply never referenced. The partial file is
+  invisible. The query is CORRECT.
+  </pre>
+
+  <h3>5.7 OPTIMIZE and the small-file problem</h3>
+  <div class="callout key">
+    <span class="lbl">WHAT OPTIMIZE ACTUALLY SOLVES &mdash; QUIZ 2-A Q8</span>
+    <p>Streaming ingestion and frequent small writes produce thousands of tiny Parquet files. Every one carries per-file open, metadata-read and network-round-trip overhead, so query planning and scanning slow dramatically &mdash; the <strong>small-file problem</strong>. <code>OPTIMIZE</code> performs <strong>compaction</strong>: it rewrites many small files into fewer large ones, resolving <em>physical file fragmentation and high network read overhead</em>.</p>
+    <p>It does <strong>not</strong> delete time-travel snapshots (that is <code>VACUUM</code>), fix schema-on-read problems, or provide column masking. <code>ZORDER BY</code> is an optional clause that additionally co-locates related values to improve data skipping.</p>
+  </div>
+
+  <h3>5.8 Schema enforcement versus schema evolution</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th></th><th>Schema enforcement</th><th>Schema evolution</th></tr></thead>
+    <tbody>
+      <tr><td><strong>What it does</strong></td><td><strong>Blocks</strong> writes whose structure does not match the table schema.</td><td><strong>Allows</strong> the table schema to adapt safely to new columns.</td></tr>
+      <tr><td><strong>Purpose</strong></td><td>Prevent pollution: stop wrong columns or wrong types entering the table.</td><td>Let the table keep up with changing sources without breaking existing queries.</td></tr>
+      <tr><td><strong>Default</strong></td><td>On.</td><td>Off &mdash; opted into explicitly per write.</td></tr>
+      <tr><td><strong>How to enable evolution</strong></td><td>&mdash;</td><td><code>.option("mergeSchema","true")</code> on write, or <code>ALTER TABLE &hellip; ADD COLUMNS</code>.</td></tr>
+      <tr><td><strong>New column behaviour</strong></td><td>Write fails with an error.</td><td>Delta adds the column; <strong>pre-existing rows get <code>null</code></strong> for it.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">THE DISTRACTOR TO REJECT</span>
+    <p>&ldquo;Enforcement is schema-on-read; evolution is schema-on-write&rdquo; is <strong>wrong</strong>. Both operate on write. The real distinction is <em>block</em> versus <em>adapt</em>.</p>
+  </div>
+
+  <h3>5.9 Table Features, Delta Kernel and UniForm</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Capability</th><th>Problem it solves</th><th>Key facts</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Table Features</strong></td>
+        <td>Under protocol <em>versions</em>, to use even one new feature a client had to support <strong>every</strong> feature bundled into that version &mdash; e.g. protocol&nbsp;4 bundled generated columns <em>and</em> change data feed, so a client wanting only CDF still had to implement generated columns.</td>
+        <td>Replaced protocol versions from <strong>Delta Lake 2.3.0</strong>. Inspect with <code>SHOW TBLPROPERTIES</code>, which lists <code>delta.minReaderVersion</code>, <code>delta.minWriterVersion</code> and enabled features such as deletion vectors.</td>
+      </tr>
+      <tr>
+        <td><strong>Delta Kernel</strong></td>
+        <td>Metadata logic and data-processing logic were tightly coupled, so every new Delta feature forced connectors to be rewritten.</td>
+        <td>A library abstracting protocol details away from connectors. Two named advantages: <strong>modularity</strong> (all transaction-log logic coordinated through Kernel, so Rust and Scala/JVM implementations stay in parity) and <strong>extensibility</strong> (connectors are handed a list of files to read rather than querying the log directly).</td>
+      </tr>
+      <tr>
+        <td><strong>Delta UniForm</strong></td>
+        <td>Interoperability between the three lakehouse formats.</td>
+        <td>Generates Iceberg and Hudi metadata <strong>concurrently with</strong> the Delta format, over the same underlying data. <strong>Iceberg support: Delta Lake 3.0.0</strong> (Oct 2023). <strong>Hudi support: Delta Lake 3.2.0</strong> (May 2024).</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>5.10 What makes a data architecture &ldquo;well designed&rdquo;</h3>
+  <p>Quiz&nbsp;2-A&nbsp;Q10 asked which option is <strong>NOT</strong> an advantage. The genuine advantages are:</p>
+  <ul>
+    <li><strong>Reduced data redundancy and storage costs</strong> across systems.</li>
+    <li><strong>Improved data governance, lineage tracking and compliance.</strong></li>
+    <li><strong>Enhanced query performance and scalability</strong> for analytics.</li>
+  </ul>
+  <div class="callout trap">
+    <span class="lbl">THE FALSE ADVANTAGE</span>
+    <p>&ldquo;<strong>Elimination of initial engineering setup costs and overhead</strong>&rdquo; is <em>not</em> an advantage. A good architecture <em>increases</em> up-front design and engineering effort; the payoff comes later in reduced redundancy, better governance and faster queries. Any option promising zero setup cost is the answer to a &ldquo;which is NOT&rdquo; question.</p>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section class="block" id="s2">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 2</span>
+    <h2>Coding Templates &amp; Problem-Solving Patterns</h2>
+    <span class="sub">Spark + Delta Lake. Every template maps to a concept in Section 1.</span>
+  </div>
+
+  <h3>5.11 Template &mdash; session setup and table creation</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Delta</span><span>the one-word change that makes a table transactional</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> delta <span class="k">import</span> configure_spark_with_delta_pip, DeltaTable
+
+builder = (SparkSession.builder.appName(<span class="s">"DeltaBasics"</span>)
+    .config(<span class="s">"spark.sql.extensions"</span>,
+            <span class="s">"io.delta.sql.DeltaSparkSessionExtension"</span>)
+    .config(<span class="s">"spark.sql.catalog.spark_catalog"</span>,
+            <span class="s">"org.apache.spark.sql.delta.catalog.DeltaCatalog"</span>))
+spark = configure_spark_with_delta_pip(builder).getOrCreate()
+
+<span class="c"># ---- Plain Parquet: NO transaction log, NO ACID, BASE semantics ------</span>
+df.write.format(<span class="s">"parquet"</span>).save(<span class="s">"/tmp/parquet-table"</span>)
+
+<span class="c"># ---- Delta: transaction log created automatically in _delta_log/ ----</span>
+df.write.format(<span class="s">"delta"</span>).save(<span class="s">"/tmp/delta-table"</span>)
+<span class="c"># ^ literally the only difference. This is the "ease of use" feature.</span>
+
+<span class="c"># ---- Managed table via SQL ------------------------------------------</span>
+spark.sql(<span class="s">"""</span>
+<span class="s">  CREATE TABLE IF NOT EXISTS sales (</span>
+<span class="s">    order_id     STRING,</span>
+<span class="s">    customer_id  STRING,</span>
+<span class="s">    order_date   DATE,</span>
+<span class="s">    amount       DOUBLE,</span>
+<span class="s">    region       STRING</span>
+<span class="s">  ) USING DELTA</span>
+<span class="s">  PARTITIONED BY (region)</span>
+<span class="s">  LOCATION '/mnt/datalake/sales_delta'</span>
+<span class="s">"""</span>)
+</pre>
+  </div>
+
+  <h3>5.12 Template &mdash; inspecting the log, the anatomy in practice</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + SQL</span><span>read the audit history and the file layout</span></div>
+<pre><span class="c"># ---- AUDIT HISTORY: who changed what, when (key feature #6) ---------</span>
+dt = DeltaTable.forPath(spark, <span class="s">"/mnt/datalake/sales_delta"</span>)
+(dt.history()
+   .select(<span class="s">"version"</span>, <span class="s">"timestamp"</span>, <span class="s">"operation"</span>,
+           <span class="s">"operationParameters"</span>, <span class="s">"operationMetrics"</span>)
+   .show(truncate=<span class="k">False</span>))
+<span class="c"># operation values: WRITE, MERGE, DELETE, UPDATE, OPTIMIZE, VACUUM …</span>
+
+<span class="c"># ---- WHICH TABLE FEATURES ARE ENABLED (Table Features, 2.3.0+) -----</span>
+spark.sql(<span class="s">"SHOW TBLPROPERTIES sales"</span>).show(truncate=<span class="k">False</span>)
+<span class="c"># shows delta.minReaderVersion, delta.minWriterVersion,</span>
+<span class="c"># and features such as delta.enableDeletionVectors</span>
+
+<span class="c"># ---- DETAIL: physical layout, including the SMALL-FILE signal ------</span>
+spark.sql(<span class="s">"DESCRIBE DETAIL sales"</span>) \
+     .select(<span class="s">"format"</span>, <span class="s">"numFiles"</span>, <span class="s">"sizeInBytes"</span>, <span class="s">"partitionColumns"</span>) \
+     .show(truncate=<span class="k">False</span>)
+<span class="c"># numFiles very large against a modest sizeInBytes =&gt; small-file problem</span>
+
+<span class="c"># ---- Look at the raw files to see the anatomy yourself -------------</span>
+<span class="k">for</span> f <span class="k">in</span> dbutils.fs.ls(<span class="s">"/mnt/datalake/sales_delta/_delta_log/"</span>):
+    print(f.name)      <span class="c"># 000...0000.json, 000...0010.checkpoint.parquet, …</span>
+</pre>
+  </div>
+  <ol class="linebreak">
+    <li><code>dt.history()</code> is the audit-history feature made concrete &mdash; it is a DataFrame, so you can filter it, e.g. <code>.filter("operation = 'DELETE'")</code>.</li>
+    <li><code>SHOW TBLPROPERTIES</code> is the answer to &ldquo;which command reveals which table features are enabled?&rdquo; &mdash; not <code>DESCRIBE HISTORY</code>, not <code>SHOW CREATE TABLE</code>.</li>
+    <li><code>numFiles</code> against <code>sizeInBytes</code> is the diagnostic that justifies running <code>OPTIMIZE</code>. Thousands of files totalling a few GB means average file size in the low megabytes &mdash; fragmentation.</li>
+  </ol>
+
+  <h3>5.13 Template &mdash; DML: the copy-on-write operations</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Delta</span><span>UPDATE, DELETE and the MERGE upsert</span></div>
+<pre><span class="k">from</span> pyspark.sql.functions <span class="k">import</span> col, current_timestamp
+
+<span class="c"># ---- DELETE: logical removal. Writes a NEW parquet file with the</span>
+<span class="c">#      surviving rows and TOMBSTONES the old one in the log. -----------</span>
+dt.delete(col(<span class="s">"order_date"</span>) &lt; <span class="s">"2020-01-01"</span>)
+
+<span class="c"># ---- UPDATE: same copy-on-write mechanism -------------------------</span>
+dt.update(condition=col(<span class="s">"region"</span>) == <span class="s">"APAC"</span>,
+          set={<span class="s">"region"</span>: <span class="s">"'ASIA-PAC'"</span>})     <span class="c"># NB: SQL-expression strings</span>
+
+<span class="c"># ---- MERGE (upsert): update existing rows AND insert new ones ------</span>
+(dt.alias(<span class="s">"t"</span>)
+   .merge(updates_df.alias(<span class="s">"s"</span>), <span class="s">"t.order_id = s.order_id"</span>)
+   .whenMatchedUpdate(set={
+       <span class="s">"amount"</span>:     <span class="s">"s.amount"</span>,
+       <span class="s">"updated_at"</span>: <span class="s">"current_timestamp()"</span>})
+   .whenNotMatchedInsertAll()
+   .execute())
+
+<span class="c"># ---- APPEND vs MERGE — the distinction asked in Quiz 2 -------------</span>
+<span class="c">#   append : ONLY adds new records; never touches existing data</span>
+new_rows.write.format(<span class="s">"delta"</span>).mode(<span class="s">"append"</span>).save(path)
+<span class="c">#   merge  : conditional UPSERT — inserts new AND updates existing</span>
+<span class="c">#            on a key. Costs more, but handles late-arriving updates.</span>
+</pre>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">SYNTAX EDGE CASE</span>
+    <p>In <code>update()</code> and <code>merge()</code>, the values in the <code>set</code> dictionary are <strong>SQL expression strings</strong>, not Python literals. To set a literal string you must quote it <em>inside</em> the string (<code>"'ASIA-PAC'"</code>) or use <code>F.lit("ASIA-PAC")</code>. Writing <code>"ASIA-PAC"</code> makes Spark look for a <em>column</em> of that name and fail.</p>
+  </div>
+
+  <h3>5.14 Template &mdash; time travel</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + SQL</span><span>query, compare and restore previous versions</span></div>
+<pre><span class="c"># ---- By version number ---------------------------------------------</span>
+v3 = spark.read.format(<span class="s">"delta"</span>).option(<span class="s">"versionAsOf"</span>, <span class="n">3</span>).load(path)
+
+<span class="c"># ---- By timestamp ----------------------------------------------------</span>
+old = (spark.read.format(<span class="s">"delta"</span>)
+         .option(<span class="s">"timestampAsOf"</span>, <span class="s">"2026-09-01 00:00:00"</span>)
+         .load(path))
+
+<span class="c"># ---- SQL syntax ------------------------------------------------------</span>
+spark.sql(<span class="s">"SELECT * FROM sales VERSION AS OF 3"</span>)
+spark.sql(<span class="s">"SELECT * FROM sales TIMESTAMP AS OF '2026-09-01'"</span>)
+
+<span class="c"># ---- AUDIT USE CASE: what changed between two versions? ------------</span>
+before = spark.read.format(<span class="s">"delta"</span>).option(<span class="s">"versionAsOf"</span>, <span class="n">3</span>).load(path)
+after  = spark.read.format(<span class="s">"delta"</span>).option(<span class="s">"versionAsOf"</span>, <span class="n">4</span>).load(path)
+print(<span class="s">"rows removed:"</span>, before.subtract(after).count())
+print(<span class="s">"rows added:  "</span>, after.subtract(before).count())
+
+<span class="c"># ---- RECOVERY USE CASE: undo a bad write ---------------------------</span>
+dt.restoreToVersion(<span class="n">3</span>)          <span class="c"># creates a NEW version whose content</span>
+<span class="c">#                                  equals version 3 — history is kept,</span>
+<span class="c">#                                  not rewritten.</span>
+
+<span class="c"># WARNING: all of the above works ONLY while the old data files still</span>
+<span class="c"># exist on disk. VACUUM deletes them and time travel then fails.</span>
+</pre>
+  </div>
+
+  <h3>5.15 Template &mdash; OPTIMIZE and VACUUM (and how they differ)</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">SQL + PySpark</span><span>compaction vs physical deletion</span></div>
+<pre><span class="c"># ---- OPTIMIZE: fix the SMALL-FILE PROBLEM by compacting -------------</span>
+spark.sql(<span class="s">"OPTIMIZE sales"</span>)
+
+<span class="c"># scoped to a partition — cheaper, run it on the hot partition only</span>
+spark.sql(<span class="s">"OPTIMIZE sales WHERE region = 'EMEA'"</span>)
+
+<span class="c"># with ZORDER: co-locate related values to improve DATA SKIPPING</span>
+spark.sql(<span class="s">"OPTIMIZE sales ZORDER BY (customer_id, order_date)"</span>)
+
+<span class="c"># NOTE: OPTIMIZE creates NEW compacted files and tombstones the small</span>
+<span class="c"># ones — so it briefly INCREASES storage. It does NOT free space and</span>
+<span class="c"># it does NOT affect time travel.</span>
+
+<span class="c"># ---- VACUUM: PHYSICALLY delete tombstoned files --------------------</span>
+spark.sql(<span class="s">"VACUUM sales"</span>)                  <span class="c"># default retention: 7 days</span>
+spark.sql(<span class="s">"VACUUM sales RETAIN 168 HOURS"</span>)  <span class="c"># explicit 7 days</span>
+
+<span class="c"># DRY RUN FIRST — always. Lists what WOULD be deleted.</span>
+spark.sql(<span class="s">"VACUUM sales RETAIN 168 HOURS DRY RUN"</span>).show()
+
+<span class="c"># THIS IS THE COMMAND THAT LIMITS TIME TRAVEL.</span>
+<span class="c"># After VACUUM with 7-day retention, you can no longer read any</span>
+<span class="c"># version whose files have been removed.</span>
+
+<span class="c"># Spark BLOCKS retention below 7 days by default, because a shorter</span>
+<span class="c"># window can delete files a concurrent long-running reader still needs.</span>
+<span class="c"># Overriding this is a data-corruption risk, not a tuning knob:</span>
+<span class="c"># spark.conf.set(</span>
+<span class="c">#     "spark.databricks.delta.retentionDurationCheck.enabled", "false")</span>
+</pre>
+  </div>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th></th><th><code>DELETE</code></th><th><code>OPTIMIZE</code></th><th><code>VACUUM</code></th></tr></thead>
+    <tbody>
+      <tr><td><strong>Acts on</strong></td><td>Rows</td><td>File layout</td><td>Unreferenced files</td></tr>
+      <tr><td><strong>Problem solved</strong></td><td>Remove data logically</td><td>Small-file problem / fragmentation</td><td>Reclaim storage</td></tr>
+      <tr><td><strong>Changes query results?</strong></td><td>Yes</td><td>No</td><td>No (for current version)</td></tr>
+      <tr><td><strong>Frees disk space?</strong></td><td>No</td><td>No (briefly increases it)</td><td><strong>Yes</strong></td></tr>
+      <tr><td><strong>Affects time travel?</strong></td><td>No</td><td>No</td><td><strong>Yes &mdash; restricts it</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>5.16 Template &mdash; schema enforcement and evolution</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Delta</span><span>block by default, adapt on request</span></div>
+<pre><span class="c"># ---- ENFORCEMENT (default): a mismatched write FAILS ---------------</span>
+<span class="k">try</span>:
+    df_with_new_column.write.format(<span class="s">"delta"</span>).mode(<span class="s">"append"</span>).save(path)
+<span class="k">except</span> AnalysisException <span class="k">as</span> e:
+    print(<span class="s">"blocked by schema enforcement:"</span>, e)
+    <span class="c"># This is the FEATURE working: it stopped the table being polluted</span>
+    <span class="c"># with an unexpected column or a wrong type.</span>
+
+<span class="c"># ---- EVOLUTION: opt in explicitly, per write -----------------------</span>
+(df_with_new_column.write
+   .format(<span class="s">"delta"</span>)
+   .mode(<span class="s">"append"</span>)
+   .option(<span class="s">"mergeSchema"</span>, <span class="s">"true"</span>)     <span class="c"># &lt;-- the opt-in</span>
+   .save(path))
+<span class="c"># Delta ADDS the new column to the table schema.</span>
+<span class="c"># EVERY PRE-EXISTING ROW GETS NULL for it. (Examined directly.)</span>
+
+<span class="c"># ---- Evolution inside a MERGE --------------------------------------</span>
+spark.conf.set(<span class="s">"spark.databricks.delta.schema.autoMerge.enabled"</span>, <span class="s">"true"</span>)
+
+<span class="c"># ---- Explicit DDL — preferable in production: the change is in the</span>
+<span class="c">#      migration script and reviewable, not a side effect of a write.</span>
+spark.sql(<span class="s">"ALTER TABLE sales ADD COLUMNS (discount DOUBLE COMMENT 'pct')"</span>)
+
+<span class="c"># ---- overwriteSchema: REPLACES the schema. Destructive. -------------</span>
+(df_totally_different.write.format(<span class="s">"delta"</span>).mode(<span class="s">"overwrite"</span>)
+   .option(<span class="s">"overwriteSchema"</span>, <span class="s">"true"</span>).save(path))
+<span class="c"># mergeSchema ADDS; overwriteSchema REPLACES. Do not confuse them.</span>
+</pre>
+  </div>
+
+  <h3>5.17 Template &mdash; unified batch and streaming</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Delta</span><span>the same API, the same logic, only latency differs</span></div>
+<pre><span class="c"># ---- BATCH ----------------------------------------------------------</span>
+batch = spark.read.format(<span class="s">"delta"</span>).load(path)
+result = batch.groupBy(<span class="s">"region"</span>).sum(<span class="s">"amount"</span>)
+
+<span class="c"># ---- STREAMING: identical business logic ---------------------------</span>
+stream = spark.readStream.format(<span class="s">"delta"</span>).load(path)
+result = stream.groupBy(<span class="s">"region"</span>).sum(<span class="s">"amount"</span>)   <span class="c"># SAME LINE</span>
+
+(result.writeStream
+   .format(<span class="s">"delta"</span>)
+   .outputMode(<span class="s">"complete"</span>)
+   .option(<span class="s">"checkpointLocation"</span>, <span class="s">"/mnt/chk/region_totals"</span>)
+   .start(<span class="s">"/mnt/datalake/region_totals"</span>))
+
+<span class="c"># A Delta table can be a streaming SOURCE and a streaming SINK.</span>
+<span class="c"># Reading the stream is "tailing the Delta log" — design goal 5,</span>
+<span class="c"># support for incremental processing.</span>
+
+<span class="c"># EDGE CASE: the streaming checkpointLocation is Structured</span>
+<span class="c"># Streaming's progress marker. It is NOT the same thing as a Delta</span>
+<span class="c"># _delta_log CHECKPOINT (the Parquet log snapshot written every 10</span>
+<span class="c"># transactions). Same word, two unrelated mechanisms.</span>
+</pre>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section class="block" id="s3">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 3</span>
+    <h2>Active-Recall Flashcards</h2>
+    <span class="sub">24 cards. The file-format and command-distinction cards are the highest-value ones here.</span>
+  </div>
+
+  <div class="flash-tools">
+    <button class="ghost" onclick="flipAll(true)">Reveal all</button>
+    <button class="ghost" onclick="flipAll(false)">Hide all</button>
+    <button class="ghost" onclick="shuffleCards()">Shuffle</button>
+  </div>
+
+  <div class="flash-grid" id="flashGrid">
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ATOMICITY, CONSISTENCY, ISOLATION, DURABILITY&lt;/span&gt;The transactional guarantees data warehouses and Delta Lake provide.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Expand ACID.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;BASICALLY AVAILABLE, SOFT-STATE, EVENTUALLY CONSISTENT&lt;/span&gt;The model traditional data lakes follow instead of ACID — which is why failed writes leave orphaned files and duplicate counts.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Expand BASE, and say which systems follow it.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;PARQUET&lt;/span&gt;Chosen for efficiency in storing and querying large datasets.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What format are Delta <em>data files</em>?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;JSON&lt;/span&gt;000…00000.json, 000…00001.json, … Each numeric increment is a NEW VERSION of the table.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What format is each <em>commit</em> in the transaction log?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;PARQUET — EVERY 10 TRANSACTIONS BY DEFAULT&lt;/span&gt;Checkpoints let readers catch up from the latest snapshot instead of replaying the whole log. Commits = JSON, checkpoints = Parquet: the classic mix-up.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What format are <em>checkpoints</em>, and how often are they written?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;THE _delta_log SUBDIRECTORY&lt;/span&gt;Alongside the data, not in an external metastore — which is what makes the table self-describing and portable.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Where is a Delta table&rsquo;s transaction log physically stored?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;READ THE TRANSACTION LOG&lt;/span&gt;All interactions must begin by reading the log to know which files make up the table. Readers consult the log, never the directory listing.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What must any client do FIRST before reading or modifying a Delta table?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ONLY THE FILES IN THE LAST SUCCESSFUL COMMIT&lt;/span&gt;The partial file was never committed to the log, so it is never referenced and is simply invisible. The query is correct.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">A job crashes mid-write with no commit recorded. What does a reader see?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;MULTIVERSION CONCURRENCY CONTROL&lt;/span&gt;Creates copies of data so it can be read and updated concurrently — and this is also what enables time travel.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What does MVCC stand for, and what does it enable?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;COPY-ON-WRITE PLUS A TOMBSTONE&lt;/span&gt;It writes a NEW Parquet file containing the surviving rows and records a &quot;remove&quot; (soft delete) for the old file in the log. Nothing is edited in place.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">How does Delta execute a DELETE on immutable Parquet files?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A TOMBSTONE (SOFT DELETE)&lt;/span&gt;It still physically exists in storage but is no longer referenced by the current table version — which is exactly why time travel to the earlier version still works.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is a removed-but-still-present file called?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;VACUUM&lt;/span&gt;DELETE removes rows logically via the log; VACUUM removes tombstoned files physically — and therefore RESTRICTS long-term time travel.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which command physically removes tombstoned files &mdash; and what does it cost you?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;THE SMALL-FILE PROBLEM&lt;/span&gt;Physical file fragmentation and high network read overhead from thousands of tiny files. OPTIMIZE compacts them into fewer large ones. It does NOT free space or affect time travel.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What operational problem does OPTIMIZE resolve?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SERIALIZABLE ACID WRITES · SNAPSHOT ISOLATION FOR READS · SCALABILITY TO BILLIONS OF FILES/PARTITIONS · SELF-DESCRIBING · SUPPORT FOR INCREMENTAL PROCESSING&lt;/span&gt;&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">List the five design goals of the Delta transaction protocol.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SNAPSHOT ISOLATION FOR READS&lt;/span&gt;Reader-focused. &quot;Serializable ACID writes&quot; is the writer-focused goal — questions deliberately describe one and offer the other.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">&ldquo;Readers read a consistent snapshot even during concurrent writes&rdquo; &mdash; which goal?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ALL METADATA IS STORED ALONGSIDE THE DATA&lt;/span&gt;No separate metastore is needed to read the table, and static tables can be copied or moved with standard filesystem tools.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What does &ldquo;self-describing&rdquo; mean as a protocol goal?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ENFORCEMENT BLOCKS · EVOLUTION ADAPTS&lt;/span&gt;Enforcement blocks writes with mismatched structures to prevent pollution; evolution lets the schema safely adapt to new columns. BOTH act on write — neither is schema-on-read.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Schema enforcement vs schema evolution?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DELTA ADDS THE COLUMN; EXISTING ROWS GET NULL&lt;/span&gt;mergeSchema ADDS a column; overwriteSchema REPLACES the whole schema.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">With mergeSchema enabled, a source column is absent from the table. What happens?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SHOW TBLPROPERTIES&lt;/span&gt;Lists delta.minReaderVersion, delta.minWriterVersion and enabled features such as deletion vectors. Not DESCRIBE HISTORY, not SHOW CREATE TABLE.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which SQL command reveals which Table Features are enabled?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DELTA LAKE 2.3.0&lt;/span&gt;Before it, using even ONE new feature forced a client to support EVERY feature bundled into that protocol version.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">When did Table Features replace protocol versions, and what problem did it fix?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;MODULARITY AND EXTENSIBILITY&lt;/span&gt;Modularity: all log logic coordinated through Kernel keeps Rust and Scala/JVM implementations in parity. Extensibility: connectors get a list of files to read instead of querying the log directly.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Delta Kernel&rsquo;s two named advantages?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;IT GENERATES ICEBERG AND HUDI METADATA CONCURRENTLY WITH DELTA&lt;/span&gt;over the same underlying data. Iceberg support: 3.0.0 (Oct 2023). Hudi support: 3.2.0 (May 2024).&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What does Delta UniForm do?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;PROJECT TAHOE&lt;/span&gt;Named after Michael Armbrust&#39;s idea while skiing at Lake Tahoe in 2017. Delta Lake was later donated to the Linux Foundation.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Delta Lake&rsquo;s original project name?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ELIMINATION OF INITIAL ENGINEERING SETUP COSTS&lt;/span&gt;Good architecture INCREASES up-front effort. The real advantages are reduced redundancy and storage cost, better governance and lineage, and better query performance and scalability.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which claimed benefit is NOT an advantage of good data architecture?</div></div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section class="block" id="s4">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 4</span>
+    <h2>Interactive Quiz</h2>
+    <span class="sub">18 MCQs written in the exact style of DAV Quiz 2 (A/B).</span>
+  </div>
+  <div id="quizHost"></div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section class="block" id="s5">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 5</span>
+    <h2>Past-Paper Practice &amp; Exam Scenarios</h2>
+    <span class="sub">Click a question to reveal a model high-scoring answer.</span>
+  </div>
+
+  <div class="flash-tools" style="margin-bottom:14px;">
+    <button class="ghost" onclick="openAllQA(true)">Open all answers</button>
+    <button class="ghost" onclick="openAllQA(false)">Close all</button>
+  </div>
+
+  <h3>5.1 Short conceptual questions</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Trace the evolution from data warehouse to data lake to lakehouse. For each, state what it fixed and what it broke.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>All three address <strong>OLAP</strong> workloads &mdash; querying and aggregating large volumes of business data.</p>
+      <h4>Data warehouse</h4>
+      <p>Purpose-built to aggregate and process large amounts of <strong>structured</strong> data quickly. It uses relational databases to provide <strong>ACID transactions</strong>, which is crucial for data integrity in business applications, and adds management features (backup and recovery, gated controls) and performance optimisations (indexes, partitioning). <em>Limitation:</em> hard to scale for the volume, variety of analytics and velocity typical of big data, and restricted to structured data.</p>
+      <h4>Data lake</h4>
+      <p>Scalable storage repositories &mdash; HDFS, S3, ADLS&nbsp;Gen2, GCS &mdash; holding vast amounts of raw data in its native format. It <strong>fixed</strong> both warehouse limitations: it handles internet-scale volume, velocity and variety (structured, semi-structured and unstructured), and it <strong>scales out</strong> across clusters of commodity hardware rather than scaling up on one machine. <em>What it broke:</em> it is inherently unreliable. Instead of ACID it follows the <strong>BASE</strong> model &mdash; basically available, soft-state, eventually consistent. A processing failure leaves storage inconsistent with <strong>orphaned files</strong>, and subsequent queries include files that should not be counted, producing duplicate counts and wrong answers. Combined with no schema management, lakes often degenerate into unreliable <strong>data swamps</strong> poorly suited to BI.</p>
+      <h4>Lakehouse</h4>
+      <p>Combines the best of both for OLAP: the <strong>scalability and flexibility of the lake</strong> with the <strong>management features and performance optimisation of the warehouse</strong>. It eliminates disjointed systems and provides a single coherent platform for all forms of analysis. It <strong>fixed</strong> the lake&rsquo;s reliability problem by adding ACID transactions and schema management on top of open file formats. The leading open-source lakehouse formats are <strong>Delta Lake, Apache Iceberg and Apache Hudi</strong>.</p>
+      <p><em>Worth noting:</em> a previous attempt ran a warehouse and a lake <strong>side by side</strong>. That was expensive and introduced management complexity, duplication of data, and constant reconciliation of reporting, analytics and data science between separate systems &mdash; which is precisely what the lakehouse removes.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Describe the anatomy of a Delta table, naming the file format of each component.</span>
+      <span class="marks">6 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>A Delta table is a <strong>directory</strong> containing data files plus a <code>_delta_log</code> subdirectory. Its components:</p>
+      <ul>
+        <li><strong>Data files &mdash; Parquet.</strong> The actual data, on distributed storage (HDFS, S3, ADLS&nbsp;Gen2, GCS, MinIO). Parquet was chosen for its efficiency in storing and querying large datasets.</li>
+        <li><strong>Transaction log (the &ldquo;Delta log&rdquo;) &mdash; JSON.</strong> An <em>ordered record of every transaction</em>, stored in <code>_delta_log</code>. Each transaction is a new JSON file recording the operation performed, the files added or removed, and the schema at that time. Numbering starts at <code>000&hellip;00000.json</code> and ascends; <strong>each increment represents a new version of the table</strong>.</li>
+        <li><strong>Metadata &mdash; inside the log.</strong> Schema, partitioning and configuration settings, retrievable via SQL, Spark, Rust and Python APIs. It drives schema enforcement and evolution, partitioning strategies and data skipping.</li>
+        <li><strong>Schema &mdash; inside the log.</strong> Columns and data types, <em>enforced on write</em>, with evolution supported.</li>
+        <li><strong>Checkpoints &mdash; Parquet.</strong> Periodic snapshots of the transaction-log state, written automatically <strong>every 10 transactions by default</strong>, so readers can catch up from the most recent checkpoint instead of replaying the entire log from the beginning.</li>
+      </ul>
+      <div class="callout key" style="margin-top:14px;">
+        <span class="lbl">THE PAIR TO GET RIGHT</span>
+        <p><strong>Commits are JSON. Checkpoints are Parquet.</strong> Reversing these is the single most common error on this topic, and both past quiz papers exploited it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Explain how Delta Lake performs a DELETE, given that Parquet files are immutable. Define tombstone, MVCC and time travel in your answer.</span>
+      <span class="marks">7 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>Delta never modifies a Parquet file in place. A <code>DELETE</code> proceeds by <strong>copy-on-write</strong>:</p>
+      <ol>
+        <li>Delta identifies the file(s) containing rows that match the predicate &mdash; say <code>3.parquet</code>.</li>
+        <li>It writes a <strong>new</strong> Parquet file (<code>4.parquet</code>) containing only the <em>surviving</em> rows from that file.</li>
+        <li>It writes a new JSON commit recording a <code>remove</code> action for <code>3.parquet</code> and an <code>add</code> action for <code>4.parquet</code>.</li>
+      </ol>
+      <p><strong>A tombstone (soft delete)</strong> is the result: <code>3.parquet</code> still physically exists in storage but is no longer referenced by the current table version. The <code>remove</code> action is recorded in the log, but physical deletion has not happened.</p>
+      <p><strong>MVCC &mdash; multiversion concurrency control</strong> &mdash; is the underlying scheme: Delta creates copies of data so it can be read and updated concurrently. A reader that started before the delete continues reading the old snapshot safely.</p>
+      <p><strong>Time travel</strong> is the user-facing consequence: because the tombstoned file still exists, <code>VERSION AS OF 3</code> can still be read. Time travel is possible <em>only while the old files remain</em>, and is used for audits, regulatory compliance and data recovery.</p>
+      <p><strong>Why new files rather than in-place edits?</strong> Two reasons: creating new files for the unaffected rows is <em>faster on object stores</em> than modifying in place, and it is what makes MVCC and time travel possible at all.</p>
+      <p><strong>The eventual cleanup:</strong> <code>VACUUM</code> physically removes tombstoned files past the retention period, reclaiming storage &mdash; and in doing so restricts how far back you can time travel.</p>
+    </div>
+  </div>
+
+  <h3>5.2 Failure and design scenarios</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A nightly Spark job writing to a plain Parquet data lake crashes after writing two of three output files. The morning BI dashboard shows revenue 40% higher than expected. Explain the mechanism, and explain precisely how a Delta table would have prevented it.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>What happened &mdash; the BASE failure mode</h4>
+      <p>A plain Parquet &ldquo;table&rdquo; is just a directory, and a reader determines its contents by <strong>listing the directory</strong>. Traditional data lakes follow the <strong>BASE</strong> model &mdash; basically available, soft-state, eventually consistent &mdash; and provide no ACID protection. When the job crashed, the storage system was left in an inconsistent state containing files from the failed run.</p>
+      <p>The 40% inflation is the classic symptom: if the job used an append or partial-overwrite pattern, the two successfully written files now coexist with files from the previous successful run, and the reader counts <strong>both</strong>. The lack of ACID guarantees means processing failures leave orphaned files, and subsequent queries include files that should not be counted &mdash; producing duplicate counts, i.e. <strong>wrong answers</strong>, silently and with no error raised.</p>
+      <h4>Why the dashboard gave no warning</h4>
+      <p>This is the most dangerous property of the failure: nothing is corrupt at the file level. Every Parquet file is individually readable and internally valid. Only the <em>set</em> of files is wrong, and a directory listing cannot tell a valid set from an invalid one.</p>
+      <h4>How Delta Lake prevents it</h4>
+      <p>The protocol requires that <strong>all interactions begin by reading the transaction log to know what files to read</strong>. A reader never trusts the directory listing.</p>
+      <ul>
+        <li>During the run, Delta writes new Parquet files but <strong>does not commit</strong> until the operation completes.</li>
+        <li>The crash means <strong>no commit JSON is ever written</strong>. The log&rsquo;s latest version still lists exactly the files from the last successful run.</li>
+        <li>The morning query reads the log, sees the previous valid file set, and <strong>never references</strong> the two orphaned files. They are effectively invisible.</li>
+        <li>The dashboard shows yesterday&rsquo;s correct figures &mdash; stale, but <em>right</em>, and the missing update is visible in <code>DESCRIBE HISTORY</code> as an absent version.</li>
+      </ul>
+      <p>This is the transaction log acting as the <strong>single source of truth</strong>: it tracks exactly which physical Parquet files are active, shielding readers from partial writes, failed jobs and orphaned files. It is also <strong>atomicity</strong> (the A of ACID) made concrete &mdash; the write either fully commits or does not exist.</p>
+      <h4>Recovery and hardening</h4>
+      <ol>
+        <li>Convert the table: <code>CONVERT TO DELTA parquet.`/path`</code>.</li>
+        <li>Re-run the job; Delta commits atomically or not at all.</li>
+        <li>Use <code>MERGE</code> keyed on the business key so a re-run is <strong>idempotent</strong> rather than duplicating.</li>
+        <li>Add a post-load assertion (row counts, control totals) that fails the pipeline before the dashboard is refreshed.</li>
+        <li>Use <code>DESCRIBE HISTORY</code> as a monitoring signal: a missing nightly version is an alert.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A Delta table fed by a streaming job now has 180,000 files totalling 400&nbsp;GB. Queries have slowed from 20 seconds to 9 minutes, and storage costs have tripled. Diagnose and prescribe, being precise about which command fixes which symptom.</span>
+      <span class="marks">10 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>Diagnosis 1 &mdash; the small-file problem (explains the slow queries)</h4>
+      <p>400&nbsp;GB across 180,000 files averages roughly 2.3&nbsp;MB per file, far below the 128&nbsp;MB&ndash;1&nbsp;GB range that columnar scans are efficient at. Streaming ingestion commits a micro-batch at a time, so each trigger interval produces new small files.</p>
+      <p>The cost is per <em>file</em>, not per byte: every file needs an open, a footer/metadata read and a network round trip, and the driver must plan over 180,000 file entries. This is <strong>physical file fragmentation and high network read overhead</strong> &mdash; exactly the problem <code>OPTIMIZE</code> exists to resolve.</p>
+      <h4>Diagnosis 2 &mdash; tombstone accumulation (explains the storage cost)</h4>
+      <p>Every <code>UPDATE</code>, <code>DELETE</code> or <code>MERGE</code> uses copy-on-write: a new file is written and the old one is tombstoned. Tombstoned files remain physically present until <code>VACUUM</code> runs. If <code>VACUUM</code> has never run, the table holds every historical version of every rewritten file. <strong>These are two separate problems and they need two different commands.</strong></p>
+      <h4>Prescription</h4>
+      <div class="code-block">
+        <div class="code-head"><span class="lang">SQL</span><span>diagnose, then treat</span></div>
+<pre><span class="c">-- 1. confirm the diagnosis</span>
+DESCRIBE DETAIL sales;        <span class="c">-- numFiles vs sizeInBytes</span>
+DESCRIBE HISTORY sales;       <span class="c">-- has VACUUM ever run?</span>
+
+<span class="c">-- 2. FIX THE QUERY SPEED: compact (does NOT free storage)</span>
+OPTIMIZE sales WHERE order_date &gt;= '2026-01-01';   <span class="c">-- hot partition first</span>
+OPTIMIZE sales ZORDER BY (customer_id);            <span class="c">-- + data skipping</span>
+
+<span class="c">-- 3. FIX THE STORAGE COST: physically remove tombstones</span>
+VACUUM sales RETAIN 168 HOURS DRY RUN;             <span class="c">-- ALWAYS dry run first</span>
+VACUUM sales RETAIN 168 HOURS;                     <span class="c">-- 7-day retention</span>
+</pre>
+      </div>
+      <h4>Which command does what &mdash; state this explicitly</h4>
+      <ul>
+        <li><strong><code>OPTIMIZE</code> fixes the slow queries.</strong> It compacts many small files into fewer large ones. It does <em>not</em> free storage &mdash; it briefly <em>increases</em> it, because the newly compacted files are added while the small ones become tombstones.</li>
+        <li><strong><code>VACUUM</code> fixes the storage cost.</strong> It physically removes tombstoned files past the retention period. It does <em>not</em> speed up queries on the current version.</li>
+        <li><strong>Run <code>OPTIMIZE</code> first, then <code>VACUUM</code></strong> &mdash; otherwise <code>VACUUM</code> runs, then <code>OPTIMIZE</code> creates a fresh crop of tombstones you must vacuum again.</li>
+      </ul>
+      <h4>The trade-off to name</h4>
+      <p><code>VACUUM</code> is <strong>the command that restricts long-term time travel</strong>. After a 7-day retention vacuum, no version older than 7 days can be read. Confirm the compliance and audit requirements before choosing the retention window. Spark blocks retention below 7 days by default because a shorter window can delete files a concurrent long-running reader still needs; disabling that check is a corruption risk, not a tuning option.</p>
+      <h4>Preventing recurrence</h4>
+      <ol>
+        <li>Increase the streaming trigger interval &mdash; fewer, larger micro-batches produce fewer, larger files.</li>
+        <li>Enable auto-compaction and optimised writes so compaction happens inline.</li>
+        <li>Review the partitioning scheme: over-partitioning (e.g. by hour on a modest table) guarantees tiny files. Prefer fewer partitions plus <code>ZORDER</code>.</li>
+        <li>Schedule <code>OPTIMIZE</code> then <code>VACUUM</code> as a nightly maintenance job, and monitor <code>numFiles</code> as an operational metric.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>5.3 Hands-on coding problem</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Coding.</strong> Write a Spark script that demonstrates the full Delta lifecycle on a small table: create it, append, update, delete, inspect the history, time travel to an earlier version, evolve the schema, compact and vacuum. Annotate what happens in <code>_delta_log</code> at each step.</span>
+      <span class="marks">14 marks</span></div>
+    <div class="qa-a">
+      <div class="model">REFERENCE SOLUTION</div>
+      <div class="code-block">
+        <div class="code-head"><span class="lang">PySpark + Delta</span><span>delta_lifecycle.py &mdash; every concept in one script</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+<span class="k">from</span> delta <span class="k">import</span> configure_spark_with_delta_pip, DeltaTable
+
+builder = (SparkSession.builder.appName(<span class="s">"DeltaLifecycle"</span>)
+    .config(<span class="s">"spark.sql.extensions"</span>,
+            <span class="s">"io.delta.sql.DeltaSparkSessionExtension"</span>)
+    .config(<span class="s">"spark.sql.catalog.spark_catalog"</span>,
+            <span class="s">"org.apache.spark.sql.delta.catalog.DeltaCatalog"</span>))
+spark = configure_spark_with_delta_pip(builder).getOrCreate()
+
+PATH = <span class="s">"/tmp/sales_delta"</span>
+
+<span class="c"># ===== VERSION 0: CREATE ==============================================</span>
+<span class="c"># _delta_log/00000000000000000000.json  ← "add" actions for the new</span>
+<span class="c">#                                          Parquet files + the schema</span>
+seed = spark.createDataFrame(
+    [(<span class="s">"o1"</span>, <span class="s">"c1"</span>, <span class="n">100.0</span>, <span class="s">"EMEA"</span>),
+     (<span class="s">"o2"</span>, <span class="s">"c2"</span>, <span class="n">250.0</span>, <span class="s">"APAC"</span>),
+     (<span class="s">"o3"</span>, <span class="s">"c1"</span>, <span class="n">75.0</span>,  <span class="s">"EMEA"</span>)],
+    <span class="s">"order_id STRING, customer_id STRING, amount DOUBLE, region STRING"</span>)
+seed.write.format(<span class="s">"delta"</span>).mode(<span class="s">"overwrite"</span>).save(PATH)
+
+dt = DeltaTable.forPath(spark, PATH)
+
+<span class="c"># ===== VERSION 1: APPEND ==============================================</span>
+<span class="c"># …0001.json ← "add" only. Append NEVER touches existing data.</span>
+spark.createDataFrame([(<span class="s">"o4"</span>, <span class="s">"c3"</span>, <span class="n">400.0</span>, <span class="s">"AMER"</span>)],
+                      seed.schema) \
+     .write.format(<span class="s">"delta"</span>).mode(<span class="s">"append"</span>).save(PATH)
+
+<span class="c"># ===== VERSION 2: UPDATE (copy-on-write) ==============================</span>
+<span class="c"># …0002.json ← "remove" the file holding o2 (TOMBSTONE)</span>
+<span class="c">#              + "add" a NEW file with the corrected row.</span>
+dt.update(condition=F.col(<span class="s">"order_id"</span>) == <span class="s">"o2"</span>,
+          set={<span class="s">"amount"</span>: <span class="s">"300.0"</span>})        <span class="c"># SQL-expression string</span>
+
+<span class="c"># ===== VERSION 3: DELETE (copy-on-write) ==============================</span>
+<span class="c"># …0003.json ← "remove" + "add" with the surviving rows.</span>
+<span class="c">#              The old file STILL EXISTS on disk: that is why</span>
+<span class="c">#              time travel below still works.</span>
+dt.delete(F.col(<span class="s">"amount"</span>) &lt; <span class="n">100</span>)          <span class="c"># removes o3</span>
+
+<span class="c"># ===== AUDIT HISTORY ==================================================</span>
+(dt.history()
+   .select(<span class="s">"version"</span>, <span class="s">"operation"</span>, <span class="s">"operationMetrics"</span>)
+   .orderBy(<span class="s">"version"</span>).show(truncate=<span class="k">False</span>))
+<span class="c"># 0 WRITE | 1 WRITE | 2 UPDATE | 3 DELETE</span>
+
+<span class="c"># ===== TIME TRAVEL ====================================================</span>
+v0 = spark.read.format(<span class="s">"delta"</span>).option(<span class="s">"versionAsOf"</span>, <span class="n">0</span>).load(PATH)
+v3 = spark.read.format(<span class="s">"delta"</span>).load(PATH)          <span class="c"># current</span>
+print(<span class="s">f"v0 rows = {v0.count()}  (3)"</span>)
+print(<span class="s">f"v3 rows = {v3.count()}  (3: o1, o2, o4)"</span>)
+print(<span class="s">"deleted between v0 and v3:"</span>)
+v0.subtract(v3.select(v0.columns)).show()                <span class="c"># o3</span>
+
+<span class="c"># ===== SCHEMA ENFORCEMENT (the default) ===============================</span>
+wider = spark.createDataFrame(
+    [(<span class="s">"o5"</span>, <span class="s">"c4"</span>, <span class="n">500.0</span>, <span class="s">"EMEA"</span>, <span class="n">0.10</span>)],
+    <span class="s">"order_id STRING, customer_id STRING, amount DOUBLE, "</span>
+    <span class="s">"region STRING, discount DOUBLE"</span>)
+<span class="k">try</span>:
+    wider.write.format(<span class="s">"delta"</span>).mode(<span class="s">"append"</span>).save(PATH)
+<span class="k">except</span> Exception <span class="k">as</span> e:
+    print(<span class="s">"BLOCKED by schema enforcement — this is the feature working"</span>)
+
+<span class="c"># ===== VERSION 4: SCHEMA EVOLUTION (opt in) ===========================</span>
+<span class="c"># …0004.json ← "add" files + a NEW metaData action carrying the</span>
+<span class="c">#              widened schema. Every PRE-EXISTING row gets NULL</span>
+<span class="c">#              for `discount`.</span>
+(wider.write.format(<span class="s">"delta"</span>).mode(<span class="s">"append"</span>)
+      .option(<span class="s">"mergeSchema"</span>, <span class="s">"true"</span>).save(PATH))
+
+spark.read.format(<span class="s">"delta"</span>).load(PATH) \
+     .select(<span class="s">"order_id"</span>, <span class="s">"amount"</span>, <span class="s">"discount"</span>).show()
+<span class="c"># o1, o2, o4 -&gt; discount = NULL ; o5 -&gt; 0.10</span>
+
+<span class="c"># ===== VERSION 5: MERGE (upsert) ======================================</span>
+updates = spark.createDataFrame(
+    [(<span class="s">"o1"</span>, <span class="s">"c1"</span>, <span class="n">150.0</span>, <span class="s">"EMEA"</span>, <span class="n">0.05</span>),   <span class="c"># MATCH   -&gt; update</span>
+     (<span class="s">"o6"</span>, <span class="s">"c5"</span>, <span class="n">600.0</span>, <span class="s">"APAC"</span>, <span class="n">0.00</span>)],  <span class="c"># NO MATCH-&gt; insert</span>
+    <span class="s">"order_id STRING, customer_id STRING, amount DOUBLE, "</span>
+    <span class="s">"region STRING, discount DOUBLE"</span>)
+
+(DeltaTable.forPath(spark, PATH).alias(<span class="s">"t"</span>)
+   .merge(updates.alias(<span class="s">"s"</span>), <span class="s">"t.order_id = s.order_id"</span>)
+   .whenMatchedUpdateAll()
+   .whenNotMatchedInsertAll()
+   .execute())
+<span class="c"># MERGE = conditional upsert. APPEND could only have added o6</span>
+<span class="c"># and would have left o1 stale.</span>
+
+<span class="c"># ===== MAINTENANCE ====================================================</span>
+spark.sql(<span class="s">f"DESCRIBE DETAIL delta.`{PATH}`"</span>) \
+     .select(<span class="s">"numFiles"</span>, <span class="s">"sizeInBytes"</span>).show()
+
+spark.sql(<span class="s">f"OPTIMIZE delta.`{PATH}`"</span>)          <span class="c"># compaction:</span>
+<span class="c">#   small files -&gt; fewer large files. Fixes SCAN SPEED.</span>
+<span class="c">#   Creates NEW files and tombstones the old ones, so storage</span>
+<span class="c">#   briefly GROWS. Time travel is unaffected.</span>
+
+spark.sql(<span class="s">f"VACUUM delta.`{PATH}` RETAIN 168 HOURS DRY RUN"</span>).show()
+<span class="c"># spark.sql(f"VACUUM delta.`{PATH}` RETAIN 168 HOURS")</span>
+<span class="c">#   PHYSICAL deletion of tombstones. Fixes STORAGE COST.</span>
+<span class="c">#   ⚠ This is what RESTRICTS TIME TRAVEL: versions whose files</span>
+<span class="c">#     are removed become unreadable.</span>
+
+spark.stop()
+</pre>
+      </div>
+
+      <h4>What happens in <code>_delta_log</code>, version by version</h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>Version</th><th>Commit file</th><th>Actions recorded</th><th>Data files on disk</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td><code>&hellip;0000.json</code></td><td><code>protocol</code>, <code>metaData</code> (schema), <code>add</code></td><td>new files for 3 rows</td></tr>
+          <tr><td>1</td><td><code>&hellip;0001.json</code></td><td><code>add</code> only</td><td>+1 file (nothing removed)</td></tr>
+          <tr><td>2</td><td><code>&hellip;0002.json</code></td><td><code>remove</code> + <code>add</code></td><td>old file tombstoned, new file added</td></tr>
+          <tr><td>3</td><td><code>&hellip;0003.json</code></td><td><code>remove</code> + <code>add</code></td><td>another tombstone</td></tr>
+          <tr><td>4</td><td><code>&hellip;0004.json</code></td><td><code>metaData</code> (widened schema) + <code>add</code></td><td>+1 file</td></tr>
+          <tr><td>5</td><td><code>&hellip;0005.json</code></td><td><code>remove</code> + <code>add</code> (MERGE)</td><td>rewritten file</td></tr>
+          <tr><td colspan="4" style="color:var(--gold);">At version 10, Delta automatically writes <code>&hellip;0010.checkpoint.parquet</code> &mdash; a <strong>Parquet</strong> snapshot of the whole log state, so readers stop replaying from version 0.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>Marking notes</h4>
+      <ul>
+        <li><strong>Append vs merge must be contrasted explicitly.</strong> Append only adds; merge is a conditional upsert that both updates matched rows and inserts unmatched ones.</li>
+        <li><strong>The enforcement <code>try/except</code> is worth a mark</strong> &mdash; it demonstrates that enforcement is the default and evolution is opt-in, rather than just asserting it.</li>
+        <li><strong>The null-backfill</strong> on <code>discount</code> for pre-existing rows is directly examinable.</li>
+        <li><strong><code>DRY RUN</code> before <code>VACUUM</code></strong> &mdash; vacuum is irreversible and destroys time travel; an answer that runs it blind loses the safety mark.</li>
+        <li><strong>Naming which command fixes which symptom</strong> (<code>OPTIMIZE</code> &rarr; scan speed, <code>VACUUM</code> &rarr; storage) is the discriminating point between a good and an average answer.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout exam">
+    <span class="lbl">EXAM STRATEGY FOR THIS MODULE</span>
+    <p>Quiz&nbsp;2-style questions are almost all <strong>precise-distinction</strong> questions. Drill these five pairs until they are automatic: <strong>JSON commits vs Parquet checkpoints</strong>; <strong>DELETE (logical) vs VACUUM (physical)</strong>; <strong>OPTIMIZE (speed) vs VACUUM (storage)</strong>; <strong>enforcement (blocks) vs evolution (adapts)</strong>; <strong>append (adds) vs merge (upserts)</strong>. Add the numbers: checkpoints every <strong>10</strong> transactions, Table Features from <strong>2.3.0</strong>, UniForm Iceberg <strong>3.0.0</strong> / Hudi <strong>3.2.0</strong>.</p>
+  </div>
+</section>
+
+<script>
+const QUIZ = [
+  {tag:"Direct Textbook", q:"What model do traditional, unmanaged data lakes follow that makes them highly susceptible to inconsistency when write operations fail?",
+   o:["The ACID model (Atomicity, Consistency, Isolation, Durability)","The relational model of normalized, third normal form schemas","The BASE model (Basically Available, Soft-state, Eventually consistent)","The single-tier coupled compute and storage model"],
+   a:2,
+   e:"BASE. Without ACID guarantees, a processing failure leaves storage inconsistent with orphaned files, and later queries include files that should not be counted &mdash; duplicate counts, i.e. wrong answers."},
+
+  {tag:"Terminology", q:"What does the acronym ACID stand for?",
+   o:["Atomicity, Consistency, Isolation, Durability","Availability, Consistency, Integrity, Durability","Atomicity, Concurrency, Isolation, Durability","Accuracy, Consistency, Isolation, Distribution"],
+   a:0,
+   e:"Atomicity, consistency, isolation, durability &mdash; the transactional guarantees warehouses and Delta Lake provide. Note how close the &ldquo;Concurrency&rdquo; variant is; read every letter."},
+
+  {tag:"Architecture", q:"What unique metadata structure does Delta Lake establish alongside standard data files to track atomic transactions?",
+   o:["A separate on-premises SQL Server metadata repository","The Hive Metastore running inside a centralized Hadoop NameNode","A <code>_delta_log/</code> subdirectory containing ordered, sequential JSON commit files","An external schema registry mapped to static CSV files"],
+   a:2,
+   e:"The <code>_delta_log</code> directory sits alongside the data. Storing metadata with the data is what makes the table self-describing &mdash; no external metastore is needed to read it."},
+
+  {tag:"Tricky Wording", q:"Each individual commit in the Delta transaction log is written as a new file in which format?",
+   o:["Parquet","Avro","JSON","CSV"],
+   a:2,
+   e:"Commits are JSON (<code>000&hellip;00000.json</code>, <code>000&hellip;00001.json</code>&hellip;). Checkpoints &mdash; a different artefact &mdash; are Parquet. Reversing these is the classic trap."},
+
+  {tag:"Tricky Wording", q:"Delta Lake checkpoints, which consolidate the transaction log for faster recovery, are stored in which format?",
+   o:["JSON","Parquet","ORC","Plain text"],
+   a:1,
+   e:"Checkpoints are Parquet. Data files are Parquet too; only the per-transaction commits are JSON."},
+
+  {tag:"Direct Textbook", q:"By default, Delta Lake creates a new checkpoint after how many transactions?",
+   o:["Every 1 transaction","Every 5 transactions","Every 10 transactions","Every 100 transactions"],
+   a:2,
+   e:"Every 10 transactions. Checkpoints let readers catch up from the most recent snapshot rather than replaying the entire log from the beginning."},
+
+  {tag:"Purpose", q:"What role does the transaction log play in ensuring readers see a &ldquo;single source of truth&rdquo;?",
+   o:["It stores copies of the entire table dataset in memory","It dynamically rewrites immutable physical data files in-place during active scans","It acts as a gatekeeper blocking non-SQL query engines from accessing data","It tracks exactly which physical Parquet files are active, shielding readers from partial writes, failed jobs, or orphaned files"],
+   a:3,
+   e:"Readers consult the log, never the directory listing. That is precisely why an uncommitted partial write is invisible to queries."},
+
+  {tag:"Architecture", q:"How does Delta Lake execute a logical DELETE or UPDATE on immutable Parquet files?",
+   o:["It performs a copy-on-write, creating a new Parquet file with the changes and recording a soft-delete (tombstone) in the log","It accesses the physical disk blocks and overwrites the exact bits containing those rows in-place","It converts the Delta table into a normalized Data Vault format","It forces the compute cluster to reboot and clears the memory cache"],
+   a:0,
+   e:"Copy-on-write plus a tombstone. Writing new files is faster on object stores than in-place modification, and it is what makes MVCC and time travel possible."},
+
+  {tag:"Terminology", q:"What is the term for a removed file that still physically exists in storage but is no longer referenced by the current table version?",
+   o:["Orphan file","Ghost partition","Tombstone","Shadow copy"],
+   a:2,
+   e:"A tombstone (soft delete). The <code>remove</code> action is in the log but physical deletion has not happened &mdash; which is exactly why you can still time travel to the earlier version."},
+
+  {tag:"Direct Textbook", q:"Which command can physically restrict long-term &ldquo;time travel&rdquo; capabilities on a Delta table?",
+   o:["OPTIMIZE","RESTORE","VACUUM","SHALLOW CLONE"],
+   a:2,
+   e:"VACUUM physically removes tombstoned files past the retention period, so versions relying on them become unreadable. DELETE only removes rows logically; OPTIMIZE only compacts."},
+
+  {tag:"Purpose", q:"What operational problem does Delta Lake&rsquo;s OPTIMIZE command resolve?",
+   o:["The schema-on-read bottleneck caused by missing conformed dimensions","The storage cost of historical files, by instantly deleting all time-travel snapshots","The physical file fragmentation and high network read overhead of the small-file problem","The lack of secure views for column-level data masking"],
+   a:2,
+   e:"OPTIMIZE compacts many small files into fewer large ones. The &ldquo;instantly deleting time-travel snapshots&rdquo; distractor describes VACUUM &mdash; and note OPTIMIZE briefly <em>increases</em> storage, since it adds compacted files and tombstones the old ones."},
+
+  {tag:"Direct Textbook", q:"How does Delta Lake speed up transaction log reconstruction?",
+   o:["It periodically writes consolidated checkpoint snapshots of the log, typically every 10 transactions","It translates the transaction log into normalized Data Vault tables","It restricts all operations to a single centralized on-premises server","It runs a machine learning classifier to predict future transactions"],
+   a:0,
+   e:"Checkpoints (Parquet) consolidate the log state so readers start from the latest snapshot instead of replaying every commit from version 0."},
+
+  {tag:"Comparison", q:"What is the difference between schema enforcement and schema evolution in Delta Lake?",
+   o:["Enforcement is schema-on-read; evolution is schema-on-write","Enforcement blocks writes with mismatched structures to prevent pollution; evolution allows the table schema to safely adapt to new columns","Enforcement requires normalized databases; evolution is only compatible with unstructured text files","There is no difference; both describe manual schema reloads"],
+   a:1,
+   e:"Block versus adapt. Both act on <em>write</em> &mdash; the schema-on-read/schema-on-write framing is a deliberate distractor."},
+
+  {tag:"Direct Textbook", q:"When mergeSchema is enabled and a column exists in the source DataFrame but not yet in the Delta table, what happens?",
+   o:["The write fails with an error","Delta Lake adds the new column, and existing rows get null values for it","The new column&rsquo;s data is silently dropped","Delta Lake renames the column automatically"],
+   a:1,
+   e:"The schema is extended and pre-existing rows are backfilled with null. Note <code>mergeSchema</code> ADDS a column while <code>overwriteSchema</code> REPLACES the whole schema."},
+
+  {tag:"Architecture", q:"Which Delta transaction protocol design goal is described by &ldquo;readers can read a consistent snapshot of a table even while writes are happening concurrently&rdquo;?",
+   o:["Serializable ACID writes","Snapshot isolation for reads","Self-describing tables","Support for incremental processing"],
+   a:1,
+   e:"Snapshot isolation for reads is reader-focused; serializable ACID writes is the writer-focused goal. Questions routinely describe one and offer the other."},
+
+  {tag:"Exception", q:"Which of the following is NOT one of the Delta transaction protocol&rsquo;s stated design goals?",
+   o:["Scalability to billions of partitions or files","Self-describing tables","Serializable ACID writes","Automatic query optimization across cloud regions"],
+   a:3,
+   e:"The five goals are serializable ACID writes, snapshot isolation for reads, scalability to billions of files/partitions, self-describing tables, and support for incremental processing."},
+
+  {tag:"Purpose", q:"What core problem does Delta Kernel solve?",
+   o:["It replaces Parquet as the storage file format","It removes the need for a transaction log entirely","It abstracts protocol details away from connectors, so they need not be rewritten every time a Delta feature is added","It compresses the transaction log to reduce storage cost"],
+   a:2,
+   e:"Metadata logic and data-processing logic were tightly coupled, forcing connector rewrites. Kernel&rsquo;s two named advantages are modularity (implementations stay in parity) and extensibility (connectors receive a file list rather than querying the log)."},
+
+  {tag:"Exception", q:"Which of the following is NOT an advantage of a well-designed data architecture?",
+   o:["Reduced data redundancy and storage costs across systems","Elimination of initial engineering setup costs and overhead","Improved data governance, lineage tracking, and compliance","Enhanced query performance and scalability for analytics"],
+   a:1,
+   e:"Good architecture <em>increases</em> up-front engineering effort; the payoff comes later in reduced redundancy, better governance and faster queries. Any option promising zero setup cost is the answer to a &ldquo;which is NOT&rdquo; question."},
+];
+</script>
+<footer>
+  <p><strong>DS-3001 Data Analysis and Visualization</strong> &middot; generated study guide &middot; Module 05 · Week 3 · Delta Lake The Definitive Guide Ch.1</p>
+  <p>Built from the local syllabus, lecture decks, set texts and past quiz/mid papers in this folder.
+     Always verify against your own course material before the exam.</p>
+  <p><a href="DAV_00_Index.html">&larr; Back to study hub</a></p>
+</footer>
+</div>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr; TOP</button>
+
+<script>
+/* ============ COLLAPSIBLE ANSWER KEYS ============ */
+function toggleQA(el){ el.parentElement.classList.toggle('open'); }
+function openAllQA(open){
+  document.querySelectorAll('.qa').forEach(function(q){ q.classList.toggle('open', open); });
+}
+
+/* ============ FLASHCARDS ============ */
+function flipCard(el){
+  var flipped = el.classList.toggle('flipped');
+  el.querySelector('.face').innerHTML = flipped ? el.dataset.back : el.dataset.front;
+  el.querySelector('.flip-hint').textContent = flipped ? 'BACK' : 'FRONT';
+}
+function flipAll(open){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    var isFlipped = c.classList.contains('flipped');
+    if(isFlipped !== open) flipCard(c);
+  });
+}
+function shuffleCards(){
+  var grid = document.getElementById('flashGrid');
+  if(!grid) return;
+  var kids = Array.prototype.slice.call(grid.children);
+  for(var i=kids.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = kids[i]; kids[i] = kids[j]; kids[j] = t;
+  }
+  kids.forEach(function(k){ grid.appendChild(k); });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    c.dataset.front = c.querySelector('.face').innerHTML;
+    c.querySelector('.flip-hint').textContent = 'FRONT';
+  });
+});
+
+/* ============ QUIZ ENGINE ============ */
+/* QUIZ is defined per page: [{q, o:[...], a:index, e:"explanation", tag:"category"}] */
+var qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:[] };
+
+function qStart(shuffleIt){
+  /* Always randomise OPTION order so position carries no signal,
+     even when the question order itself is kept. */
+  var pool = QUIZ.map(randomiseOptions);
+  if(shuffleIt) shuffleArr(pool);
+  qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:pool };
+  qRender();
+}
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function randomiseOptions(q){
+  var idx = q.o.map(function(_,i){ return i; });
+  shuffleArr(idx);
+  return {
+    q: q.q,
+    tag: q.tag,
+    e: q.e,
+    o: idx.map(function(i){ return q.o[i]; }),
+    a: idx.indexOf(q.a)
+  };
+}
+function qRender(){
+  var host = document.getElementById('quizHost');
+  if(!host) return;
+  if(qState.i >= qState.pool.length){ qResults(); return; }
+  var q = qState.pool[qState.i];
+  var total = qState.pool.length;
+  var pct = Math.round((qState.i/total)*100);
+
+  var opts = q.o.map(function(opt,i){
+    var cls = 'option';
+    if(qState.submitted){
+      cls += ' disabled';
+      if(i===q.a) cls += ' correct';
+      else if(i===qState.picked) cls += ' incorrect';
+    }
+    return '<div class="'+cls+'" onclick="qPick('+i+')">'+
+           '<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+opt+'</span></div>';
+  }).join('');
+
+  var fb = '';
+  if(qState.submitted){
+    var ok = qState.picked===q.a;
+    fb = '<div class="feedback '+(ok?'correct':'incorrect')+'">'+
+         '<span class="verdict">'+(ok?'Correct.':'Not quite — answer is '+String.fromCharCode(65+q.a)+'.')+'</span>'+
+         q.e+'</div>';
+  }
+
+  host.innerHTML =
+    '<div class="quiz-bar">'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%;"></div></div>'+
+      '<span class="q-counter">Q '+(qState.i+1)+' / '+total+' &nbsp;&middot;&nbsp; SCORE '+qState.score+'/'+qState.answered+'</span>'+
+    '</div>'+
+    '<div style="margin-bottom:12px;"><span class="badge t">'+(q.tag||'Concept')+'</span></div>'+
+    '<div class="q-card">'+
+      '<div class="q-text"><span class="qn">'+(qState.i+1)+'.</span>'+q.q+'</div>'+
+      '<div class="options">'+opts+'</div>'+
+      fb+
+      '<div style="display:flex;justify-content:flex-end;margin-top:20px;gap:10px;">'+
+        '<button class="primary" id="qBtn" onclick="'+(qState.submitted?'qNext()':'qSubmit()')+'" '+
+          (qState.picked===null?'disabled':'')+'>'+
+          (qState.submitted ? (qState.i+1<total?'Next question':'See results') : 'Submit answer')+
+        '</button>'+
+      '</div>'+
+    '</div>';
+}
+function qPick(i){ if(qState.submitted) return; qState.picked = i; qRender(); }
+function qSubmit(){
+  if(qState.picked===null || qState.submitted) return;
+  qState.submitted = true;
+  qState.answered++;
+  if(qState.picked === qState.pool[qState.i].a) qState.score++;
+  qRender();
+}
+function qNext(){ qState.i++; qState.picked=null; qState.submitted=false; qRender(); }
+function qResults(){
+  var host = document.getElementById('quizHost');
+  var total = qState.answered;
+  var pct = total ? Math.round((qState.score/total)*100) : 0;
+  var verdict = pct>=85 ? 'Exam-ready on this module. Move to the past-paper section below.'
+              : pct>=60 ? 'Solid base — re-read the flashcards for the items you missed, then retake.'
+              : 'Go back to Section 1 and re-read the core notes before retaking this quiz.';
+  host.innerHTML =
+    '<div class="score-block">'+
+      '<div class="score-circle" style="--pct:'+pct+';"><div class="inner">'+
+        '<span class="pct">'+pct+'%</span><span class="lbl">SCORE</span></div></div>'+
+      '<div class="score-meta"><p><strong>'+qState.score+' / '+total+'</strong> correct</p><p>'+verdict+'</p></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+      '<button class="primary" onclick="qStart(true)">Retake (shuffled)</button>'+
+      '<button class="ghost" onclick="qStart(false)">Retake in order</button>'+
+    '</div>';
+}
+
+/* ============ BACK TO TOP ============ */
+window.addEventListener('scroll', function(){
+  document.getElementById('totop').classList.toggle('show', window.scrollY > 600);
+});
+
+/* ============ INIT ============ */
+if (typeof QUIZ !== 'undefined') qStart(false);
+</script>
+</body>
+</html>

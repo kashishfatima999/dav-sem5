@@ -1,0 +1,17 @@
+ Customer ID,Name,City,Age,Joined,Loyalty Points,Email
+C01, ali khan,Lahore,24,15/01/2025,120,ALI.KHAN@MAIL.COM
+C02,Sara Ahmed,lahore ,31,03/02/2025,80,sara@mail.com
+C03,usman tariq,KHI,27,20/01/2025,-15,
+C04,Hina Baig,Karachi,unknown,11/03/2025,200,hina@mail.com
+C05,BILAL RAZA,isb,45,05/12/2024,60,bilal@mail.com
+C06,Zara Noor,Islamabad,19,31/02/2025,35,zara@mail.com
+C07,,Peshawar,38,22/04/2025,0,guest7@mail.com
+C08,Omar Farooq,Lahore,230,09/05/2025,95,omar@mail.com
+C09,Ayesha Khan,peshawar,29,14/02/2025,150,AYESHA@MAIL.COM
+C10,Hamza Ali,Karachi,,30/06/2025,40,
+C03,Usman Tariq,Karachi,27,20/01/2025,25,usman@mail.com
+C11,Noor Fatima,Lahore,33,01/07/2025,-5,noor@mail.com
+C12,Fahad Iqbal,Rawalpindi,41,18/07/2025,70,fahad@mail.com
+C08,Omar Farooq,Lahore,230,09/05/2025,95,omar@mail.com
+C13,Maria Javed,Lhr,26,25/08/2025,110,maria@mail.com
+C14,Kamran Shah,Islamabad ,52,02/09/2025,30,kamran@mail.com

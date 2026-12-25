@@ -1,0 +1,49 @@
+Week 1 (18, 20 Aug)
+- Introduction to the course
+
+References:
+- https://en.wikipedia.org/wiki/Anscombe's_quartet
+- https://www.rgs.org/about-us/what-is-geography/geovisualisation/data-visualisation-expert-on-what-s-wrong-with-the-uk-government-s-coronavirus-charts
+- https://flowingdata.com/2012/08/06/fox-news-continues-charting-excellence/
+- https://www.researchgate.net/publication/350825789_Data_Misrepresentation_and_COVID-19_Leveraging_Misleading_Data_Visualizations_For_Developing_Statistical_Literacy_Across_Grades_6-16
+- Book: Storytelling with Data - Introduction
+
+Week 2 (25, 27 Aug)
+- Data Analysis Lifecycle
+- Data Preparation
+- Exploratory Data Analysis
+
+References:
+- Book: Veridical Data Science by Bin Yu and Rebecca L. Barter - Chapter 1,2,4,5
+
+https://vdsbook.com/01-veridical_ds 
+https://vdsbook.com/02-dslc 
+https://vdsbook.com/04-data_cleaning
+https://vdsbook.com/05-data_viz 
+
+
+Week 3 (1, 3 Sep)
+- Data Warehouse -> Data Lake -> Lakehouse
+- Medallion Architecture
+
+References:
+- Book: Delta Lake The Definitive Guide - Chapter 1
+- Book: Building Medallion Architectures- Chapter 3
+Week 4 (8, 10 Sep)
+- Introduction to Distributed Data Processing Architecture
+    - Map-Reduce, Distributed File System, DAG, Hadoop, Spark
+- Single Machine vs Distributed - Paradigm Shift
+- A closer Look at Spark
+
+References:
+- Book: Learning Spark - 2nd Edition - Chapter 1, 2, 3
+Week 5 (15, 17 Sep)
+- The role of RDDs in Spark
+- The role of high level API (e.g. DataFrame)
+- Lazy Evaluation and Optimization
+- Spark Jobs, Stages and Tasks
+- Breaking away from single node programming
+- Some pitfalls to avoid while programming Spark
+
+References:
+- Book: Learning Spark - 2nd Edition - Chapter 1, 2, 3

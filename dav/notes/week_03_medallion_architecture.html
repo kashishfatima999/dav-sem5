@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 06 — Medallion Architecture · DAV Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622;
+    --bg-2:#0e1c2b;
+    --surface:#122536;
+    --surface-2:#173049;
+    --line:#24435f;
+    --text:#e9eef2;
+    --text-dim:#8fa4b5;
+    --teal:#4fb8ae;
+    --teal-dim:#2c5c58;
+    --bronze:#b3814b;
+    --silver:#b9c3cb;
+    --gold:#d9a441;
+    --danger:#e0685a;
+    --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 90px;}
+  h1,h2,h3,h4{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+
+  /* Masthead */
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--bg);background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));
+    padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap;
+  }
+  .brand h1{font-size:28px;line-height:1.2;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:4px;max-width:640px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:28px 0;opacity:.55;}
+  .crumbs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px;letter-spacing:.02em;}
+  .crumbs a{color:var(--teal);text-decoration:none;}
+  .crumbs a:hover{text-decoration:underline;}
+
+  /* Table of contents */
+  .toc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:16px 20px;margin-bottom:8px;}
+  .toc h4{font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-weight:500;letter-spacing:.04em;margin-bottom:10px;}
+  .toc ol{margin:0;padding-left:20px;color:var(--text-dim);font-size:14.5px;}
+  .toc li{margin:5px 0;}
+  .toc a{color:var(--text);text-decoration:none;}
+  .toc a:hover{color:var(--teal);}
+
+  /* Section shells */
+  section.block{margin-top:44px;scroll-margin-top:18px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--bg);
+    background:var(--teal);padding:3px 8px;border-radius:3px;font-weight:600;
+  }
+  .sec-head h2{font-size:23px;}
+  .sec-head .sub{color:var(--text-dim);font-size:13.5px;width:100%;margin-top:2px;}
+  .block h3{font-size:19px;margin:30px 0 10px;color:var(--text);}
+  .block h4{font-size:15.5px;margin:20px 0 8px;color:var(--teal);}
+  .block p{font-size:15px;color:#cfdae3;margin:10px 0;}
+  .block ul,.block ol{font-size:15px;color:#cfdae3;padding-left:22px;margin:10px 0;}
+  .block li{margin:6px 0;}
+  .block strong{color:var(--text);}
+  .block em{color:var(--silver);font-style:italic;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:3px;color:#a8e0d8;}
+
+  /* Callouts */
+  .callout{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--surface);
+    border-radius:var(--radius);padding:14px 18px;margin:18px 0;font-size:14.5px;color:#cfdae3;}
+  .callout .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;
+    color:var(--teal);margin-bottom:6px;font-weight:600;}
+  .callout p{margin:6px 0;font-size:14.5px;}
+  .callout.exam{border-left-color:var(--gold);}
+  .callout.exam .lbl{color:var(--gold);}
+  .callout.trap{border-left-color:var(--danger);}
+  .callout.trap .lbl{color:var(--danger);}
+  .callout.key{border-left-color:var(--success);}
+  .callout.key .lbl{color:var(--success);}
+
+  /* Concept cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;border-top:3px solid var(--teal);}
+  .card.bronze{border-top-color:var(--bronze);}
+  .card.silver{border-top-color:var(--silver);}
+  .card.gold{border-top-color:var(--gold);}
+  .card h4{margin:0 0 6px;font-size:16px;color:var(--text);font-family:'Source Serif 4',Georgia,serif;}
+  .card p{margin:0;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:.05em;display:block;margin-bottom:8px;}
+
+  /* Tables */
+  .tbl-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;min-width:460px;}
+  table.breakdown th,table.breakdown td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.breakdown thead th{color:var(--text-dim);font-weight:600;font-size:12px;background:var(--bg-2);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;text-transform:uppercase;}
+  table.breakdown tbody tr:last-child td{border-bottom:none;}
+  table.breakdown tbody tr:nth-child(even){background:rgba(23,48,73,0.35);}
+  table.breakdown td strong{color:var(--text);}
+
+  /* Diagrams */
+  pre.diagram{
+    background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--silver);
+    border-radius:var(--radius);padding:16px 18px;overflow-x:auto;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;color:#b7cbd8;margin:18px 0;
+  }
+  .svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:18px 0;overflow-x:auto;}
+  .svg-wrap svg{display:block;width:100%;height:auto;min-width:430px;}
+  .fig-cap{font-size:12.5px;color:var(--text-dim);margin-top:8px;font-style:italic;}
+
+  /* Code blocks */
+  .code-block{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);}
+  .code-block .code-head{
+    background:var(--surface-2);padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--text-dim);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .code-block .code-head .lang{color:var(--gold);font-weight:600;}
+  .code-block pre{margin:0;padding:15px 18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;
+    font-size:12.8px;line-height:1.62;color:#d6e3ec;}
+  .code-block pre .c{color:#6f8a9c;font-style:italic;}
+  .code-block pre .k{color:#d9a441;}
+  .code-block pre .s{color:#7fd3a4;}
+  .code-block pre .f{color:#6fc9de;}
+  .code-block pre .n{color:#e0968a;}
+  .code-note{font-size:13.5px;color:var(--text-dim);margin:-8px 0 18px;padding-left:12px;border-left:2px solid var(--line);}
+
+  /* Line-by-line breakdown */
+  ol.linebreak{list-style:none;padding-left:0;}
+  ol.linebreak li{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;margin:8px 0;font-size:14px;color:#cfdae3;
+  }
+  ol.linebreak li code{background:var(--bg);}
+
+  /* Flashcards */
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0;}
+  .fcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;min-height:126px;display:flex;flex-direction:column;justify-content:center;
+    transition:border-color .12s ease, transform .12s ease, background .12s ease;position:relative;
+  }
+  .fcard:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+  .fcard .fq{font-size:15px;font-weight:600;line-height:1.45;padding-right:36px;}
+  .fcard .fa{font-size:14px;color:#bfeee4;line-height:1.5;}
+  .fcard .fa .term{color:var(--success);font-family:'IBM Plex Mono',monospace;font-size:12px;display:block;margin-bottom:6px;letter-spacing:.03em;}
+  .fcard .flip-hint{position:absolute;top:10px;right:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.65;}
+  .fcard.flipped{background:var(--surface-2);border-color:var(--teal-dim);}
+  .flash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+
+  /* Quiz */
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px;}
+  .q-text{font-size:16px;line-height:1.5;margin-bottom:16px;font-weight:600;}
+  .q-text .qn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option{
+    display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);font-size:14.5px;color:#cfdae3;
+    transition:border-color .1s ease, background .1s ease;
+  }
+  .option:hover{border-color:var(--teal-dim);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option.disabled{cursor:default;}
+  .feedback{margin-top:16px;padding:13px 16px;border-radius:var(--radius);font-size:14px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:120px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;
+    border:1px solid var(--line);color:var(--text-dim);letter-spacing:.02em;display:inline-block;
+  }
+  .badge.t{border-color:var(--teal-dim);color:var(--teal);}
+  .badge.g{border-color:var(--bronze);color:#e0be8b;}
+  .badge.d{border-color:rgba(224,104,90,.5);color:var(--danger);}
+
+  /* Collapsible answer keys */
+  .qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;}
+  .qa > .qa-q{
+    padding:15px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;
+    font-size:15px;font-weight:600;line-height:1.5;background:var(--surface);
+    transition:background .12s ease;
+  }
+  .qa > .qa-q:hover{background:var(--surface-2);}
+  .qa > .qa-q .chev{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:13px;flex:0 0 auto;transition:transform .15s ease;margin-top:2px;}
+  .qa.open > .qa-q .chev{transform:rotate(90deg);}
+  .qa > .qa-q .marks{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:400;flex:0 0 auto;
+  }
+  .qa-a{display:none;padding:2px 18px 18px;border-top:1px solid var(--line);background:var(--bg-2);}
+  .qa.open .qa-a{display:block;}
+  .qa-a .model{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--success);
+    margin:14px 0 8px;font-weight:600;
+  }
+  .qa-a p,.qa-a li{font-size:14.5px;color:#cfdae3;}
+  .qa-a h4{font-size:15px;margin:16px 0 6px;color:var(--teal);}
+
+  /* Buttons */
+  button.primary{
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;
+    font-weight:700;font-size:14px;padding:10px 18px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    font-size:13px;padding:8px 15px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+
+  /* Score box */
+  .score-block{display:flex;align-items:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+  .score-circle{
+    width:104px;height:104px;border-radius:50%;flex:0 0 104px;
+    background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-circle .inner{width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;}
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.03em;}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;}
+  .score-meta strong{color:var(--text);}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--text-dim);font-size:12.5px;text-align:center;line-height:1.7;}
+  footer a{color:var(--teal);text-decoration:none;}
+
+  .totop{position:fixed;right:18px;bottom:18px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s ease;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);border-radius:var(--radius);
+    padding:8px 13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .totop.show{opacity:1;pointer-events:auto;}
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 80px;}
+    .brand h1{font-size:23px;}
+    .sec-head h2{font-size:20px;}
+    .code-block pre{font-size:12px;}
+  }
+  @media print{
+    body{background:#fff;color:#000;}
+    .qa-a{display:block !important;}
+    .totop{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="DAV_00_Index.html">DAV Study Hub</a> &nbsp;/&nbsp; Module 06 &nbsp;/&nbsp; Week 3</div>
+
+<div class="brand"><span class="mark">MODULE 06</span><h1>The Medallion Architecture</h1></div>
+<p class="tagline">Bronze, Silver and Gold as <strong>logical</strong> layers &mdash; landing zones, full vs incremental loads, append vs merge, schema drift, SCD2, star schema versus one-big-table, and the design decisions each layer forces.</p>
+
+<div class="divider"></div>
+
+<div class="toc">
+  <h4>IN THIS MODULE</h4>
+  <ol>
+    <li><a href="#s1">Core conceptual notes</a> &mdash; the three layers, loading patterns, schema handling, data models</li>
+    <li><a href="#s2">Coding templates</a> &mdash; Bronze ingest, Silver cleanse, Gold star schema and SCD2 in Spark</li>
+    <li><a href="#s3">Active-recall flashcards</a> &mdash; 24 cards</li>
+    <li><a href="#s4">Interactive quiz</a> &mdash; 18 MCQs in DAV Quiz 2 style</li>
+    <li><a href="#s5">Past-paper practice</a> &mdash; model answers + a full pipeline design scenario</li>
+  </ol>
+</div>
+
+<div class="callout exam">
+  <span class="lbl">PAST-PAPER SIGNAL</span>
+  <p>Medallion items that appeared in DAV Quiz&nbsp;2: layers as <strong>logical</strong> not physical (A&nbsp;Q2), Bronze&rsquo;s functional intent (A&nbsp;Q3), why premature cross-source joins are discouraged in Silver (A&nbsp;Q5), append vs merge (A&nbsp;Q6), the landing / pre-Bronze zone (A&nbsp;Q7), Silver vs Gold (B&nbsp;Q3), Gold as &ldquo;pinnacle of refinement&rdquo; (B&nbsp;Q4), OBT vs star schema (B&nbsp;Q5), idempotency (B&nbsp;Q6), where schema drift is handled (B&nbsp;Q9), and the incremental-vs-full-load trade-off (B&nbsp;Q10). <strong>That is eleven of twenty questions from this one chapter.</strong></p>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section class="block" id="s1">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 1</span>
+    <h2>Core Conceptual Notes</h2>
+    <span class="sub">Source: Building Medallion Architectures, Chapter 3 (local file <code>ch03.html</code>).</span>
+  </div>
+
+  <h3>6.1 The three-layered design</h3>
+  <p>The Medallion architecture progressively refines data through three layers across ingestion, transformation and loading into destinations.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 680 250" role="img" aria-label="Medallion architecture diagram showing landing zone feeding Bronze, Silver and Gold layers with their characteristics">
+      <style>
+        .ly{fill:#122536;stroke-width:1.8;rx:6}
+        .lt{fill:#e9eef2;font-family:'Source Serif 4',Georgia,serif;font-size:15px;font-weight:700}
+        .lc{fill:#8fa4b5;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.03em}
+        .li{fill:#cfdae3;font-family:'Inter',sans-serif;font-size:10px}
+        .fa6{stroke:#4fb8ae;stroke-width:2;fill:none;marker-end:url(#a6)}
+        .dz{fill:#0e1c2b;stroke:#24435f;stroke-width:1;stroke-dasharray:4 3;rx:5}
+      </style>
+      <defs><marker id="a6" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#4fb8ae"/></marker></defs>
+
+      <text class="lc" x="8" y="16">SOURCES</text>
+      <rect class="dz" x="6" y="24" width="86" height="150"/>
+      <text class="li" x="16" y="48">CRM</text>
+      <text class="li" x="16" y="70">ERP</text>
+      <text class="li" x="16" y="92">Web events</text>
+      <text class="li" x="16" y="114">APIs</text>
+      <text class="li" x="16" y="136">Files (CSV,</text>
+      <text class="li" x="16" y="150">JSON)</text>
+
+      <path class="fa6" d="M96,100 L116,100"/>
+
+      <rect class="dz" x="120" y="24" width="86" height="150"/>
+      <text class="lc" x="126" y="16">LANDING /</text>
+      <text class="lc" x="126" y="40" style="fill:#4fb8ae">PRE-BRONZE</text>
+      <text class="li" x="128" y="62">decompress</text>
+      <text class="li" x="128" y="80">checksums</text>
+      <text class="li" x="128" y="98">metadata gen</text>
+      <text class="li" x="128" y="116">API-error</text>
+      <text class="li" x="128" y="130">protection</text>
+      <text class="li" x="128" y="152">(optional)</text>
+
+      <path class="fa6" d="M210,100 L230,100"/>
+
+      <rect class="ly" x="234" y="24" width="132" height="150" style="stroke:#b3814b"/>
+      <text class="lt" x="246" y="48">Bronze</text>
+      <text class="lc" x="246" y="64">RAW · IMMUTABLE</text>
+      <text class="li" x="246" y="86">Original structure,</text>
+      <text class="li" x="246" y="100">no transformation</text>
+      <text class="li" x="246" y="120">Historical record +</text>
+      <text class="li" x="246" y="134">single source of truth</text>
+      <text class="li" x="246" y="156">High VOLUME,</text>
+      <text class="li" x="246" y="168">VARIETY, VERACITY</text>
+
+      <path class="fa6" d="M370,100 L390,100"/>
+
+      <rect class="ly" x="394" y="24" width="132" height="150" style="stroke:#b9c3cb"/>
+      <text class="lt" x="406" y="48">Silver</text>
+      <text class="lc" x="406" y="64">CLEANSED · GRANULAR</text>
+      <text class="li" x="406" y="86">Quality checks,</text>
+      <text class="li" x="406" y="100">standardisation,</text>
+      <text class="li" x="406" y="114">deduplication</text>
+      <text class="li" x="406" y="134">Still SOURCE-oriented:</text>
+      <text class="li" x="406" y="148">no premature</text>
+      <text class="li" x="406" y="160">cross-source joins</text>
+
+      <path class="fa6" d="M530,100 L550,100"/>
+
+      <rect class="ly" x="554" y="24" width="120" height="150" style="stroke:#d9a441"/>
+      <text class="lt" x="566" y="48">Gold</text>
+      <text class="lc" x="566" y="64">CURATED · SERVING</text>
+      <text class="li" x="566" y="86">Business rules,</text>
+      <text class="li" x="566" y="100">aggregations,</text>
+      <text class="li" x="566" y="114">cross-source joins</text>
+      <text class="li" x="566" y="134">Star schema or OBT</text>
+      <text class="li" x="566" y="154">BI · dashboards · ML</text>
+
+      <text class="lc" x="234" y="204" style="fill:#e0685a">SCHEMA DRIFT is handled HERE &mdash; on the Bronze &rarr; Silver transition</text>
+      <path d="M300,192 L430,192" stroke="#e0685a" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+      <text class="lc" x="8" y="232">These are LOGICAL layers. One logical layer may span several physical sublayers, and need not be one storage location.</text>
+    </svg>
+    <p class="fig-cap">Figure 6-1. The Medallion pipeline. The landing / pre-Bronze zone is optional but common in complex platforms.</p>
+  </div>
+
+  <div class="callout key">
+    <span class="lbl">THE MOST IMPORTANT CONCEPTUAL POINT &mdash; QUIZ 2-A Q2</span>
+    <p>Bronze, Silver and Gold are <strong>logical layers</strong>, not physical systems. A single logical layer may span <strong>multiple physical sublayers</strong>. The book stresses this because treating them as rigid physical boxes creates data silos and destroys platform flexibility. Whether the Bronze layer is one physical layer or several sublayers &ldquo;depends on the complexity of the data sources and the organization&rsquo;s needs&rdquo;.</p>
+  </div>
+
+  <h3>6.2 Layer-by-layer characteristics</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th></th><th>Bronze</th><th>Silver</th><th>Gold</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Role</strong></td>
+        <td>Zone for <strong>raw data</strong> collected from various sources, stored in its <strong>original structure without any transformation</strong>. A historical record and a single source of truth. A <em>queryable reservoir</em> for raw data.</td>
+        <td><strong>Refines, cleanses and standardises</strong> the raw data, preparing it for more complex operational and analytical tasks.</td>
+        <td>The <strong>pinnacle of data refinement</strong>, designed specifically for decision-making and reporting.</td>
+      </tr>
+      <tr>
+        <td><strong>Key characteristics</strong></td>
+        <td>High <strong>volume, variety and veracity</strong>. Data is <strong>immutable</strong>, to maintain the integrity of its original state.</td>
+        <td>More <strong>structured and query-friendly</strong>, making it easier for analysts and data scientists to work with. Still <strong>granular</strong>.</td>
+        <td><strong>Highly curated and optimised for consumption</strong>; supports strategic business decisions.</td>
+      </tr>
+      <tr>
+        <td><strong>Activities</strong></td>
+        <td>Ingest; minimal or no transformation; optional filtering and encryption of sensitive columns; conversion to Delta format; basic validation.</td>
+        <td>Standardise date/time formats; enforce reference data; conform naming standards; <strong>remove duplicates</strong>; functional data-quality checks; discard low-quality rows; filter irrelevant data.</td>
+        <td>Complex business rules; calculations, enrichments, corrections, transformations, <strong>aggregations</strong>; merging all sources into a single harmonised view.</td>
+      </tr>
+      <tr>
+        <td><strong>Cross-source integration?</strong></td>
+        <td>No.</td>
+        <td><strong>Generally no</strong> &mdash; data is not yet merged or integrated with other sources.</td>
+        <td><strong>Yes</strong> &mdash; this is where sources are combined.</td>
+      </tr>
+      <tr>
+        <td><strong>Orientation</strong></td>
+        <td>Source-oriented, raw.</td>
+        <td><strong>Source-oriented</strong>, cleansed.</td>
+        <td><strong>Consumer-oriented</strong> (business/BI).</td>
+      </tr>
+      <tr>
+        <td><strong>Typical consumers</strong></td>
+        <td>Data engineers; audit and replay.</td>
+        <td>Analysts, data scientists; operational querying and ML.</td>
+        <td>BI tools, dashboards, executives, applications.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>6.3 The landing / pre-Bronze zone</h3>
+  <div class="callout key">
+    <span class="lbl">WHAT IT IS FOR &mdash; QUIZ 2-A Q7</span>
+    <p>A staging area <em>before</em> Bronze where you perform <strong>minimal processing</strong>: decompressing zipped files, comparing checksums, and generating metadata. It also <strong>protects the system against unexpected API errors and malformed deliveries</strong> by absorbing them before they reach the queryable Bronze tables. Only after this is the data copied into Bronze, converted to Delta Lake format for performance, and basically validated.</p>
+    <p>It is <em>not</em> a dimensional presentation area for BI, and it is <em>not</em> where you train ML models or replace Delta tables with volatile caches.</p>
+  </div>
+  <p>In the processing hierarchy, the Bronze layer often includes multiple sublayers: an <strong>internal staging area</strong>, a <strong>processing and refinement area</strong>, and eventually <strong>storage in Delta format</strong>. Whether the landing zone counts as &ldquo;part of Bronze&rdquo; is an organisational decision &mdash; another instance of layers being logical rather than physical.</p>
+  <div class="callout">
+    <span class="lbl">PII NOTE</span>
+    <p>Encrypting raw data to protect personally identifiable information is essential, and it is <strong>not uncommon to encrypt the data before it lands in Bronze</strong>, using frameworks such as Fernet.</p>
+  </div>
+
+  <h3>6.4 Full loads versus incremental loads</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th></th><th>Full data load</th><th>Incremental (&ldquo;delta&rdquo;) load</th></tr></thead>
+    <tbody>
+      <tr><td><strong>What moves</strong></td><td>The <strong>entire dataset</strong> from the source, every run.</td><td><strong>Only changes or updates</strong> since the last run.</td></tr>
+      <tr><td><strong>Cadence</strong></td><td>Large batches at fixed intervals.</td><td>Frequent; often event-shaped.</td></tr>
+      <tr><td><strong>Bronze handling</strong></td><td>Stored raw and <strong>accumulated in folders alongside all previous deliveries</strong>; the most recent delivery is converted to Delta or exposed as an external table.</td><td>Staged in a preliminary layer, lightly transformed (format change, simple type corrections), then integrated via <strong>append mode or merge</strong>.</td></tr>
+      <tr><td><strong>Requirement</strong></td><td>None beyond capacity.</td><td>Source tables need <strong>unique incremental identifiers or an <code>updated_at</code> column</strong> so changes can be detected.</td></tr>
+      <tr><td><strong>Main cost</strong></td><td>Time and compute proportional to the whole history, every run.</td><td><strong>Increased pipeline state complexity</strong> &mdash; the pipeline must track state/watermarks and handle record updates/upserts.</td></tr>
+      <tr><td><strong>Main benefit</strong></td><td>Simple, stateless, trivially idempotent.</td><td>Far more efficient; much shorter runtimes.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout trap">
+    <span class="lbl">THE TRADE-OFF QUESTION &mdash; QUIZ 2-B Q10</span>
+    <p>Choosing an incremental <code>MERGE</code> over a full truncate-and-replace buys efficiency and pays with <strong>increased pipeline state complexity</strong>: the pipeline must track watermarks and correctly handle upserts. It does <em>not</em> cause higher storage from duplication, does <em>not</em> prevent handling schema drift, and is <em>not</em> slower than reprocessing multi-year history.</p>
+  </div>
+
+  <h4>Append mode versus merge mode</h4>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th></th><th>Append</th><th>Merge (upsert)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Behaviour</strong></td><td><strong>Only adds new records</strong> to the end of the dataset; never touches existing data.</td><td><strong>Conditional upsert</strong> on a key: inserts new records <em>and</em> updates existing ones (and can delete).</td></tr>
+      <tr><td><strong>Use when</strong></td><td>The source emits immutable events; history is append-only.</td><td>Source records can change after first delivery.</td></tr>
+      <tr><td><strong>Cost</strong></td><td>Cheapest.</td><td>Rewrites matched files (copy-on-write); more expensive.</td></tr>
+      <tr><td><strong>Idempotent on re-run?</strong></td><td><strong>No</strong> &mdash; a re-run duplicates rows.</td><td><strong>Yes</strong>, when keyed correctly &mdash; matched rows are updated, not duplicated.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>When incremental loading is not enough: CDC</h4>
+  <div class="callout trap">
+    <span class="lbl">THE SCENARIO TO RECOGNISE</span>
+    <p>If the source can <strong>update records older than the last watermark you processed</strong>, a simple &ldquo;greater than last max <code>updated_at</code>&rdquo; incremental load <strong>silently misses those changes</strong>. The correct answer is <strong>CDC (change data capture) tools that read all changes &mdash; inserts, updates and deletions &mdash; from the source&rsquo;s transaction log</strong>. Not &ldquo;full loads every time&rdquo;, not &ldquo;one big table&rdquo;, not &ldquo;switch Bronze to schema-on-write&rdquo;.</p>
+  </div>
+
+  <h3>6.5 Idempotency</h3>
+  <div class="callout key">
+    <span class="lbl">DEFINITION &mdash; QUIZ 2-B Q6</span>
+    <p>An idempotent pipeline is one where <strong>running it multiple times with the same input data always produces the exact same output state, without duplicates</strong>. It is a fundamental design principle for Medallion pipelines because failures and retries are normal: a pipeline that duplicates rows on re-run cannot be safely retried, which means every failure requires manual cleanup.</p>
+    <p><strong>How to achieve it:</strong> key-based <code>MERGE</code> rather than blind <code>append</code>; deterministic partition overwrites; deduplication on a business key; and recording a processed-batch marker so a replayed batch is recognised.</p>
+  </div>
+
+  <h3>6.6 Schema handling across the layers</h3>
+  <h4>Schema-on-read versus schema-on-write</h4>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th></th><th>Schema-on-read</th><th>Schema-on-write</th></tr></thead>
+    <tbody>
+      <tr><td><strong>When structure is applied</strong></td><td>Dynamically, <strong>when the data is accessed</strong>.</td><td><strong>Up front, before writing.</strong></td></tr>
+      <tr><td><strong>Flexibility</strong></td><td>High &mdash; good for semi-structured and unstructured data.</td><td>Lower, more rigid.</td></tr>
+      <tr><td><strong>Typical use</strong></td><td>Landing / pre-Bronze, raw files.</td><td>Queryable Delta tables.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>How Bronze combines them (examinable):</strong> schema-on-read is applied <strong>first</strong>, in the landing/pre-Bronze stage, where data is read without a declared schema; then <strong>once the data needs to become queryable &mdash; i.e. stored as a Delta table &mdash; schema-on-write takes over</strong>. It is not one or the other throughout.</p>
+
+  <h4>Where schema drift is handled</h4>
+  <div class="callout key">
+    <span class="lbl">QUIZ 2-B Q9</span>
+    <p>Schema drift is handled primarily <strong>during the transition from Bronze to Silver</strong>, through explicit schema evolution, parsing or validation rules.</p>
+    <p>Why not the alternatives? Dropping non-conforming records at Bronze ingestion <strong>destroys the raw record</strong> and violates Bronze&rsquo;s purpose as an immutable historical source of truth. Re-aggregating in Gold is far too late &mdash; the damage is already downstream. Blocking schema changes with source-database triggers is usually impossible (you rarely control the source) and freezes the business.</p>
+  </div>
+  <p>Mechanically, <code>mergeSchema</code> is what makes this work: when a column exists in the source but not in the target Delta table, Delta <strong>adds the column and existing rows receive <code>null</code></strong>. Enforcement (the default) blocks mismatches; evolution adapts to them.</p>
+
+  <h3>6.7 Bronze-layer historization</h3>
+  <div class="callout trap">
+    <span class="lbl">THE &ldquo;FALSE STATEMENT&rdquo; QUESTION</span>
+    <p><strong>True:</strong> Bronze can serve as a long-term archive for audit purposes; interval-partitioned folders (<code>YYYY/MM/DD</code>) help organise historical deliveries; Bronze data is generally treated as immutable/read-only.</p>
+    <p><strong>False:</strong> &ldquo;Bronze-layer historization is equivalent to building a fully processed SCD2 table.&rdquo; Bronze is explicitly <strong>not</strong> intended for historization in that sense. Accumulating raw deliveries is not the same as reprocessing data into dimensions with <code>start_date</code>, <code>end_date</code> and <code>is_current</code>. That is a Silver/Gold-layer activity.</p>
+  </div>
+
+  <h3>6.8 Silver-layer design decisions</h3>
+  <h4>Why premature cross-source integration is discouraged</h4>
+  <p>The book&rsquo;s advice is to keep sources separate for easier management and clearer isolation of concerns. Merging data from different source systems too early <strong>creates unnecessary coupled connections between applications</strong>: a user interested in one source becomes inadvertently linked to others, so they can be impacted by failures and changes in systems they never asked for. Integration belongs in <strong>Gold</strong>, which maintains clear boundaries and minimises dependencies.</p>
+  <p><em>Nuance worth a mark:</em> some organisations <em>do</em> integrate in Silver, using it as a traditional data-integration layer &mdash; and in that approach you typically see classical modelling techniques such as <strong>3NF or Data Vault</strong>.</p>
+
+  <h4>SCD2, business keys and surrogate keys</h4>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Concept</th><th>Definition</th><th>Which layer</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>SCD Type 2</strong></td>
+        <td>Builds a comprehensive historical record of all changes over time by adding columns such as <code>start_date</code>, <code>end_date</code> and <code>is_current</code>.</td>
+        <td><strong>Mostly Gold.</strong> Most engineers argue Gold is more appropriate, as SCD2 tables are expensive to create and store and are generally underused; Silver should mainly contain <strong>current records</strong>. <em>Nuance:</em> a historical view in Silver has value when the authentic source context matters &mdash; e.g. ML models depending on historical data in its original context.</td>
+      </tr>
+      <tr>
+        <td><strong>Business key</strong> (natural key)</td>
+        <td>An attribute or set of attributes that uniquely identifies a business concept &mdash; e.g. <code>CustomerID</code> in a CRM, or a national ID number.</td>
+        <td>Carried from the source; used to join.</td>
+      </tr>
+      <tr>
+        <td><strong>Hash</strong></td>
+        <td>A fixed-size result generated from input of arbitrary size &mdash; a <strong>digital fingerprint</strong> used to detect whether a record changed.</td>
+        <td>Silver/Gold, for change detection.</td>
+      </tr>
+      <tr>
+        <td><strong>Surrogate key</strong></td>
+        <td>A unique identifier with <strong>no inherent business meaning</strong>, generated by auto-increment or by hashing/concatenating columns. Its advantage is <strong>stability and permanence</strong> &mdash; it never changes even if the business key does.</td>
+        <td><strong>Gold, not Silver.</strong> Surrogate keys should first be created where data from different sources is combined into dimension and fact tables; tables are joined on natural/business keys to look up and add them. Silver should focus on <em>cleaning and better representing</em> the dataset.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>6.9 Gold-layer data models: star schema vs OBT</h3>
+  <pre class="diagram">
+  STAR SCHEMA                              ONE BIG TABLE (OBT)
+  ═══════════════════════════════          ═════════════════════════
+
+      ┌──────────┐                         ┌─────────────────────────┐
+      │ dim_date │                         │        orders           │
+      └────┬─────┘                         ├─────────────────────────┤
+           │                               │ order_id                │
+  ┌────────┴────────┐   ┌──────────┐       │ order_date              │
+  │                 ├───┤dim_product│       │ customer_id            │
+  │   fact_sales    │   └──────────┘       │ customer_name           │
+  │  (grain: one    │                      │ customer_region         │
+  │   line item)    │   ┌──────────┐       │ product_name            │
+  │                 ├───┤dim_store │       │ product_category        │
+  └────────┬────────┘   └──────────┘       │ store_name              │
+           │                               │ quantity, amount        │
+      ┌────┴────────┐                      │ products[] (nested)     │
+      │dim_customer │                      └─────────────────────────┘
+      └─────────────┘                        one flat/nested table,
+   central FACT table +                      no joins required
+   DIMENSION tables radiating out
+  </pre>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th></th><th>Star schema</th><th>One Big Table (OBT)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Shape</strong></td><td>A central <strong>fact</strong> table with <strong>dimension</strong> tables connecting to it (Kimball).</td><td>All relevant data in a <strong>single, large denormalised table</strong>, often with nested arrays.</td></tr>
+      <tr><td><strong>Strengths</strong></td><td>Excels at complex analyses on historical data; reflects the end user&rsquo;s intuitive mental model; flexible and extensible; less redundancy.</td><td><strong>Easier to manage</strong> for non-specialists; <strong>better performance</strong> for queries that avoid heavy cross-dimension aggregation, because <strong>joins are eliminated</strong>; <strong>flexible schema</strong>, easy to modify; <strong>preferred by data scientists</strong> whose tools expect one flat format; <strong>great for long-term time-series analysis</strong>.</td></tr>
+      <tr><td><strong>Weaknesses</strong></td><td><strong>Labour-intensive</strong> to design; requires declaring granularity and modelling discipline.</td><td>Redundancy; can make it <em>harder</em> to compose queries that extract meaningful insight, especially with nested columns; less flexible and extensible as a model.</td></tr>
+      <tr><td><strong>Design step</strong></td><td>Engage stakeholders to capture requirements, then <strong>declare the granularity</strong>, which dictates the level of detail in fact and dimension tables and the aggregations required.</td><td>Decide what belongs in the single table and how to nest repeating groups.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout key">
+    <span class="lbl">WHY CHOOSE OBT? &mdash; QUIZ 2-B Q5</span>
+    <p>To <strong>simplify data consumption for non-SQL users and maximise cloud query performance by avoiding expensive joins</strong>. Note the reasoning direction: OBT does <em>not</em> reduce storage (it increases redundancy), columnar databases <em>can</em> support foreign keys, and it <em>removes</em> rather than imposes complex join logic.</p>
+  </div>
+
+  <p>The book also notes that because the Gold layer is multifaceted, it is <strong>often broken down into multiple sublayers or stages</strong> &mdash; sometimes named <em>curated</em>, <em>semantic</em> or <em>platinum</em> &mdash; plus a <strong>serving layer</strong> for consumption. This is the &ldquo;logical layers span multiple physical sublayers&rdquo; principle again.</p>
+
+  <div class="callout">
+    <span class="lbl">A DESIGN PRINCIPLE WORTH QUOTING</span>
+    <p>&ldquo;Think of your data model as a <strong>public interface</strong>, similar to an API or a function.&rdquo; Even a high-performing model fails if business users find it unnatural for slicing, dicing and analysing data according to their everyday processes. Clarity and relevance to business users are paramount.</p>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section class="block" id="s2">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 2</span>
+    <h2>Coding Templates &amp; Problem-Solving Patterns</h2>
+    <span class="sub">One template per layer, written to be adapted. Together they form a complete runnable pipeline.</span>
+  </div>
+
+  <h3>6.10 Template &mdash; Bronze ingestion (raw, immutable, idempotent)</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Delta</span><span>bronze.py &mdash; land raw, add lineage, change nothing else</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+<span class="k">from</span> delta <span class="k">import</span> DeltaTable
+
+LANDING = <span class="s">"/mnt/landing/crm/orders/"</span>
+BRONZE  = <span class="s">"/mnt/lakehouse/bronze/crm_orders"</span>
+
+<span class="c"># ---- Read from the LANDING zone with SCHEMA-ON-READ ------------------</span>
+<span class="c"># No declared schema here: raw files may drift, and Bronze must accept</span>
+<span class="c"># them rather than reject them. Dropping non-conforming records at</span>
+<span class="c"># ingestion would destroy the raw historical record.</span>
+raw = (spark.read
+         .format(<span class="s">"json"</span>)
+         .option(<span class="s">"mode"</span>, <span class="s">"PERMISSIVE"</span>)                <span class="c"># keep bad rows...</span>
+         .option(<span class="s">"columnNameOfCorruptRecord"</span>, <span class="s">"_corrupt"</span>)  <span class="c"># ...in a column</span>
+         .load(LANDING))
+
+<span class="c"># ---- Add LINEAGE metadata. This is the ONLY enrichment allowed. ------</span>
+bronze = (raw
+    .withColumn(<span class="s">"_ingest_ts"</span>,     F.current_timestamp())
+    .withColumn(<span class="s">"_source_file"</span>,   F.input_file_name())
+    .withColumn(<span class="s">"_source_system"</span>, F.lit(<span class="s">"CRM"</span>))
+    .withColumn(<span class="s">"_batch_id"</span>,      F.lit(BATCH_ID)))
+
+<span class="c"># ---- INCREMENTAL LOAD, append mode -----------------------------------</span>
+<span class="c"># Append ONLY adds new records; it never touches existing data.</span>
+(bronze.write
+   .format(<span class="s">"delta"</span>)                    <span class="c"># schema-on-write takes over HERE</span>
+   .mode(<span class="s">"append"</span>)
+   .option(<span class="s">"mergeSchema"</span>, <span class="s">"true"</span>)      <span class="c"># accept drift; do not reject it</span>
+   .partitionBy(<span class="s">"_ingest_date"</span>)        <span class="c"># YYYY/MM/DD delivery folders</span>
+   .save(BRONZE))
+
+<span class="c"># ---- IDEMPOTENCY: append alone is NOT idempotent. -------------------</span>
+<span class="c"># Re-running this batch would duplicate every row. Guard it:</span>
+already = (DeltaTable.forPath(spark, BRONZE).toDF()
+             .filter(F.col(<span class="s">"_batch_id"</span>) == BATCH_ID).limit(<span class="n">1</span>).count())
+<span class="k">if</span> already:
+    print(<span class="s">f"batch {BATCH_ID} already ingested - skipping"</span>)
+<span class="k">else</span>:
+    bronze.write.format(<span class="s">"delta"</span>).mode(<span class="s">"append"</span>) \
+          .option(<span class="s">"mergeSchema"</span>, <span class="s">"true"</span>).save(BRONZE)
+
+<span class="c"># ---- FULL LOAD variant ----------------------------------------------</span>
+<span class="c"># Full loads accumulate alongside all previous deliveries rather than</span>
+<span class="c"># overwriting, so the historical record is preserved:</span>
+<span class="c"># bronze.write.format("delta").mode("append") \</span>
+<span class="c">#       .partitionBy("_delivery_date").save(BRONZE)</span>
+
+<span class="c"># WHAT MUST NOT HAPPEN IN BRONZE:</span>
+<span class="c">#   ✗ dropping bad rows       ✗ renaming columns   ✗ deduplication</span>
+<span class="c">#   ✗ type coercion           ✗ joining to other sources</span>
+<span class="c">#   Bronze stores data in its ORIGINAL STRUCTURE, immutably.</span>
+</pre>
+  </div>
+  <ol class="linebreak">
+    <li><code>columnNameOfCorruptRecord</code> &mdash; malformed JSON is captured in a column instead of being discarded. Bronze must <em>preserve</em> bad data as evidence, not delete it.</li>
+    <li><code>mergeSchema=true</code> on the Bronze write is deliberate: Bronze <strong>absorbs</strong> drift so the raw record survives; the <em>resolution</em> of drift happens on the Bronze&nbsp;&rarr;&nbsp;Silver transition.</li>
+    <li>The <code>_batch_id</code> guard is what converts a non-idempotent append into a safely retryable step.</li>
+    <li><code>input_file_name()</code> gives per-row lineage back to the source file &mdash; essential for audit and for debugging a bad delivery.</li>
+  </ol>
+
+  <h3>6.11 Template &mdash; Silver cleansing (standardise, dedupe, validate)</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Delta</span><span>silver.py &mdash; cleanse and conform, but do NOT integrate</span></div>
+<pre><span class="k">from</span> pyspark.sql.window <span class="k">import</span> Window
+
+bronze = spark.read.format(<span class="s">"delta"</span>).load(BRONZE)
+
+<span class="c"># ---- 1. SCHEMA DRIFT IS RESOLVED HERE (Bronze -&gt; Silver) ------------</span>
+<span class="c"># Explicit parsing and validation rules, not blind acceptance.</span>
+typed = (bronze
+    .withColumn(<span class="s">"order_id"</span>,    F.col(<span class="s">"orderId"</span>).cast(<span class="s">"string"</span>))
+    .withColumn(<span class="s">"customer_id"</span>, F.col(<span class="s">"custId"</span>).cast(<span class="s">"string"</span>))
+    .withColumn(<span class="s">"amount"</span>,      F.col(<span class="s">"amt"</span>).cast(<span class="s">"decimal(18,2)"</span>))
+    <span class="c"># standardise date/time: the source sends three different formats</span>
+    .withColumn(<span class="s">"order_date"</span>, F.coalesce(
+        F.to_date(<span class="s">"orderDate"</span>, <span class="s">"yyyy-MM-dd"</span>),
+        F.to_date(<span class="s">"orderDate"</span>, <span class="s">"dd/MM/yyyy"</span>),
+        F.to_date(<span class="s">"orderDate"</span>, <span class="s">"MMM d, yyyy"</span>)))
+    <span class="c"># a column that only appeared last week: null for older rows</span>
+    .withColumn(<span class="s">"channel"</span>, F.coalesce(F.col(<span class="s">"channel"</span>), F.lit(<span class="s">"UNKNOWN"</span>))))
+
+<span class="c"># ---- 2. CONFORM naming standards and reference data -----------------</span>
+REGION_MAP = {<span class="s">"eu"</span>: <span class="s">"EMEA"</span>, <span class="s">"europe"</span>: <span class="s">"EMEA"</span>, <span class="s">"emea"</span>: <span class="s">"EMEA"</span>,
+              <span class="s">"apac"</span>: <span class="s">"APAC"</span>, <span class="s">"asia"</span>: <span class="s">"APAC"</span>}
+mapping = F.create_map([F.lit(x) <span class="k">for</span> kv <span class="k">in</span> REGION_MAP.items() <span class="k">for</span> x <span class="k">in</span> kv])
+conformed = typed.withColumn(<span class="s">"region"</span>,
+    F.coalesce(mapping[F.lower(F.trim(<span class="s">"region"</span>))], F.lit(<span class="s">"UNMAPPED"</span>)))
+
+<span class="c"># ---- 3. DEDUPLICATE: keep the latest version of each business key ---</span>
+w = Window.partitionBy(<span class="s">"order_id"</span>).orderBy(F.col(<span class="s">"_ingest_ts"</span>).desc())
+deduped = (conformed
+    .withColumn(<span class="s">"_rn"</span>, F.row_number().over(w))
+    .filter(F.col(<span class="s">"_rn"</span>) == <span class="n">1</span>)
+    .drop(<span class="s">"_rn"</span>))
+
+<span class="c"># ---- 4. FUNCTIONAL DATA QUALITY CHECKS ------------------------------</span>
+<span class="c"># Quarantine rather than silently discard: the rejects are a REPORT.</span>
+rules = (F.col(<span class="s">"order_id"</span>).isNotNull() &amp;
+         F.col(<span class="s">"order_date"</span>).isNotNull() &amp;
+         (F.col(<span class="s">"amount"</span>) &gt;= <span class="n">0</span>) &amp;
+         (F.col(<span class="s">"region"</span>) != <span class="s">"UNMAPPED"</span>))
+
+clean    = deduped.filter(rules)
+rejected = deduped.filter(~rules | rules.isNull())   <span class="c"># null-safe: catch NULLs</span>
+
+rejected.write.format(<span class="s">"delta"</span>).mode(<span class="s">"append"</span>) \
+        .save(<span class="s">"/mnt/lakehouse/silver/_quarantine/crm_orders"</span>)
+
+<span class="c"># ---- 5. IDEMPOTENT LOAD via MERGE on the business key ---------------</span>
+SILVER = <span class="s">"/mnt/lakehouse/silver/crm_orders"</span>
+(DeltaTable.forPath(spark, SILVER).alias(<span class="s">"t"</span>)
+   .merge(clean.alias(<span class="s">"s"</span>), <span class="s">"t.order_id = s.order_id"</span>)
+   .whenMatchedUpdateAll()          <span class="c"># update existing</span>
+   .whenNotMatchedInsertAll()       <span class="c"># insert new  -&gt; UPSERT</span>
+   .execute())
+<span class="c"># Re-running this produces the SAME output state: IDEMPOTENT.</span>
+<span class="c"># A blind .mode("append") would duplicate every row on a retry.</span>
+
+<span class="c"># ---- WHAT MUST NOT HAPPEN IN SILVER ---------------------------------</span>
+<span class="c">#   ✗ joining to the ERP or web-analytics source</span>
+<span class="c">#       -&gt; premature cross-source integration creates coupled</span>
+<span class="c">#          dependencies between applications. Do it in GOLD.</span>
+<span class="c">#   ✗ generating surrogate keys  -&gt; that belongs in GOLD</span>
+<span class="c">#   ✗ building SCD2 history      -&gt; mostly GOLD; Silver holds</span>
+<span class="c">#                                    CURRENT records</span>
+<span class="c">#   ✗ business aggregations      -&gt; Silver stays GRANULAR</span>
+</pre>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">NULL-SAFE FILTER EDGE CASE</span>
+    <p><code>filter(~rules)</code> alone <strong>silently drops rows where <code>rules</code> evaluates to NULL</strong> &mdash; SQL three-valued logic means <code>NOT NULL_expr</code> is <code>NULL</code>, not <code>true</code>. Those rows appear in neither <code>clean</code> nor <code>rejected</code> and vanish without trace. Always write <code>~rules | rules.isNull()</code>, then assert <code>clean.count() + rejected.count() == deduped.count()</code>.</p>
+  </div>
+
+  <h3>6.12 Template &mdash; Gold: star schema with surrogate keys</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Delta</span><span>gold_star.py &mdash; dimensions first, then facts</span></div>
+<pre><span class="c"># ---- Sources are combined HERE, not earlier -------------------------</span>
+crm = spark.read.format(<span class="s">"delta"</span>).load(<span class="s">"/mnt/lakehouse/silver/crm_orders"</span>)
+erp = spark.read.format(<span class="s">"delta"</span>).load(<span class="s">"/mnt/lakehouse/silver/erp_products"</span>)
+web = spark.read.format(<span class="s">"delta"</span>).load(<span class="s">"/mnt/lakehouse/silver/web_sessions"</span>)
+
+<span class="c"># ---- STEP 1: declare the GRAIN. Do this before writing any code. ----</span>
+<span class="c"># GRAIN of fact_sales: ONE ROW PER ORDER LINE ITEM.</span>
+<span class="c"># The grain dictates the detail of fact and dimension tables and the</span>
+<span class="c"># aggregations that will be required.</span>
+
+<span class="c"># ---- STEP 2: DIMENSIONS, with SURROGATE KEYS generated here ---------</span>
+<span class="c"># A surrogate key has NO business meaning; its value is stability —</span>
+<span class="c"># it never changes even if the business key does.</span>
+dim_customer = (crm.select(<span class="s">"customer_id"</span>, <span class="s">"customer_name"</span>, <span class="s">"region"</span>)
+                   .dropDuplicates([<span class="s">"customer_id"</span>])
+                   .withColumn(<span class="s">"customer_sk"</span>,             <span class="c"># deterministic SK:</span>
+                        F.sha2(F.concat_ws(<span class="s">"||"</span>,             <span class="c"># reproducible on</span>
+                               F.col(<span class="s">"customer_id"</span>)), <span class="n">256</span>)))  <span class="c"># every re-run</span>
+
+dim_product = (erp.select(<span class="s">"product_id"</span>, <span class="s">"product_name"</span>, <span class="s">"category"</span>)
+                  .dropDuplicates([<span class="s">"product_id"</span>])
+                  .withColumn(<span class="s">"product_sk"</span>,
+                       F.sha2(F.col(<span class="s">"product_id"</span>), <span class="n">256</span>)))
+
+dim_date = (spark.sql(<span class="s">"SELECT explode(sequence("</span>
+                     <span class="s">"  to_date('2020-01-01'), to_date('2027-12-31'),"</span>
+                     <span class="s">"  interval 1 day)) AS d"</span>)
+              .withColumn(<span class="s">"date_sk"</span>,  F.date_format(<span class="s">"d"</span>, <span class="s">"yyyyMMdd"</span>).cast(<span class="s">"int"</span>))
+              .withColumn(<span class="s">"year"</span>,     F.year(<span class="s">"d"</span>))
+              .withColumn(<span class="s">"quarter"</span>,  F.quarter(<span class="s">"d"</span>))
+              .withColumn(<span class="s">"month"</span>,    F.month(<span class="s">"d"</span>))
+              .withColumn(<span class="s">"is_weekend"</span>, F.dayofweek(<span class="s">"d"</span>).isin(<span class="n">1</span>, <span class="n">7</span>)))
+
+<span class="k">for</span> name, dim <span class="k">in</span> [(<span class="s">"dim_customer"</span>, dim_customer),
+                   (<span class="s">"dim_product"</span>,  dim_product),
+                   (<span class="s">"dim_date"</span>,     dim_date)]:
+    dim.write.format(<span class="s">"delta"</span>).mode(<span class="s">"overwrite"</span>) \
+       .save(<span class="s">f"/mnt/lakehouse/gold/{name}"</span>)
+
+<span class="c"># ---- STEP 3: FACT table — join on BUSINESS keys, store SURROGATES ---</span>
+fact_sales = (crm.alias(<span class="s">"o"</span>)
+    .join(dim_customer.alias(<span class="s">"c"</span>), <span class="s">"customer_id"</span>, <span class="s">"left"</span>)
+    .join(dim_product.alias(<span class="s">"p"</span>),  <span class="s">"product_id"</span>,  <span class="s">"left"</span>)
+    .withColumn(<span class="s">"date_sk"</span>,
+                F.date_format(<span class="s">"order_date"</span>, <span class="s">"yyyyMMdd"</span>).cast(<span class="s">"int"</span>))
+    .select(
+        F.col(<span class="s">"order_id"</span>),                      <span class="c"># degenerate dimension</span>
+        F.col(<span class="s">"customer_sk"</span>),
+        F.col(<span class="s">"product_sk"</span>),
+        F.col(<span class="s">"date_sk"</span>),
+        F.col(<span class="s">"quantity"</span>),                       <span class="c"># additive MEASURE</span>
+        F.col(<span class="s">"amount"</span>),                         <span class="c"># additive MEASURE</span>
+    ))
+
+<span class="c"># EDGE CASE: a left join produces NULL surrogate keys for late-arriving</span>
+<span class="c"># dimension members. Route them to an "unknown member" row (SK = -1)</span>
+<span class="c"># rather than leaving NULLs, or BI tools will silently drop those facts.</span>
+fact_sales = fact_sales.fillna({<span class="s">"customer_sk"</span>: <span class="s">"-1"</span>, <span class="s">"product_sk"</span>: <span class="s">"-1"</span>})
+
+fact_sales.write.format(<span class="s">"delta"</span>).mode(<span class="s">"overwrite"</span>) \
+          .partitionBy(<span class="s">"date_sk"</span>).save(<span class="s">"/mnt/lakehouse/gold/fact_sales"</span>)
+
+<span class="c"># ---- OBT ALTERNATIVE: one flat table, no joins at query time --------</span>
+obt = (fact_sales
+       .join(dim_customer, <span class="s">"customer_sk"</span>)
+       .join(dim_product,  <span class="s">"product_sk"</span>)
+       .join(dim_date.withColumnRenamed(<span class="s">"d"</span>, <span class="s">"order_date"</span>), <span class="s">"date_sk"</span>))
+obt.write.format(<span class="s">"delta"</span>).mode(<span class="s">"overwrite"</span>) \
+   .save(<span class="s">"/mnt/lakehouse/gold/obt_sales"</span>)
+<span class="c"># Joins are paid ONCE at build time instead of on every query.</span>
+<span class="c"># Trade-off: redundancy and a less extensible model.</span>
+</pre>
+  </div>
+  <ol class="linebreak">
+    <li><strong>Declare the grain first.</strong> &ldquo;One row per order line item&rdquo; determines every subsequent decision. Skipping this is the commonest star-schema design error.</li>
+    <li><code>F.sha2(...)</code> for the surrogate key rather than <code>monotonically_increasing_id()</code> &mdash; a hash is <strong>deterministic</strong>, so a re-run produces the same keys and the pipeline stays idempotent. Auto-increment IDs change on every rebuild and break existing fact rows.</li>
+    <li><strong>Join on business keys, store surrogate keys.</strong> This is exactly the book&rsquo;s description: tables are joined using natural/business keys to look up and add surrogate keys.</li>
+    <li><strong>Load dimensions before facts.</strong> A fact row whose dimension member does not yet exist cannot resolve its surrogate key.</li>
+    <li><code>order_id</code> kept on the fact without its own dimension is a <strong>degenerate dimension</strong> &mdash; a business key with no attributes worth a separate table.</li>
+  </ol>
+
+  <h3>6.13 Template &mdash; SCD Type 2</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Delta</span><span>scd2.py &mdash; close the old row, open a new one</span></div>
+<pre><span class="c"># SCD2 adds start_date, end_date and is_current to track changes.</span>
+<span class="c"># Mostly a GOLD-layer activity: SCD2 tables are expensive to create</span>
+<span class="c"># and store and are generally underused, so Silver should mainly</span>
+<span class="c"># contain CURRENT records.</span>
+
+<span class="c"># ---- 1. HASH the tracked attributes — a digital fingerprint ---------</span>
+TRACKED = [<span class="s">"customer_name"</span>, <span class="s">"region"</span>, <span class="s">"segment"</span>]
+<span class="c"># Columns NOT in the target must NOT be part of the comparison,</span>
+<span class="c"># or you will open a new version on every irrelevant change.</span>
+
+incoming = (silver_customers
+    .withColumn(<span class="s">"row_hash"</span>,
+        F.sha2(F.concat_ws(<span class="s">"||"</span>, *[F.coalesce(F.col(c), F.lit(<span class="s">"~"</span>))
+                                      <span class="k">for</span> c <span class="k">in</span> TRACKED]), <span class="n">256</span>)))
+<span class="c"># coalesce to a sentinel: without it, NULL||x and x||NULL hash the</span>
+<span class="c"># same and real changes go undetected.</span>
+
+target = DeltaTable.forPath(spark, <span class="s">"/mnt/lakehouse/gold/dim_customer_scd2"</span>)
+
+<span class="c"># ---- 2. Rows whose hash changed must be CLOSED and RE-OPENED --------</span>
+changed = (incoming.alias(<span class="s">"s"</span>)
+    .join(target.toDF().filter(<span class="s">"is_current = true"</span>).alias(<span class="s">"t"</span>),
+          <span class="s">"customer_id"</span>)
+    .filter(<span class="s">"s.row_hash &lt;&gt; t.row_hash"</span>)
+    .select(<span class="s">"s.*"</span>))
+
+<span class="c"># Two-step MERGE: a single MERGE cannot both close a row and insert</span>
+<span class="c"># its replacement, because each target row may be acted on only once.</span>
+staged = (changed.withColumn(<span class="s">"_merge_key"</span>, F.lit(<span class="k">None</span>).cast(<span class="s">"string"</span>))
+          .unionByName(
+              incoming.withColumn(<span class="s">"_merge_key"</span>, F.col(<span class="s">"customer_id"</span>))))
+
+(target.alias(<span class="s">"t"</span>)
+  .merge(staged.alias(<span class="s">"s"</span>),
+         <span class="s">"t.customer_id = s._merge_key AND t.is_current = true"</span>)
+  <span class="c"># CLOSE the superseded version</span>
+  .whenMatchedUpdate(
+      condition=<span class="s">"t.row_hash &lt;&gt; s.row_hash"</span>,
+      set={<span class="s">"is_current"</span>: <span class="s">"false"</span>,
+           <span class="s">"end_date"</span>:   <span class="s">"current_date()"</span>})
+  <span class="c"># OPEN the new version (the NULL-keyed copies never match)</span>
+  .whenNotMatchedInsert(values={
+      <span class="s">"customer_id"</span>:   <span class="s">"s.customer_id"</span>,
+      <span class="s">"customer_name"</span>: <span class="s">"s.customer_name"</span>,
+      <span class="s">"region"</span>:        <span class="s">"s.region"</span>,
+      <span class="s">"segment"</span>:       <span class="s">"s.segment"</span>,
+      <span class="s">"row_hash"</span>:      <span class="s">"s.row_hash"</span>,
+      <span class="s">"start_date"</span>:    <span class="s">"current_date()"</span>,
+      <span class="s">"end_date"</span>:      <span class="s">"date('9999-12-31')"</span>,   <span class="c"># open-ended</span>
+      <span class="s">"is_current"</span>:    <span class="s">"true"</span>})
+  .execute())
+
+<span class="c"># Query "as of" any past date:</span>
+<span class="c">#   SELECT * FROM dim_customer_scd2</span>
+<span class="c">#   WHERE '2025-06-01' BETWEEN start_date AND end_date</span>
+</pre>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">SCD2 vs DELTA TIME TRAVEL &mdash; A DISTINCTION EXAMINERS LIKE</span>
+    <p>Both give history, but they are not interchangeable. <strong>Delta time travel</strong> gives <em>technical</em> history &mdash; the state of a table at a past version &mdash; and is destroyed by <code>VACUUM</code>. <strong>SCD2</strong> gives <em>business</em> history &mdash; which attribute values were valid over which date range &mdash; is queryable with ordinary SQL alongside facts, and survives indefinitely. You cannot join a fact table to a time-travel version; you can join it to an SCD2 dimension.</p>
+  </div>
+
+  <h3>6.14 Template &mdash; the idempotency toolkit</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Delta</span><span>four ways to make a step safely re-runnable</span></div>
+<pre><span class="c"># --- 1. MERGE on a business key (the general answer) -----------------</span>
+(tgt.alias(<span class="s">"t"</span>).merge(src.alias(<span class="s">"s"</span>), <span class="s">"t.id = s.id"</span>)
+    .whenMatchedUpdateAll().whenNotMatchedInsertAll().execute())
+
+<span class="c"># --- 2. Deterministic PARTITION OVERWRITE ----------------------------</span>
+(src.write.format(<span class="s">"delta"</span>).mode(<span class="s">"overwrite"</span>)
+    .option(<span class="s">"replaceWhere"</span>, <span class="s">f"order_date = '{RUN_DATE}'"</span>)
+    .save(path))
+<span class="c"># Re-running replaces exactly that partition. No duplicates.</span>
+
+<span class="c"># --- 3. Dedupe on the business key before writing --------------------</span>
+w = Window.partitionBy(<span class="s">"order_id"</span>).orderBy(F.col(<span class="s">"_ingest_ts"</span>).desc())
+src = src.withColumn(<span class="s">"_rn"</span>, F.row_number().over(w)) \
+         .filter(<span class="s">"_rn = 1"</span>).drop(<span class="s">"_rn"</span>)
+
+<span class="c"># --- 4. Batch marker: refuse to process a batch twice ----------------</span>
+<span class="k">if</span> spark.read.format(<span class="s">"delta"</span>).load(CONTROL) \
+        .filter(F.col(<span class="s">"batch_id"</span>) == BATCH_ID).limit(<span class="n">1</span>).count():
+    print(<span class="s">"already processed"</span>); sys.exit(<span class="n">0</span>)
+
+<span class="c"># --- NOT idempotent ---------------------------------------------------</span>
+<span class="c"># src.write.format("delta").mode("append").save(path)</span>
+<span class="c">#   A retry after a partial failure duplicates every row, and the</span>
+<span class="c">#   duplicates are indistinguishable from real data.</span>
+</pre>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section class="block" id="s3">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 3</span>
+    <h2>Active-Recall Flashcards</h2>
+    <span class="sub">24 cards. The layer-boundary cards (&ldquo;which layer does X belong in?&rdquo;) are the highest-value ones.</span>
+  </div>
+
+  <div class="flash-tools">
+    <button class="ghost" onclick="flipAll(true)">Reveal all</button>
+    <button class="ghost" onclick="flipAll(false)">Hide all</button>
+    <button class="ghost" onclick="shuffleCards()">Shuffle</button>
+  </div>
+
+  <div class="flash-grid" id="flashGrid">
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;BRONZE · SILVER · GOLD&lt;/span&gt;Progressively refining data through ingestion, transformation and loading into destinations.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the three Medallion layers.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;LOGICAL LAYERS THAT MAY SPAN MULTIPLE PHYSICAL LAYERS&lt;/span&gt;Treating them as rigid physical systems creates data silos and destroys platform flexibility.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Are the Medallion layers physical or logical?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;HIGH VOLUME, VARIETY AND VERACITY — IMMUTABLE&lt;/span&gt;Bronze holds raw data in its original structure, immutable, preserving integrity as a historical record.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which layer has &ldquo;high volume, variety and veracity&rdquo; with immutable data?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;STORE DATA FROM VARIOUS SOURCES IN ITS ORIGINAL STATE&lt;/span&gt;without any modification — a queryable reservoir for raw data and a historical single source of truth.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is the main goal of the Bronze layer?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SILVER&lt;/span&gt;It refines, cleanses and standardises raw data — more structured and query-friendly, but still granular.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which layer is &ldquo;more structured and query-friendly&rdquo; for analysts and data scientists?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;GOLD&lt;/span&gt;&quot;The pinnacle of data refinement&quot; — optimised for high-performance querying and aggregates, turning complex structures into actionable insights.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which layer is &ldquo;highly curated and optimised for consumption&rdquo;?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SILVER = SOURCE-ORIENTED CLEANSING · GOLD = CROSS-SOURCE CURATION&lt;/span&gt;Silver standardises and cleanses source-oriented data; Gold curates, integrates and optimises specifically for business consumption.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Primary functional difference between Silver and Gold?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;STAGE RAW DATA, DECOMPRESS, GENERATE METADATA, PROTECT AGAINST API ERRORS&lt;/span&gt;Also checksum comparison. It is NOT a dimensional BI area and NOT for model training.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Purpose of a landing / pre-Bronze zone?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;APPEND ONLY ADDS · MERGE UPSERTS&lt;/span&gt;Append adds new records without touching existing data; merge performs conditional upserts — inserting new records and updating existing ones on a key.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Append mode vs merge mode?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;UNIQUE INCREMENTAL IDENTIFIERS OR AN updated_at COLUMN&lt;/span&gt;Without these markers, new and updated records since the last load cannot be reliably detected.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What do source tables need for incremental loading to work?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;CDC (CHANGE DATA CAPTURE) TOOLS&lt;/span&gt;They read ALL changes — inserts, updates and deletions — from the source&#39;s transaction log, so changes to old records are not missed.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">The source can update records older than your watermark. What do you use?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;INCREASED PIPELINE STATE COMPLEXITY&lt;/span&gt;The pipeline must track state/watermarks and handle record updates/upserts. It is NOT higher storage, NOT slower, and does NOT prevent handling drift.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Main operational trade-off of an incremental MERGE over a full load?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;RUNNING IT MULTIPLE TIMES WITH THE SAME INPUT PRODUCES THE SAME OUTPUT STATE, WITHOUT DUPLICATES&lt;/span&gt;Essential because retries after failure are normal. Achieved with keyed MERGE, replaceWhere, dedup, or a batch marker.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Define idempotency and say why it matters.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;BRONZE → SILVER&lt;/span&gt;Through explicit schema evolution, parsing or validation rules. NOT by dropping records at Bronze ingestion (that destroys the raw record) and NOT in Gold (far too late).&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Where should schema drift primarily be handled?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SCHEMA-ON-READ FIRST, THEN SCHEMA-ON-WRITE&lt;/span&gt;Data is initially read without a declared schema in landing/pre-Bronze; once it must become queryable (stored as Delta), schema-on-write takes over.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">How does Bronze combine schema-on-read and schema-on-write?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;IT IS NOT EQUIVALENT TO A FULLY PROCESSED SCD2 TABLE&lt;/span&gt;Bronze can archive for audit and use YYYY/MM/DD partitioned folders, and is immutable — but building SCD2 is a Silver/Gold activity.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is Bronze-layer historization NOT?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;IT CREATES UNNECESSARY COUPLED DEPENDENCIES BETWEEN APPLICATIONS&lt;/span&gt;A user interested in one source becomes linked to others and can be impacted by systems they never asked for. Integrate in GOLD.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Why is premature cross-source integration discouraged in Silver?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;3NF OR DATA VAULT&lt;/span&gt;Used when the Silver layer acts as a traditional data-integration layer, harmonising entities before Gold.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">If an organisation DOES integrate in Silver, which models appear?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;start_date · end_date · is_current&lt;/span&gt;SCD Type 2 builds a comprehensive historical record of all changes over time.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which columns does SCD2 add?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;MOSTLY GOLD&lt;/span&gt;SCD2 tables are expensive to create and store and are generally underused, so Silver should mainly contain CURRENT records. Nuance: a historical view in Silver has value when authentic source context matters, e.g. for ML.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Should SCD2 be built in Silver or Gold?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;GOLD, NOT SILVER&lt;/span&gt;They are created where sources are combined into dimension and fact tables — tables are joined on natural/business keys to look up and add surrogate keys. Silver focuses on cleaning and representing the data.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Where do surrogate keys belong &mdash; and why?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A BUSINESS/NATURAL KEY HAS MEANING; A SURROGATE KEY DOES NOT&lt;/span&gt;A surrogate key&#39;s advantage is stability and permanence — it never changes even if the business key does.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Business key vs surrogate key?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A CENTRAL FACT TABLE WITH DIMENSION TABLES CONNECTING TO IT&lt;/span&gt;(Kimball.) Design it by capturing stakeholder requirements, then DECLARING THE GRANULARITY, which dictates the detail of fact and dimension tables.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is a star schema, and what is the first design step?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SIMPLER CONSUMPTION FOR NON-SQL USERS AND FASTER QUERIES BY AVOIDING JOINS&lt;/span&gt;Also: easier to manage, flexible schema, preferred by data scientists, good for long-term time-series. Cost: redundancy and lower extensibility.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Why choose One Big Table over a star schema?</div></div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section class="block" id="s4">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 4</span>
+    <h2>Interactive Quiz</h2>
+    <span class="sub">18 MCQs in the exact style of DAV Quiz 2 (A/B).</span>
+  </div>
+  <div id="quizHost"></div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section class="block" id="s5">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 5</span>
+    <h2>Past-Paper Practice &amp; Exam Scenarios</h2>
+    <span class="sub">Click a question to reveal a model high-scoring answer.</span>
+  </div>
+
+  <div class="flash-tools" style="margin-bottom:14px;">
+    <button class="ghost" onclick="openAllQA(true)">Open all answers</button>
+    <button class="ghost" onclick="openAllQA(false)">Close all</button>
+  </div>
+
+  <h3>5.1 Short conceptual questions</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Describe the Medallion architecture&rsquo;s three layers, giving the role and key characteristics of each.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>The Medallion architecture organises data logically within a lakehouse, using three layers to <strong>progressively refine</strong> datasets through ingestion, transformation and loading into destinations.</p>
+      <h4>Bronze</h4>
+      <p>Acts as the zone for <strong>raw data collected from various sources</strong>. Data is stored in its <strong>original structure without any transformation</strong>, serving as a historical record and a single source of truth, and ensuring data is reliably captured and available for further processing. Its key characteristics are <strong>high volume, variety and veracity</strong>, and the data is <strong>immutable</strong>, to maintain the integrity of its original state. It is essentially a <em>queryable reservoir</em> for raw data.</p>
+      <h4>Silver</h4>
+      <p><strong>Refines, cleanses and standardises</strong> the raw data, preparing it for more complex operational and analytical tasks. Data undergoes quality checks, standardisation (of date/time formats, naming and reference data), <strong>deduplication</strong> and other enhancements that improve reliability and usability. It is a transitional stage where data is <strong>still granular</strong> but has been processed for quality and consistency. Its key characteristic is being <strong>more structured and query-friendly</strong>, making it easier for analysts and data scientists to work with. Crucially, data is generally <strong>not yet merged or integrated with other sources</strong>.</p>
+      <h4>Gold</h4>
+      <p>The <strong>pinnacle of data refinement</strong>, designed specifically for decision-making and reporting, and <strong>optimised for high-performance querying and aggregates</strong>. It incorporates complex business rules and extensive post-processing &mdash; calculations, enrichments, corrections, transformations and aggregations &mdash; and merges all sources into a single harmonised view. It is <strong>highly curated and optimised for consumption</strong>, supporting strategic business decisions.</p>
+      <div class="callout key" style="margin-top:14px;">
+        <span class="lbl">ALWAYS ADD THIS SENTENCE</span>
+        <p>These are <strong>logical</strong> layers, not physical systems: a single logical layer may span multiple physical sublayers. Treating them as rigid physical boundaries creates data silos and removes platform flexibility.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>For each of the following, state which layer it belongs in and justify: (a) deduplication, (b) joining CRM with ERP data, (c) generating surrogate keys, (d) storing a malformed JSON record, (e) computing quarterly revenue by region, (f) handling schema drift.</span>
+      <span class="marks">6 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <ul>
+        <li><strong>(a) Deduplication &rarr; Silver.</strong> Removing duplicates is one of the named Silver cleansing activities. It cannot happen in Bronze, because Bronze must preserve data in its original state; the duplicate itself is part of the historical record.</li>
+        <li><strong>(b) Joining CRM with ERP &rarr; Gold.</strong> Cross-source integration is deliberately deferred. Merging sources prematurely in Silver creates unnecessary coupled connections between applications, so a consumer of one source becomes exposed to failures in another. Gold is where sources are combined into a harmonised view.</li>
+        <li><strong>(c) Surrogate keys &rarr; Gold.</strong> They should first be created at the stage where data from different sources is combined to build dimension and fact tables; tables are joined on natural/business keys to look up and add them. Silver should focus on cleaning and better representing the dataset.</li>
+        <li><strong>(d) Malformed JSON record &rarr; Bronze.</strong> Bronze stores raw data unmodified and immutably. Dropping non-conforming records at ingestion destroys the raw evidence and breaks Bronze&rsquo;s role as a historical source of truth. Capture it (e.g. in a corrupt-record column) and resolve it downstream.</li>
+        <li><strong>(e) Quarterly revenue by region &rarr; Gold.</strong> Aggregation is a Gold activity; Silver stays granular so that different consumers can aggregate differently.</li>
+        <li><strong>(f) Schema drift &rarr; the Bronze&nbsp;&rarr;&nbsp;Silver transition.</strong> Handled through explicit schema evolution, parsing or validation rules. Bronze absorbs the drift so nothing is lost; Silver resolves it so downstream consumers see a stable contract.</li>
+      </ul>
+      <p><strong>The governing principle:</strong> Bronze preserves, Silver cleanses <em>within</em> a source, Gold integrates <em>across</em> sources and serves.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Compare the star schema and the One Big Table approach for the Gold layer. When would you choose each?</span>
+      <span class="marks">7 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>Star schema</h4>
+      <p>A <strong>central fact table with dimension tables connecting to it</strong> (hence the name), following Kimball methodology. Design begins by engaging stakeholders to capture requirements, then <strong>declaring the granularity</strong>, which dictates the level of detail in fact and dimension tables and determines the aggregations required.</p>
+      <p><em>Strengths:</em> excels at complex analyses on historical data and at transforming data into entities such as an OLAP cube; reflects the end user&rsquo;s intuitive mental model; flexible and extensible; minimal redundancy. The book&rsquo;s framing is that the data model is a <strong>public interface, like an API</strong> &mdash; clarity and relevance to business users are paramount, and even a high-performing model fails if users find it unnatural for slicing and dicing.</p>
+      <p><em>Weakness:</em> designing it is <strong>labour-intensive</strong> and requires modelling discipline.</p>
+      <h4>One Big Table (OBT)</h4>
+      <p>All relevant data stored in a <strong>single large denormalised table</strong>, often using nested arrays, rather than distributed across a star or snowflake schema. It is favoured for: being <strong>easier to manage</strong> (valuable for smaller teams and non-specialists, with less overhead from multiple tables and relationships); <strong>better performance</strong> for queries that avoid heavy cross-dimension aggregation, because <strong>joins are eliminated</strong>; a <strong>flexible schema</strong> that is easier to modify in fast-changing environments; being <strong>preferred by data scientists</strong> whose tools expect one flat format and who transform data into vector or graph datasets; and being <strong>great for long-term time-series analysis</strong> of data that inherently tracks change over time.</p>
+      <p><em>Weakness:</em> storing everything in one table may <em>seem</em> simpler but can make it <strong>harder to compose queries that extract meaningful insight</strong> &mdash; particularly where a nested column such as <code>Products</code> holds an array per order. It also costs redundancy and model extensibility.</p>
+      <h4>Choosing</h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>Choose star schema when</th><th>Choose OBT when</th></tr></thead>
+        <tbody>
+          <tr><td>Many user groups slice the same facts along shared dimensions</td><td>One or two known access patterns dominate</td></tr>
+          <tr><td>Conformed dimensions must be reused across fact tables</td><td>Consumers are data scientists or non-SQL users wanting a flat file</td></tr>
+          <tr><td>Dimension history (SCD2) must be tracked</td><td>Join cost dominates query time and the data is append-only</td></tr>
+          <tr><td>The model will evolve over years</td><td>Requirements change fast and speed of delivery outweighs model purity</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>They are not exclusive.</strong> Because the Gold layer is multifaceted it is often broken into sublayers, so a common pattern is to model a star schema as the governed core and materialise an OBT from it as a serving-layer view &mdash; paying the joins once at build time rather than on every query.</p>
+    </div>
+  </div>
+
+  <h3>5.2 Design scenarios</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> Design a Medallion pipeline for a retailer with three sources: a CRM exporting nightly CSV full extracts, an ERP emitting CDC events to Kafka, and a clickstream of semi-structured JSON. Business wants a daily sales dashboard by region and product category, plus a customer-churn ML feature table. Specify each layer and justify every design decision.</span>
+      <span class="marks">15 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+
+      <h4>Landing / pre-Bronze zone</h4>
+      <p>Used for the CRM CSV drops and the clickstream files. Perform only <strong>minimal processing</strong>: decompress, compare checksums, generate metadata. This also <strong>protects the platform against unexpected API errors and malformed deliveries</strong>, absorbing them before they reach queryable tables. Because the clickstream and CRM may carry PII, <strong>encrypt sensitive columns before the data lands in Bronze</strong>. The Kafka CDC stream needs no file landing zone; it is staged in a preliminary micro-batch area instead.</p>
+      <p><em>Whether this zone &ldquo;counts as&rdquo; Bronze is an organisational choice</em> &mdash; the layers are logical, and Bronze commonly comprises an internal staging area, a processing/refinement area, and eventual Delta storage.</p>
+
+      <h4>Bronze &mdash; three separate tables, one per source</h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>Source</th><th>Load pattern</th><th>Bronze handling</th></tr></thead>
+        <tbody>
+          <tr><td>CRM (nightly full CSV)</td><td><strong>Full load</strong></td><td>Store raw and <strong>accumulate alongside previous deliveries</strong> in <code>YYYY/MM/DD</code> partitioned folders; convert the latest delivery to Delta. Do <em>not</em> overwrite &mdash; the accumulation <em>is</em> the historical record.</td></tr>
+          <tr><td>ERP (CDC events)</td><td><strong>Incremental</strong></td><td>Stage, apply lightweight transformations (format change, simple type corrections), then integrate with <strong>append</strong> for immutable event history. CDC is correct here precisely because it captures inserts, updates <em>and</em> deletions from the source transaction log, so changes to old records are not missed.</td></tr>
+          <tr><td>Clickstream (JSON)</td><td><strong>Incremental / streaming</strong></td><td>Append-only; <strong>schema-on-read</strong> on arrival, becoming schema-on-write once stored as Delta. Use <code>mergeSchema</code> so drift is absorbed, and a corrupt-record column so malformed events are preserved rather than dropped.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>All three keep data in its <strong>original structure, immutable</strong>. The only additions permitted are lineage columns: <code>_ingest_ts</code>, <code>_source_file</code>, <code>_source_system</code>, <code>_batch_id</code>. <strong>Do not deduplicate, rename, coerce or join here.</strong></p>
+      <p><strong>Idempotency:</strong> append alone is not idempotent, so guard each batch with a <code>_batch_id</code> marker &mdash; running the same batch twice must produce the same state, without duplicates.</p>
+
+      <h4>Silver &mdash; still three tables, cleansed but not integrated</h4>
+      <ul>
+        <li><strong>Resolve schema drift here</strong> (Bronze&nbsp;&rarr;&nbsp;Silver) with explicit parsing and validation rules, not by rejecting rows upstream.</li>
+        <li>Standardise date/time formats, conform naming standards, enforce reference data (region codes), <strong>deduplicate</strong> on the business key, run functional quality checks, and discard or quarantine low-quality rows.</li>
+        <li>The CRM full extract becomes a current-state table via <code>MERGE</code> on <code>customer_id</code> &mdash; idempotent on retry, unlike a blind append.</li>
+        <li><strong>Do not join CRM to ERP here.</strong> Premature cross-source integration creates coupled dependencies between applications, so a clickstream consumer could be impacted by an ERP outage. Keep concerns isolated.</li>
+        <li>Hold <strong>current records only</strong>; defer SCD2 to Gold, since SCD2 tables are expensive to create and store and generally underused.</li>
+        <li>Quarantine rejects to a <code>_quarantine</code> table rather than deleting them &mdash; the rejects are a data-quality report.</li>
+      </ul>
+
+      <h4>Gold &mdash; where the two requirements diverge</h4>
+      <p>Because the Gold layer is multifaceted, break it into sublayers serving the two different consumers.</p>
+      <p><strong>(i) Sales dashboard &rarr; star schema.</strong></p>
+      <ul>
+        <li><strong>Declare the grain first:</strong> one row per order line item.</li>
+        <li><code>fact_sales</code> with measures <code>quantity</code> and <code>amount</code>; dimensions <code>dim_customer</code>, <code>dim_product</code>, <code>dim_region</code>, <code>dim_date</code>.</li>
+        <li><strong>Sources are integrated here</strong> (CRM orders joined to ERP product master) &mdash; the first point at which that is appropriate.</li>
+        <li><strong>Surrogate keys are generated here</strong>, looked up by joining on natural/business keys. Use a deterministic hash so rebuilds are idempotent.</li>
+        <li><code>dim_customer</code> as <strong>SCD2</strong> with <code>start_date</code>, <code>end_date</code>, <code>is_current</code>, so a customer who changes region does not retroactively rewrite last year&rsquo;s regional revenue.</li>
+        <li>Pre-aggregate daily revenue by region and category in a serving-layer table so the dashboard never scans the full fact table.</li>
+      </ul>
+      <p><strong>(ii) Churn ML feature table &rarr; OBT.</strong></p>
+      <ul>
+        <li>A single wide, flat table at customer grain: recency, frequency, monetary aggregates, clickstream engagement features, support-contact counts, label.</li>
+        <li>Justified on the book&rsquo;s own grounds: OBT is <strong>preferred by data scientists</strong> whose tools expect one flat format, <strong>avoids expensive joins</strong>, and is <strong>great for long-term analysis</strong> of data that tracks change over time.</li>
+        <li>Build it <em>from</em> the star schema rather than from Silver, so both consumers share one set of business definitions. Paying the joins once at build time is the whole point.</li>
+      </ul>
+
+      <h4>Cross-cutting decisions to state explicitly</h4>
+      <ol>
+        <li><strong>Idempotency everywhere:</strong> keyed <code>MERGE</code> or deterministic <code>replaceWhere</code> partition overwrites, so any step can be safely retried after a failure.</li>
+        <li><strong>Layers are logical:</strong> Bronze spans a landing zone plus Delta storage; Gold spans a modelled core plus a serving layer. Do not force one physical system per layer.</li>
+        <li><strong>Delta maintenance:</strong> schedule <code>OPTIMIZE</code> (small-file problem from streaming ingestion) then <code>VACUUM</code> (storage), in that order, and set the retention window against the audit requirement, since <code>VACUUM</code> restricts time travel.</li>
+        <li><strong>Reprocessing:</strong> because Bronze preserves everything immutably, Silver and Gold can be rebuilt from scratch if a business rule turns out to be wrong. This is the payoff for the discipline of not transforming in Bronze.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A team reports that their nightly pipeline sometimes produces duplicate revenue figures, and that a source system&rsquo;s late corrections to week-old records never appear in the dashboard. Diagnose both faults and prescribe fixes.</span>
+      <span class="marks">10 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>Fault 1 &mdash; duplicate revenue: the pipeline is not idempotent</h4>
+      <p><strong>Diagnosis.</strong> The symptom &ldquo;sometimes&rdquo; points at retries. If the load uses <code>mode("append")</code>, a job that fails partway and is retried &mdash; or is triggered twice by a scheduler &mdash; writes the same records again. Append <strong>only adds new records and never touches existing data</strong>, so it has no way to recognise a row it has already written. The duplicates are indistinguishable from genuine rows, so revenue simply doubles for the affected batch.</p>
+      <p><strong>Why this matters as a principle.</strong> Idempotency &mdash; running a pipeline multiple times with the same input always producing the exact same output state without duplicates &mdash; is a fundamental design principle for Medallion pipelines, precisely because failure and retry are normal operating conditions. A non-idempotent pipeline cannot be safely retried, so every failure becomes manual cleanup.</p>
+      <p><strong>Fixes, in order of preference:</strong></p>
+      <ol>
+        <li><strong>Replace <code>append</code> with a keyed <code>MERGE</code></strong> on the business key. Merge performs conditional upserts: matched rows are updated rather than duplicated, unmatched rows are inserted. A re-run converges to the same state.</li>
+        <li><strong>Or use a deterministic partition overwrite</strong> &mdash; <code>.option("replaceWhere", "order_date = '<em>run_date</em>'")</code> &mdash; so a re-run replaces exactly that partition.</li>
+        <li><strong>Deduplicate on the business key before writing</strong>, keeping the latest by ingestion timestamp via a window function.</li>
+        <li><strong>Record a batch marker</strong> in a control table so a replayed batch is recognised and skipped.</li>
+        <li><strong>Add a reconciliation assertion</strong> after load (row counts, control totals) that fails the pipeline before the dashboard refreshes.</li>
+      </ol>
+
+      <h4>Fault 2 &mdash; missing late corrections: the incremental watermark is unsafe</h4>
+      <p><strong>Diagnosis.</strong> The pipeline almost certainly uses a simple incremental load of the form &ldquo;select rows where <code>updated_at</code> &gt; last processed maximum&rdquo;. That works only if the source never modifies records older than the watermark. Here it does: a correction to a week-old record either leaves <code>updated_at</code> untouched, or sets it to a value the next run&rsquo;s window has already passed. Either way <strong>the change is silently missed</strong> &mdash; and silence is the dangerous part, since no error is raised.</p>
+      <p><strong>Fix.</strong> Use <strong>CDC (change data capture) tools that read all changes directly from the source system&rsquo;s transaction log</strong>. CDC captures <strong>inserts, updates and deletions</strong> reliably regardless of when the affected record was originally created, which is exactly the gap a <code>updated_at</code> watermark cannot close. Deletions matter particularly: a watermark-based load can <em>never</em> detect them, so deleted orders stay in the dashboard forever.</p>
+      <p><strong>Rejected alternatives and why:</strong></p>
+      <ul>
+        <li><em>Full loads every time</em> &mdash; correct but wasteful; it discards the efficiency that motivated incremental loading, and on a multi-year table the runtime may not fit the nightly window. It is a fallback, not the answer.</li>
+        <li><em>Widening the watermark window</em> (e.g. re-read 30 days each run) &mdash; a partial mitigation only: it still misses corrections older than the window, and it is guesswork rather than a guarantee.</li>
+        <li><em>Switching the model to OBT, or changing Bronze to schema-on-write</em> &mdash; neither addresses change detection at all.</li>
+      </ul>
+
+      <h4>What the combined fix looks like</h4>
+      <p>CDC events land append-only in <strong>Bronze</strong> (immutable history of every change, including deletes). <strong>Silver</strong> applies a keyed <code>MERGE</code> to maintain current state, which handles late corrections naturally and is idempotent by construction. <strong>Gold</strong> rebuilds the affected partitions with <code>replaceWhere</code>. Note that the two faults share one root cause &mdash; <strong>the pipeline assumes each record is written once and never changes</strong> &mdash; and that a keyed merge on a business key fixes both.</p>
+      <p>Finally: because Bronze preserved every raw delivery immutably, the corrupted history can be rebuilt from Bronze once the fix is deployed. That is the concrete payoff for the discipline of not transforming data in the Bronze layer.</p>
+    </div>
+  </div>
+
+  <div class="callout exam">
+    <span class="lbl">EXAM STRATEGY FOR THIS MODULE</span>
+    <p>Most Medallion questions reduce to <strong>&ldquo;which layer does this activity belong in, and why?&rdquo;</strong>. Memorise the boundary rules: <em>Bronze preserves (raw, immutable, no transformation); Silver cleanses within a source (standardise, dedupe, validate, current records only, no cross-source joins, no surrogate keys); Gold integrates across sources and serves (business rules, aggregation, surrogate keys, SCD2, star schema or OBT).</em> Then add the three floating facts: schema drift is handled <strong>Bronze&nbsp;&rarr;&nbsp;Silver</strong>; the layers are <strong>logical, not physical</strong>; and the incremental-load trade-off is <strong>pipeline state complexity</strong>.</p>
+  </div>
+</section>
+
+<script>
+const QUIZ = [
+  {tag:"Terminology", q:"What are the three primary layers of the Medallion architecture?",
+   o:["Landing, Staging, Serving","Bronze, Silver, Gold","Raw, Clean, Curated","Ingest, Transform, Load"],
+   a:1,
+   e:"Bronze, Silver and Gold, progressively refining data across ingestion, transformation and loading into destinations."},
+
+  {tag:"Tricky Wording", q:"To maintain platform flexibility and avoid data silos, how should teams conceptually view the Medallion layers?",
+   o:["As physical servers isolated by hardware firewalls","As logical progressive refinement boundaries, rather than strictly rigid physical systems","As a single-tier coupled database schema where all tables share the same normal form","As a vendor-locked proprietary toolset native to one cloud provider"],
+   a:1,
+   e:"Logical, not physical. A single logical layer may span multiple physical sublayers &mdash; whether Bronze is one layer or several depends on source complexity and organisational needs."},
+
+  {tag:"Purpose", q:"What is the primary functional intent of the Bronze layer?",
+   o:["To store raw data from diverse sources in its original structure, serving as a queryable, historical source of truth","To act as a highly aggregated, business-ready serving layer optimized for BI tools","To completely normalize all incoming data into third normal form to save storage","To execute complex cross-domain joins and apply heavy business logic"],
+   a:0,
+   e:"Bronze stores data in its original state without modification. The &ldquo;aggregated serving layer&rdquo; and &ldquo;complex cross-domain joins&rdquo; distractors describe Gold; &ldquo;normalize into 3NF&rdquo; is a modelling technique that would violate Bronze&rsquo;s purpose entirely."},
+
+  {tag:"Direct Textbook", q:"Which layer&rsquo;s key characteristics are &ldquo;high volume, variety and veracity&rdquo;, with immutable data?",
+   o:["Silver","Gold","Bronze","Platinum"],
+   a:2,
+   e:"Bronze. The data is immutable specifically to maintain the integrity of its original state as a historical record."},
+
+  {tag:"Direct Textbook", q:"Which layer is described as &ldquo;more structured and query-friendly&rdquo;, making it easier for analysts and data scientists to work with?",
+   o:["Bronze","Silver","Gold","Landing"],
+   a:1,
+   e:"Silver refines, cleanses and standardises raw data into a more query-friendly but still granular state."},
+
+  {tag:"Comparison", q:"What is the primary functional difference between the Silver and Gold layers?",
+   o:["Silver contains raw data; Gold contains slightly compressed raw files","Silver standardizes and cleanses source-oriented data; Gold curates, integrates, and optimizes data specifically for business consumption","Silver is optimized for vertical scaling; Gold runs only on on-premises relational databases","Silver uses schema-on-read; Gold is completely schema-less"],
+   a:1,
+   e:"Silver is source-oriented cleansing; Gold is cross-source curation for consumption. The &ldquo;Silver contains raw data&rdquo; distractor confuses Silver with Bronze."},
+
+  {tag:"Purpose", q:"Why is the Gold layer often called the &ldquo;pinnacle of data refinement&rdquo;?",
+   o:["Because it strictly houses raw, unjoined system duplicates","It decouples physical file networks to prevent users from querying with SQL","It is optimized for high-performance querying and aggregates, transforming complex data structures into actionable insights","It runs continuously in-memory without persisting any physical data"],
+   a:2,
+   e:"Gold is designed for decision-making and reporting, incorporating complex business rules, calculations, enrichments and aggregations."},
+
+  {tag:"Architecture", q:"What is the functional role of an extra &ldquo;landing zone&rdquo; or pre-Bronze area in complex data platforms?",
+   o:["To act as a highly modeled dimensional presentation area for executive BI dashboards","To run computationally intensive machine learning model training directly on source files","To replace Delta Lake tables with volatile, temporary memory caches","To stage raw data, perform safe decompression, metadata generation, and protect the system against unexpected API errors"],
+   a:3,
+   e:"Minimal processing only: decompressing zipped files, comparing checksums, generating metadata &mdash; plus absorbing malformed deliveries before they reach queryable Bronze tables."},
+
+  {tag:"Comparison", q:"Which statement correctly distinguishes append mode from merge mode?",
+   o:["Append mode can update existing rows; merge mode can only insert new ones","Append mode only adds new records to the end of the dataset; merge mode supports conditional upserts","Append mode deletes the existing table before writing; merge mode updates files in-place","There is no difference; both are synonyms for a complete truncate and reload"],
+   a:1,
+   e:"Append only adds and never touches existing data; merge performs conditional upserts on a key. Note the consequence: append alone is not idempotent, whereas a keyed merge is."},
+
+  {tag:"Direct Textbook", q:"For incremental (&ldquo;delta&rdquo;) loading to work effectively, source tables generally need:",
+   o:["A star schema already applied","Unique incremental identifiers or an updated_at column","A surrogate key column","A fully denormalized structure"],
+   a:1,
+   e:"Without those markers you cannot detect new or updated records since the last load. Surrogate keys are a Gold-layer construct and irrelevant here."},
+
+  {tag:"Scenario", q:"A source system can update records older than the last value your incremental load processed. What should you use instead of a simple &ldquo;greater than last max&rdquo; approach?",
+   o:["Full data loads every time","A one-big-table design","CDC (change data capture) tools that read all changes from the transaction log","Switching the Bronze layer to schema-on-write only"],
+   a:2,
+   e:"A watermark-based load silently misses changes to older records &mdash; and can never detect deletions at all. CDC reads inserts, updates and deletions reliably from the source transaction log."},
+
+  {tag:"Tricky Wording", q:"An engineer chooses an incremental MERGE over a full truncate-and-replace for a Silver sales table. What is the primary operational trade-off?",
+   o:["Higher storage consumption, because incremental loads duplicate historical data every run","Increased pipeline state complexity, as the pipeline must track state/watermarks and handle upserts","Inability to process schema drift, because incremental loads require fixed schemas","Slower execution than processing the entire multi-year history"],
+   a:1,
+   e:"State complexity is the cost of efficiency. The &ldquo;higher storage&rdquo; and &ldquo;slower than full history&rdquo; distractors invert reality, and the schema-drift claim is simply false &mdash; drift is handled Bronze to Silver regardless of load pattern."},
+
+  {tag:"Purpose", q:"Why is idempotency a fundamental design principle for Medallion pipelines?",
+   o:["It ensures that running a pipeline multiple times with the same input data always produces the exact same output state without duplicates","It allows schemas to evolve blindly without tracking changes in the transaction log","It forces the system to run in a single-tier coupled environment","It requires engineers to manually clean up files after every pipeline failure"],
+   a:0,
+   e:"Failure and retry are normal, so a pipeline that duplicates on re-run cannot be safely retried. Note that &ldquo;manual cleanup after every failure&rdquo; is the <em>opposite</em> of idempotency&rsquo;s benefit."},
+
+  {tag:"Architecture", q:"Where should schema drift primarily be handled in a Medallion architecture?",
+   o:["During ingestion into Bronze, by dropping non-conforming records before landing","During the transition from Bronze to Silver, through explicit schema evolution, parsing, or validation rules","In the Gold layer, by re-aggregating tables whenever upstream sources change","At the source database, by enforcing triggers that block schema changes"],
+   a:1,
+   e:"Bronze absorbs drift so nothing is lost; Silver resolves it. Dropping records at ingestion (A) destroys the raw historical record, and Gold (C) is far too late."},
+
+  {tag:"Comparison", q:"What is the key difference between schema-on-read and schema-on-write?",
+   o:["Schema-on-read enforces structure at ingestion; schema-on-write applies it only at query time","Schema-on-read applies the schema dynamically when data is accessed; schema-on-write enforces the schema up front, before writing","They are two names for the same technique","Schema-on-write is used only for unstructured data"],
+   a:1,
+   e:"The distractor claiming schema-on-read &ldquo;enforces structure at ingestion&rdquo; reverses the definitions. In Bronze, schema-on-read applies first in landing, then schema-on-write takes over once the data becomes a queryable Delta table."},
+
+  {tag:"Exception", q:"Which statement about Bronze-layer historization is FALSE?",
+   o:["The Bronze layer can serve as a long-term archive for audit purposes","Interval-partitioned folders such as YYYY/MM/DD help organize historical deliveries","Bronze-layer historization is equivalent to building a fully processed SCD2 table","Bronze data is generally treated as immutable/read-only"],
+   a:2,
+   e:"Accumulating raw deliveries is not the same as reprocessing data into dimensions with start_date, end_date and is_current. SCD2 is a Silver/Gold activity &mdash; mostly Gold."},
+
+  {tag:"Purpose", q:"Why is premature cross-source integration discouraged in the Silver layer?",
+   o:["Columnar formats like Parquet cannot physically support tables with joined records","To maintain an isolated, decoupled design and prevent unnecessary dependencies between applications early in the pipeline","Because joining tables automatically triggers VACUUM and deletes historical snapshots","Joining data is exclusively reserved for unstructured vector databases"],
+   a:1,
+   e:"Merging sources early creates coupled connections: a consumer of one source becomes exposed to failures and changes in systems they never asked for. Integration belongs in Gold."},
+
+  {tag:"Comparison", q:"Why do some platforms use a One Big Table layout in the Gold layer instead of a star schema?",
+   o:["To simplify data consumption for non-SQL users and maximize query performance by avoiding expensive joins","It reduces the storage footprint by highly normalizing relational records","Because columnar databases cannot physically support tables with foreign keys","To force analytical consumers to write complex, nested join logic"],
+   a:0,
+   e:"OBT eliminates joins and is preferred by data scientists whose tools expect one flat format. Note that the &ldquo;reduces storage by normalizing&rdquo; claim inverts reality &mdash; OBT increases redundancy &mdash; and &ldquo;forces complex join logic&rdquo; inverts the benefit."},
+];
+</script>
+<footer>
+  <p><strong>DS-3001 Data Analysis and Visualization</strong> &middot; generated study guide &middot; Module 06 · Week 3 · Building Medallion Architectures Ch.3</p>
+  <p>Built from the local syllabus, lecture decks, set texts and past quiz/mid papers in this folder.
+     Always verify against your own course material before the exam.</p>
+  <p><a href="DAV_00_Index.html">&larr; Back to study hub</a></p>
+</footer>
+</div>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr; TOP</button>
+
+<script>
+/* ============ COLLAPSIBLE ANSWER KEYS ============ */
+function toggleQA(el){ el.parentElement.classList.toggle('open'); }
+function openAllQA(open){
+  document.querySelectorAll('.qa').forEach(function(q){ q.classList.toggle('open', open); });
+}
+
+/* ============ FLASHCARDS ============ */
+function flipCard(el){
+  var flipped = el.classList.toggle('flipped');
+  el.querySelector('.face').innerHTML = flipped ? el.dataset.back : el.dataset.front;
+  el.querySelector('.flip-hint').textContent = flipped ? 'BACK' : 'FRONT';
+}
+function flipAll(open){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    var isFlipped = c.classList.contains('flipped');
+    if(isFlipped !== open) flipCard(c);
+  });
+}
+function shuffleCards(){
+  var grid = document.getElementById('flashGrid');
+  if(!grid) return;
+  var kids = Array.prototype.slice.call(grid.children);
+  for(var i=kids.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = kids[i]; kids[i] = kids[j]; kids[j] = t;
+  }
+  kids.forEach(function(k){ grid.appendChild(k); });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    c.dataset.front = c.querySelector('.face').innerHTML;
+    c.querySelector('.flip-hint').textContent = 'FRONT';
+  });
+});
+
+/* ============ QUIZ ENGINE ============ */
+/* QUIZ is defined per page: [{q, o:[...], a:index, e:"explanation", tag:"category"}] */
+var qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:[] };
+
+function qStart(shuffleIt){
+  /* Always randomise OPTION order so position carries no signal,
+     even when the question order itself is kept. */
+  var pool = QUIZ.map(randomiseOptions);
+  if(shuffleIt) shuffleArr(pool);
+  qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:pool };
+  qRender();
+}
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function randomiseOptions(q){
+  var idx = q.o.map(function(_,i){ return i; });
+  shuffleArr(idx);
+  return {
+    q: q.q,
+    tag: q.tag,
+    e: q.e,
+    o: idx.map(function(i){ return q.o[i]; }),
+    a: idx.indexOf(q.a)
+  };
+}
+function qRender(){
+  var host = document.getElementById('quizHost');
+  if(!host) return;
+  if(qState.i >= qState.pool.length){ qResults(); return; }
+  var q = qState.pool[qState.i];
+  var total = qState.pool.length;
+  var pct = Math.round((qState.i/total)*100);
+
+  var opts = q.o.map(function(opt,i){
+    var cls = 'option';
+    if(qState.submitted){
+      cls += ' disabled';
+      if(i===q.a) cls += ' correct';
+      else if(i===qState.picked) cls += ' incorrect';
+    }
+    return '<div class="'+cls+'" onclick="qPick('+i+')">'+
+           '<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+opt+'</span></div>';
+  }).join('');
+
+  var fb = '';
+  if(qState.submitted){
+    var ok = qState.picked===q.a;
+    fb = '<div class="feedback '+(ok?'correct':'incorrect')+'">'+
+         '<span class="verdict">'+(ok?'Correct.':'Not quite — answer is '+String.fromCharCode(65+q.a)+'.')+'</span>'+
+         q.e+'</div>';
+  }
+
+  host.innerHTML =
+    '<div class="quiz-bar">'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%;"></div></div>'+
+      '<span class="q-counter">Q '+(qState.i+1)+' / '+total+' &nbsp;&middot;&nbsp; SCORE '+qState.score+'/'+qState.answered+'</span>'+
+    '</div>'+
+    '<div style="margin-bottom:12px;"><span class="badge t">'+(q.tag||'Concept')+'</span></div>'+
+    '<div class="q-card">'+
+      '<div class="q-text"><span class="qn">'+(qState.i+1)+'.</span>'+q.q+'</div>'+
+      '<div class="options">'+opts+'</div>'+
+      fb+
+      '<div style="display:flex;justify-content:flex-end;margin-top:20px;gap:10px;">'+
+        '<button class="primary" id="qBtn" onclick="'+(qState.submitted?'qNext()':'qSubmit()')+'" '+
+          (qState.picked===null?'disabled':'')+'>'+
+          (qState.submitted ? (qState.i+1<total?'Next question':'See results') : 'Submit answer')+
+        '</button>'+
+      '</div>'+
+    '</div>';
+}
+function qPick(i){ if(qState.submitted) return; qState.picked = i; qRender(); }
+function qSubmit(){
+  if(qState.picked===null || qState.submitted) return;
+  qState.submitted = true;
+  qState.answered++;
+  if(qState.picked === qState.pool[qState.i].a) qState.score++;
+  qRender();
+}
+function qNext(){ qState.i++; qState.picked=null; qState.submitted=false; qRender(); }
+function qResults(){
+  var host = document.getElementById('quizHost');
+  var total = qState.answered;
+  var pct = total ? Math.round((qState.score/total)*100) : 0;
+  var verdict = pct>=85 ? 'Exam-ready on this module. Move to the past-paper section below.'
+              : pct>=60 ? 'Solid base — re-read the flashcards for the items you missed, then retake.'
+              : 'Go back to Section 1 and re-read the core notes before retaking this quiz.';
+  host.innerHTML =
+    '<div class="score-block">'+
+      '<div class="score-circle" style="--pct:'+pct+';"><div class="inner">'+
+        '<span class="pct">'+pct+'%</span><span class="lbl">SCORE</span></div></div>'+
+      '<div class="score-meta"><p><strong>'+qState.score+' / '+total+'</strong> correct</p><p>'+verdict+'</p></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+      '<button class="primary" onclick="qStart(true)">Retake (shuffled)</button>'+
+      '<button class="ghost" onclick="qStart(false)">Retake in order</button>'+
+    '</div>';
+}
+
+/* ============ BACK TO TOP ============ */
+window.addEventListener('scroll', function(){
+  document.getElementById('totop').classList.toggle('show', window.scrollY > 600);
+});
+
+/* ============ INIT ============ */
+if (typeof QUIZ !== 'undefined') qStart(false);
+</script>
+</body>
+</html>

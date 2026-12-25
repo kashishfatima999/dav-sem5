@@ -1,0 +1,43 @@
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+import plotly.io as pio
+
+pio.templates.default = 'plotly_white'
+
+Question 1:
+Load the data with px.data.gapminder() and keep only the rows where year == 2007.
+(a) Scatter plot 
+ Create a scatter plot of gdpPercap (x) vs lifeExp (y) with the following:
+Colour by continent and size by pop
+country shown in bold at the top of the hover tooltip, with year as extra hover data
+A log-scaled x-axis
+One overall OLS trendline (not one per continent)
+A fixed marker size cap (size_max=50)
+
+(b) Box plot 
+ Create a box plot of lifeExp by continent, with all individual points shown beside each box. Colour the boxes by continent.
+
+Question 2:
+Using only plotly.graph_objects and make_subplots, load px.data.tips() as a DataFrame and build a 2x2 dashboard with:
+Panel
+Chart
+(a) top-left
+Histogram of total_bill (use 15 bins)
+(b) top-right
+Bar chart of average tip for each day (compute it with groupby first)
+(c) bottom-left
+Scatter of total_bill vs tip, coloured by sex, with a horizontal dashed line at the overall mean tip, labelled with an annotation
+(d) bottom-right
+Heatmap of the correlation matrix of the numeric columns, with correlation values displayed in the cells
+
+
+
+Question:
+An ice cream shop recorded monthly sales and average temperature. Using pandas and matplotlib:
+Load the file, convert date to a datetime index, and plot sales_units over time with markers. Add a title and axis labels. [5]
+Draw a dual-axis line plot of sales (left axis) and temperature (right axis) with a combined legend. [6]
+Add a 3-month and a 12-month centered moving average of sales to a plot, with the original series in light grey. [6]
+In 2–3 sentences, describe the trend and the seasonal pattern, and say how temperature relates to sales. [3]
+

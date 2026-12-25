@@ -1,0 +1,280 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Spark Labs 2-3</title>
+<meta name="description" content="Spark medallion + schema drift template for local Jupyter"><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--card:#ffffff;--line:#e4e1d8;--accent:#1f5f8b;
+--code-bg:#f4f2ec;--kw:#8a3ffc;--str:#0b7a3e;--com:#b4530a;--num:#a3165c;--edit:#fff1c2;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;
+--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;
+--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .6em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.5em 0 .4em}
+a{color:var(--accent)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:.6em 0 1.4em}
+pre code{background:none;padding:0;font-size:inherit}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--str)}.cm{color:var(--com);font-style:italic}.nu{color:var(--num)}
+.edit{background:var(--edit);display:inline-block;min-width:100%}
+.tbl{overflow-x:auto;margin:.6em 0 1em}
+table{border-collapse:collapse;font-size:.92rem;min-width:60%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+ul{padding-left:1.3em}li{margin:.2em 0}
+.md{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 18px;margin:1.2em 0 .4em}
+.md h1,.md h2{border-top:none;margin-top:.6em;padding-top:0}
+.legend{font-size:.85rem;color:var(--muted)}
+nav.toc{font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin-bottom:1em}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0}
+</style></head>
+<body><main><nav class="toc"><strong>Jump to:</strong><br><a href="#spark-in-local-jupyter-labs-2-3-fully-explained">SPARK in local Jupyter — Labs 2 &amp; 3 (fully explained)</a><a href="#start-spark">Start Spark</a><a href="#helpers-copy-these-exactly-they-replace-delta-tables">Helpers (copy these exactly — they replace Delta tables)</a><a href="#practice-data-in-the-exam-use-the-files-they-give-you">Practice data (in the exam use the files they give you)</a><a href="#lab-2-medallion-pipeline">LAB 2 — Medallion pipeline</a><a href="#bronze-load-json-with-an-explicit-schema-add-audit-columns">Bronze: load JSON with an explicit schema + add audit columns</a><a href="#silver-select-rename-cast-filter-derive">Silver: select / rename / cast / filter / derive</a><a href="#gold-groupby-summaries">Gold: groupBy summaries</a><a href="#incremental-load-append-to-bronze-upsert-into-silver">Incremental load: append to Bronze, upsert into Silver</a><a href="#lab-3-schema-drift-csv-json-strings-join-chart">LAB 3 — Schema drift, CSV, JSON strings, join, chart</a><a href="#bronze-clicks-force-the-drifting-field-to-string">Bronze clicks: force the drifting field to STRING</a><a href="#silver-users-csv-silver-clicks">Silver users (CSV) + Silver clicks</a><a href="#gold-join-filter-groupby">Gold: join + filter + groupBy</a><a href="#chart-spark-pandas-matplotlib">Chart: Spark → pandas → matplotlib</a></nav>
+<p class="legend">Colours: <span class="cm">orange italic = explanation comments</span> · <span class="edit">yellow line = change this in the exam</span></p>
+<div class="md"><h1 id="spark-in-local-jupyter-labs-2-3-fully-explained">SPARK in local Jupyter — Labs 2 &amp; 3 (fully explained)</h1>
+<p><strong>Databricks → Jupyter translation (memorise this table):</strong></p>
+<div class="tbl"><table><tr><th>Databricks</th><th>Jupyter (this notebook)</th></tr><tr><td><code>spark</code> already exists</td><td>create it (first cell)</td></tr><tr><td><code>display(df)</code></td><td><code>df.show()</code> / <code>df.show(truncate=False)</code> / <code>df.toPandas()</code></td></tr><tr><td><code>dbutils.fs.put(path, text, True)</code></td><td><code>open(path, 'w').write(text)</code></td></tr><tr><td><code>.format('delta').saveAsTable(x)</code></td><td><code>save_table(df, 'x')</code> helper (falls back to temp view on Windows)</td></tr><tr><td><code>DeltaTable.forName(...).merge(...)</code></td><td><code>upsert('table', new_df, 'key')</code> helper</td></tr><tr><td><code>spark.read.json('folder/')</code></td><td><code>spark.read.json(glob.glob('folder/*.json'))</code> (Windows can't read a folder)</td></tr><tr><td><code>%sql SELECT ...</code></td><td><code>spark.sql('''SELECT ...''').show()</code></td></tr></table></div>
+<p><strong>The one mental model:</strong> Spark DataFrame code is a *recipe*. <code>select / filter / withColumn / groupBy / join</code> only write the recipe (lazy). Nothing runs until an <strong>action</strong>: <code>.show()</code>, <code>.count()</code>, <code>.toPandas()</code>, <code>.write</code>. So if you "see nothing", add <code>.show()</code>.</p>
+<p><strong>Medallion:</strong> Bronze = raw + when/where it came from → Silver = cleaned, typed, filtered, new columns → Gold = business summaries (groupBy).</p></div>
+<div class="md"><h2 id="start-spark">Start Spark</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>SparkSession.builder.appName(n).master('local[2]').config(k, v).getOrCreate()</code></td><td>app name, run locally on 2 cores, settings</td><td>the <code>spark</code> object</td></tr><tr><td><code>spark.range(5)</code></td><td>n</td><td>DataFrame with id 0..4 (just a test)</td></tr></table></div>
+<p>If <code>import pyspark</code> fails on the lab PC → tell the invigilator immediately.</p></div>
+<pre><code><span class="kw">from</span> pyspark.sql <span class="kw">import</span> SparkSession
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> (col, lit, when, upper, round, count, avg,
+                                   current_timestamp, get_json_object,
+                                   sum <span class="kw">as</span> _sum, max <span class="kw">as</span> _max, min <span class="kw">as</span> _min)   <span class="cm"># renamed so they don&#x27;t overwrite Python&#x27;s sum/max/min</span>
+<span class="kw">from</span> pyspark.sql.types <span class="kw">import</span> (StructType, StructField, StringType, IntegerType,
+                               DoubleType, ArrayType, MapType)
+
+spark = (SparkSession.builder.appName(<span class="st">&#x27;lab&#x27;</span>).master(<span class="st">&#x27;local[2]&#x27;</span>)       <span class="cm"># few cores = stable on Windows</span>
+         .config(<span class="st">&#x27;spark.sql.shuffle.partitions&#x27;</span>, <span class="st">&#x27;4&#x27;</span>)                      <span class="cm"># small data -&gt; few partitions</span>
+         .config(<span class="st">&#x27;spark.driver.memory&#x27;</span>, <span class="st">&#x27;2g&#x27;</span>)
+         .getOrCreate())
+spark.sparkContext.setLogLevel(<span class="st">&#x27;ERROR&#x27;</span>)        <span class="cm"># hide the wall of WARN messages</span>
+<span class="kw">print</span>(<span class="st">&#x27;Spark Version:&#x27;</span>, spark.version)
+spark.range(<span class="nu">5</span>).show()                          <span class="cm"># .show() = Jupyter version of display()</span></code></pre>
+<div class="md"><h2 id="helpers-copy-these-exactly-they-replace-delta-tables">Helpers (copy these exactly — they replace Delta tables)</h2>
+<ul><li><code>save_table(df, name, mode)</code> — tries <code>df.write.mode(mode).saveAsTable(name)</code>. On Windows this usually fails (no winutils), so it registers a <strong>temp view</strong> with that name instead. After that <code>spark.table(name)</code> and <code>spark.sql('... FROM name')</code> work either way. <code>mode='append'</code> adds rows to the existing view.</li><li><code>upsert(target_name, source_df, key)</code> — MERGE replacement: rows of the target whose key is NOT in source are kept (<code>left_anti</code> join), then all source rows are added. Result: matching keys updated, new keys inserted, no duplicates.</li></ul>
+<div class="tbl"><table><tr><th>Function used inside</th><th>Meaning</th></tr><tr><td><code>df.createOrReplaceTempView('name')</code></td><td>gives the DataFrame a SQL name for this session</td></tr><tr><td><code>a.unionByName(b, allowMissingColumns=True)</code></td><td>stack rows; matches columns by NAME; missing columns become null</td></tr><tr><td><code>a.join(b, on=key, how='left_anti')</code></td><td>rows of a that have NO match in b</td></tr><tr><td><code>.cache().count()</code></td><td>compute now and keep in memory</td></tr></table></div></div>
+<pre><code><span class="kw">def</span> save_table(df, name, mode=<span class="st">&#x27;overwrite&#x27;</span>):
+    <span class="st">&quot;&quot;&quot;Try a real table; if Windows/Delta refuses, keep it as a temp view (spark.table/spark.sql still work).&quot;&quot;&quot;</span>
+    <span class="kw">try</span>:
+        df.write.mode(mode).saveAsTable(name)
+        <span class="kw">print</span>(f<span class="st">&#x27;saved table {name}&#x27;</span>)
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        <span class="kw">print</span>(f<span class="st">&#x27;saveAsTable failed ({type(e).__name__}) -&gt; using temp view&#x27;</span>)
+        <span class="kw">if</span> mode == <span class="st">&#x27;append&#x27;</span> <span class="kw">and</span> spark.catalog.tableExists(name):
+            df = spark.table(name).unionByName(df, allowMissingColumns=<span class="kw">True</span>)
+        df.cache().count()                         <span class="cm"># materialise so the view doesn&#x27;t re-read itself</span>
+        df.createOrReplaceTempView(name)
+        <span class="kw">print</span>(f<span class="st">&#x27;saved view {name}&#x27;</span>)
+
+<span class="kw">def</span> upsert(target_name, source_df, key):
+    <span class="st">&quot;&quot;&quot;MERGE replacement: update matching keys, insert new keys.&quot;&quot;&quot;</span>
+    target = spark.table(target_name)
+    kept = target.join(source_df.select(key), on=key, how=<span class="st">&#x27;left_anti&#x27;</span>)   <span class="cm"># rows NOT being updated</span>
+    result = kept.unionByName(source_df, allowMissingColumns=<span class="kw">True</span>)
+    result = spark.createDataFrame(result.rdd, result.schema)            <span class="cm"># break lineage before overwrite</span>
+    save_table(result, target_name, <span class="st">&#x27;overwrite&#x27;</span>)</code></pre>
+<div class="md"><h2 id="practice-data-in-the-exam-use-the-files-they-give-you">Practice data (in the exam use the files they give you)</h2>
+<p><code>json.dump(obj, file)</code> writes Python data as JSON. <code>open(path,'w').write(text)</code> writes plain text — this is what replaces <code>dbutils.fs.put</code>.</p></div>
+<pre><code><span class="kw">import</span> json, os
+fake_products = {<span class="st">&#x27;products&#x27;</span>: [
+    {<span class="st">&#x27;id&#x27;</span>: i, <span class="st">&#x27;title&#x27;</span>: f<span class="st">&#x27;Product {i}&#x27;</span>, <span class="st">&#x27;description&#x27;</span>: <span class="st">&#x27;x&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: c, <span class="st">&#x27;price&#x27;</span>: p,
+     <span class="st">&#x27;discountPercentage&#x27;</span>: d, <span class="st">&#x27;rating&#x27;</span>: r, <span class="st">&#x27;stock&#x27;</span>: s, <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;a&#x27;</span>], <span class="st">&#x27;brand&#x27;</span>: b,
+     <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">1.0</span>}, <span class="st">&#x27;availabilityStatus&#x27;</span>: <span class="st">&#x27;In Stock&#x27;</span>, <span class="st">&#x27;minimumOrderQuantity&#x27;</span>: <span class="nu">1</span>}
+    <span class="kw">for</span> i, (c, p, d, r, s, b) <span class="kw">in</span> enumerate([
+        (<span class="st">&#x27;beauty&#x27;</span>, <span class="nu">9.99</span>, <span class="nu">7.17</span>, <span class="nu">4.94</span>, <span class="nu">5</span>, <span class="st">&#x27;Essence&#x27;</span>), (<span class="st">&#x27;beauty&#x27;</span>, <span class="nu">19.99</span>, <span class="nu">5</span>, <span class="nu">3.28</span>, <span class="nu">44</span>, <span class="st">&#x27;Glamour Beauty&#x27;</span>),
+        (<span class="st">&#x27;groceries&#x27;</span>, <span class="nu">2.5</span>, <span class="nu">0</span>, <span class="nu">4.1</span>, <span class="nu">0</span>, <span class="kw">None</span>), (<span class="st">&#x27;laptops&#x27;</span>, <span class="nu">999</span>, <span class="nu">12.5</span>, <span class="nu">4.5</span>, <span class="nu">8</span>, <span class="st">&#x27;Apple&#x27;</span>),
+        (<span class="st">&#x27;laptops&#x27;</span>, <span class="nu">1299</span>, <span class="nu">3</span>, <span class="nu">6.0</span>, <span class="nu">3</span>, <span class="st">&#x27;Dell&#x27;</span>), (<span class="st">&#x27;groceries&#x27;</span>, -<span class="nu">1</span>, <span class="nu">0</span>, <span class="nu">3</span>, <span class="nu">10</span>, <span class="kw">None</span>)], start=<span class="nu">1</span>)]}
+<span class="kw">with</span> open(<span class="st">&#x27;products.json&#x27;</span>, <span class="st">&#x27;w&#x27;</span>) <span class="kw">as</span> f:
+    json.dump(fake_products, f)
+
+os.makedirs(<span class="st">&#x27;raw_clicks&#x27;</span>, exist_ok=<span class="kw">True</span>)          <span class="cm"># make folder (no error if it exists)</span>
+day3 = [<span class="st">&#x27;{&quot;event_id&quot;: &quot;E1&quot;, &quot;user_id&quot;: &quot;U-101&quot;, &quot;action&quot;: &quot;view&quot;, &quot;metadata&quot;: {&quot;os&quot;: &quot;android&quot;, &quot;type&quot;: &quot;mobile&quot;}, &quot;timestamp&quot;: &quot;2026-09-03T10:00:00Z&quot;}&#x27;</span>,
+        <span class="st">&#x27;{&quot;event_id&quot;: &quot;E2&quot;, &quot;user_id&quot;: &quot;U-102&quot;, &quot;action&quot;: &quot;checkout&quot;, &quot;metadata&quot;: {&quot;os&quot;: &quot;ios&quot;, &quot;type&quot;: &quot;mobile&quot;}, &quot;timestamp&quot;: &quot;2026-09-03T10:05:00Z&quot;}&#x27;</span>,
+        <span class="st">&#x27;{&quot;event_id&quot;: &quot;E3&quot;, &quot;user_id&quot;: &quot;bot_crawler&quot;, &quot;action&quot;: &quot;view&quot;, &quot;metadata&quot;: {&quot;os&quot;: &quot;unknown&quot;, &quot;type&quot;: &quot;server&quot;}, &quot;timestamp&quot;: &quot;2026-09-03T10:06:00Z&quot;}&#x27;</span>]
+day4 = [<span class="st">&#x27;{&quot;event_id&quot;: &quot;E4&quot;, &quot;user_id&quot;: &quot;U-101&quot;, &quot;action&quot;: &quot;checkout&quot;, &quot;metadata&quot;: &quot;connection_error&quot;, &quot;timestamp&quot;: &quot;2026-09-04T10:15:00Z&quot;}&#x27;</span>,
+        <span class="st">&#x27;{&quot;event_id&quot;: &quot;E5&quot;, &quot;user_id&quot;: &quot;U-103&quot;, &quot;action&quot;: &quot;add_cart&quot;, &quot;metadata&quot;: {&quot;os&quot;: &quot;windows&quot;, &quot;type&quot;: &quot;desktop&quot;}, &quot;timestamp&quot;: &quot;2026-09-04T11:00:00Z&quot;}&#x27;</span>]
+open(<span class="st">&#x27;raw_clicks/day3.json&#x27;</span>, <span class="st">&#x27;w&#x27;</span>).write(<span class="st">&#x27;\n&#x27;</span>.join(day3))      <span class="cm"># one JSON object per line (&quot;JSON lines&quot;)</span>
+open(<span class="st">&#x27;raw_clicks/day4.json&#x27;</span>, <span class="st">&#x27;w&#x27;</span>).write(<span class="st">&#x27;\n&#x27;</span>.join(day4))
+open(<span class="st">&#x27;directory.csv&#x27;</span>, <span class="st">&#x27;w&#x27;</span>).write(<span class="st">&#x27;user_id,signup_city\nU-101,Lahore\nU-102,Karachi\nU-103,Islamabad&#x27;</span>)</code></pre>
+<div class="md"><h1 id="lab-2-medallion-pipeline">LAB 2 — Medallion pipeline</h1>
+<h2 id="bronze-load-json-with-an-explicit-schema-add-audit-columns">Bronze: load JSON with an explicit schema + add audit columns</h2>
+<p><strong>Situation:</strong> a JSON file with a list of records; some numbers are int in one record and float in another → Spark crashes unless you give a schema.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>json.load(f)</code></td><td>open file</td><td>Python dict/list</td></tr><tr><td><code>StructType([StructField(name, Type(), nullable), ...])</code></td><td>list of fields</td><td>a schema</td></tr><tr><td>Types</td><td><code>StringType() IntegerType() DoubleType() ArrayType(StringType()) MapType(StringType(), DoubleType())</code></td><td></td></tr><tr><td><code>spark.createDataFrame(rows, schema=schema)</code></td><td>list of dicts/tuples + schema</td><td>Spark DataFrame</td></tr><tr><td><code>.printSchema()</code></td><td>—</td><td>prints column types</td></tr><tr><td><code>.withColumn('name', expr)</code></td><td>new (or existing) column name + expression</td><td>DataFrame with that column added/replaced</td></tr><tr><td><code>lit('text')</code></td><td>a constant</td><td>same value on every row</td></tr><tr><td><code>current_timestamp()</code></td><td>—</td><td>time now on every row</td></tr></table></div>
+<p><strong>Variants:</strong> file is JSON-lines (one object per line) → <code>spark.read.json('file.json')</code> ; one big array/pretty file → <code>spark.read.option('multiLine', True).json('file.json')</code> ; CSV → <code>spark.read.option('header', True).option('inferSchema', True).csv('f.csv')</code> ; count with SQL → <code>spark.sql('SELECT COUNT(*) FROM bronze_products').show()</code>.</p></div>
+<pre><code><span class="edit"><span class="kw">with</span> open(<span class="st">&#x27;products.json&#x27;</span>) <span class="kw">as</span> f:                 <span class="cm"># &lt;-- EDIT file name</span></span>
+<span class="edit">    products = json.load(f)[<span class="st">&#x27;products&#x27;</span>]           <span class="cm"># &lt;-- EDIT key holding the list</span></span>
+<span class="kw">print</span>(<span class="st">&#x27;Total products:&#x27;</span>, len(products))
+
+<span class="edit">schema = StructType([                             <span class="cm"># &lt;-- EDIT: only the fields you need</span></span>
+    StructField(<span class="st">&#x27;id&#x27;</span>, IntegerType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;title&#x27;</span>, StringType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;category&#x27;</span>, StringType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;brand&#x27;</span>, StringType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;price&#x27;</span>, DoubleType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;discountPercentage&#x27;</span>, DoubleType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;rating&#x27;</span>, DoubleType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;stock&#x27;</span>, IntegerType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;tags&#x27;</span>, ArrayType(StringType()), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;dimensions&#x27;</span>, MapType(StringType(), DoubleType()), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;availabilityStatus&#x27;</span>, StringType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;minimumOrderQuantity&#x27;</span>, IntegerType(), <span class="kw">True</span>),
+])
+<span class="cm"># Spark is strict: 5 (int) in a DoubleType field crashes -&gt; convert numbers first</span>
+<span class="kw">for</span> p <span class="kw">in</span> products:
+    <span class="kw">for</span> k <span class="kw">in</span> [<span class="st">&#x27;price&#x27;</span>, <span class="st">&#x27;discountPercentage&#x27;</span>, <span class="st">&#x27;rating&#x27;</span>]:
+        <span class="kw">if</span> p.get(k) <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>:
+            p[k] = float(p[k])
+bronze_raw_df = spark.createDataFrame([{f.name: p.get(f.name) <span class="kw">for</span> f <span class="kw">in</span> schema} <span class="kw">for</span> p <span class="kw">in</span> products], schema=schema)  <span class="cm"># keep only schema fields</span>
+bronze_raw_df.printSchema()
+
+bronze_df = (bronze_raw_df
+             .withColumn(<span class="st">&#x27;ingestion_time&#x27;</span>, current_timestamp())     <span class="cm"># WHEN loaded</span>
+             .withColumn(<span class="st">&#x27;source&#x27;</span>, lit(<span class="st">&#x27;DummyJSON Products API&#x27;</span>)))  <span class="cm"># WHERE from</span>
+save_table(bronze_df, <span class="st">&#x27;bronze_products&#x27;</span>)
+spark.sql(<span class="st">&#x27;SELECT COUNT(*) AS total_records FROM bronze_products&#x27;</span>).show()</code></pre>
+<div class="md"><h2 id="silver-select-rename-cast-filter-derive">Silver: select / rename / cast / filter / derive</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>spark.table('name')</code></td><td>table/view name</td><td>DataFrame</td></tr><tr><td><code>.select(col('a'), col('b').alias('new'))</code></td><td>columns / expressions</td><td>only those columns</td></tr><tr><td><code>col('x').cast('double')</code></td><td>'integer','double','string','date','timestamp'</td><td>converted column</td></tr><tr><td><code>.filter(condition)</code></td><td>boolean expression; combine with <code>&amp;</code> (and), <code>|</code> (or), <code>~</code> (not), each part in ( )</td><td>matching rows</td></tr><tr><td><code>round(expr, 2)</code></td><td>expression, decimals</td><td>rounded</td></tr><tr><td><code>when(cond, value).when(...).otherwise(value)</code></td><td>conditions in order (first true wins)</td><td>if / elif / else column</td></tr><tr><td><code>.count()</code></td><td>—</td><td>number of rows (action)</td></tr></table></div>
+<p><strong>Variants:</strong> rename only → <code>.withColumnRenamed('old','new')</code> ; drop column → <code>.drop('col')</code> ; remove nulls → <code>.dropna(subset=['brand'])</code> / fill → <code>.fillna({'brand': 'Unknown'})</code> ; remove duplicates → <code>.dropDuplicates(['product_id'])</code> ; text contains → <code>col('title').contains('Phone')</code> ; in a list → <code>col('category').isin('beauty','laptops')</code> ; between → <code>col('rating').between(0, 5)</code> ; new math column → <code>.withColumn('value', col('price') * col('stock'))</code> ; sort → <code>.orderBy(col('price').desc())</code>.</p></div>
+<pre><code>silver_df = (spark.table(<span class="st">&#x27;bronze_products&#x27;</span>)
+    .select(col(<span class="st">&#x27;id&#x27;</span>).cast(<span class="st">&#x27;integer&#x27;</span>).alias(<span class="st">&#x27;product_id&#x27;</span>),           <span class="cm"># rename id -&gt; product_id</span>
+            col(<span class="st">&#x27;title&#x27;</span>), col(<span class="st">&#x27;category&#x27;</span>), col(<span class="st">&#x27;brand&#x27;</span>),
+            col(<span class="st">&#x27;price&#x27;</span>).cast(<span class="st">&#x27;double&#x27;</span>),
+            col(<span class="st">&#x27;discountPercentage&#x27;</span>).cast(<span class="st">&#x27;double&#x27;</span>).alias(<span class="st">&#x27;discount_percentage&#x27;</span>),
+            col(<span class="st">&#x27;rating&#x27;</span>).cast(<span class="st">&#x27;double&#x27;</span>),
+            col(<span class="st">&#x27;stock&#x27;</span>).cast(<span class="st">&#x27;integer&#x27;</span>),
+            col(<span class="st">&#x27;ingestion_time&#x27;</span>), col(<span class="st">&#x27;source&#x27;</span>))
+    .filter(col(<span class="st">&#x27;price&#x27;</span>) &gt; <span class="nu">0</span>)                                      <span class="cm"># business rule 1</span>
+    .filter((col(<span class="st">&#x27;rating&#x27;</span>) &gt;= <span class="nu">0</span>) &amp; (col(<span class="st">&#x27;rating&#x27;</span>) &lt;= <span class="nu">5</span>))           <span class="cm"># business rule 2 (brackets!)</span>
+    .filter(col(<span class="st">&#x27;stock&#x27;</span>) &gt;= <span class="nu">0</span>)                                     <span class="cm"># business rule 3</span>
+    .withColumn(<span class="st">&#x27;discounted_price&#x27;</span>,
+                round(col(<span class="st">&#x27;price&#x27;</span>) * (<span class="nu">1</span> - col(<span class="st">&#x27;discount_percentage&#x27;</span>) / <span class="nu">100</span>), <span class="nu">2</span>))
+    .withColumn(<span class="st">&#x27;stock_status&#x27;</span>,
+                when(col(<span class="st">&#x27;stock&#x27;</span>) == <span class="nu">0</span>, <span class="st">&#x27;Out of Stock&#x27;</span>)
+<span class="edit">                .when(col(<span class="st">&#x27;stock&#x27;</span>) &lt; <span class="nu">10</span>, <span class="st">&#x27;Low Stock&#x27;</span>)                 <span class="cm"># &lt;-- EDIT threshold</span></span>
+                .otherwise(<span class="st">&#x27;In Stock&#x27;</span>)))
+<span class="kw">print</span>(<span class="st">&#x27;Valid products:&#x27;</span>, silver_df.count())
+silver_df.select(<span class="st">&#x27;product_id&#x27;</span>, <span class="st">&#x27;title&#x27;</span>, <span class="st">&#x27;stock&#x27;</span>, <span class="st">&#x27;stock_status&#x27;</span>).show()
+save_table(silver_df, <span class="st">&#x27;silver_products&#x27;</span>)</code></pre>
+<div class="md"><h2 id="gold-groupby-summaries">Gold: groupBy summaries</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>.groupBy('col')</code> (or several)</td><td>grouping columns</td><td>grouped data</td></tr><tr><td><code>.agg(count('x').alias('n'), avg('y'), _sum('z'), _max(..), _min(..))</code></td><td>aggregate expressions</td><td>one row per group</td></tr><tr><td><code>.orderBy('col', ascending=False)</code></td><td>column, direction</td><td>sorted</td></tr></table></div>
+<p><strong>Variants:</strong> distinct count → <code>from pyspark.sql.functions import countDistinct</code> then <code>countDistinct('brand')</code> ; filter after grouping (SQL HAVING) → <code>.filter(col('total_products') &gt; 2)</code> after agg ; top 5 → <code>.limit(5)</code> ; in SQL → <code>spark.sql('SELECT category, COUNT(*) AS n FROM silver_products GROUP BY category ORDER BY n DESC').show()</code>.</p></div>
+<pre><code>gold_category_df = (spark.table(<span class="st">&#x27;silver_products&#x27;</span>)
+    .groupBy(<span class="st">&#x27;category&#x27;</span>)
+    .agg(count(<span class="st">&#x27;product_id&#x27;</span>).alias(<span class="st">&#x27;total_products&#x27;</span>))
+    .orderBy(<span class="st">&#x27;total_products&#x27;</span>, ascending=<span class="kw">False</span>))
+gold_category_df.show()
+save_table(gold_category_df, <span class="st">&#x27;gold_category_summary&#x27;</span>)
+
+gold_brand_df = (spark.table(<span class="st">&#x27;silver_products&#x27;</span>)
+    .groupBy(<span class="st">&#x27;brand&#x27;</span>)
+    .agg(count(<span class="st">&#x27;product_id&#x27;</span>).alias(<span class="st">&#x27;total_products&#x27;</span>),
+         round(avg(<span class="st">&#x27;rating&#x27;</span>), <span class="nu">2</span>).alias(<span class="st">&#x27;average_rating&#x27;</span>),
+         round(avg(<span class="st">&#x27;price&#x27;</span>), <span class="nu">2</span>).alias(<span class="st">&#x27;average_price&#x27;</span>),
+         _sum(<span class="st">&#x27;stock&#x27;</span>).alias(<span class="st">&#x27;total_stock&#x27;</span>))
+    .orderBy(<span class="st">&#x27;total_products&#x27;</span>, ascending=<span class="kw">False</span>))
+gold_brand_df.show()
+save_table(gold_brand_df, <span class="st">&#x27;gold_brand_summary&#x27;</span>)</code></pre>
+<div class="md"><h2 id="incremental-load-append-to-bronze-upsert-into-silver">Incremental load: append to Bronze, upsert into Silver</h2>
+<p><strong>Situation:</strong> "day 2" brings new products AND changed versions of old ones.</p>
+<ul><li><strong>Bronze → append</strong>: keep history (both versions of product 1 exist, labelled by <code>ingestion_batch</code>).</li><li><strong>Silver → upsert/MERGE</strong>: one current row per product (update old, insert new).</li><li><strong>overwrite</strong> would delete everything else; <strong>append</strong> in Silver would create duplicates.</li></ul>
+<p><strong>Variants:</strong> different key → change <code>'product_id'</code> ; show history of some ids → <code>WHERE id IN (...)</code> ; check duplicates → the GROUP BY ... HAVING COUNT(*) &gt; 1 query (empty result = good).</p></div>
+<pre><code><span class="edit">day2_data = [   <span class="cm"># &lt;-- EDIT: copy the records from the question</span></span>
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">195</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Smart Fitness Watch&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;mobile-accessories&#x27;</span>, <span class="st">&#x27;brand&#x27;</span>: <span class="st">&#x27;TechFit&#x27;</span>,
+     <span class="st">&#x27;price&#x27;</span>: <span class="nu">79.99</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">10.0</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.3</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">120</span>},
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">1</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Product 1 - Updated&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;brand&#x27;</span>: <span class="st">&#x27;Essence&#x27;</span>,
+     <span class="st">&#x27;price&#x27;</span>: <span class="nu">12.99</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">15.0</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.2</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">75</span>},
+]
+day2_df = (spark.createDataFrame(day2_data)            <span class="cm"># schema inferred from the dicts</span>
+           .withColumn(<span class="st">&#x27;ingestion_batch&#x27;</span>, lit(<span class="st">&#x27;day2&#x27;</span>))
+           .withColumn(<span class="st">&#x27;ingestion_time&#x27;</span>, current_timestamp()))
+day2_df.show()
+
+<span class="cm"># bronze: day1 copy (overwrite) then day2 (append) -&gt; history keeps both versions</span>
+save_table(spark.table(<span class="st">&#x27;bronze_products&#x27;</span>).withColumn(<span class="st">&#x27;ingestion_batch&#x27;</span>, lit(<span class="st">&#x27;day1&#x27;</span>)),
+           <span class="st">&#x27;bronze_incremental_products&#x27;</span>, <span class="st">&#x27;overwrite&#x27;</span>)
+save_table(day2_df, <span class="st">&#x27;bronze_incremental_products&#x27;</span>, <span class="st">&#x27;append&#x27;</span>)
+spark.sql(<span class="st">&#x27;SELECT COUNT(*) AS total_records FROM bronze_incremental_products&#x27;</span>).show()
+spark.sql(<span class="st">&#x27;&#x27;</span><span class="st">&#x27;SELECT id, title, price, stock, ingestion_batch</span>
+             FROM bronze_incremental_products WHERE id IN (<span class="nu">1</span>, <span class="nu">195</span>)
+             ORDER BY id, ingestion_batch<span class="st">&#x27;&#x27;</span><span class="st">&#x27;).show()</span></code></pre>
+<pre><code><span class="cm"># silver: clean day2 the SAME way as silver, then upsert (MERGE)</span>
+day2_cleaned_df = (day2_df
+    .filter(col(<span class="st">&#x27;price&#x27;</span>) &gt; <span class="nu">0</span>)
+    .filter((col(<span class="st">&#x27;rating&#x27;</span>) &gt;= <span class="nu">0</span>) &amp; (col(<span class="st">&#x27;rating&#x27;</span>) &lt;= <span class="nu">5</span>))
+    .filter(col(<span class="st">&#x27;stock&#x27;</span>) &gt;= <span class="nu">0</span>)
+    .withColumn(<span class="st">&#x27;product_id&#x27;</span>, col(<span class="st">&#x27;id&#x27;</span>).cast(<span class="st">&#x27;integer&#x27;</span>))
+    .withColumn(<span class="st">&#x27;discount_percentage&#x27;</span>, col(<span class="st">&#x27;discountPercentage&#x27;</span>).cast(<span class="st">&#x27;double&#x27;</span>))
+    .withColumn(<span class="st">&#x27;discounted_price&#x27;</span>, round(col(<span class="st">&#x27;price&#x27;</span>) * (<span class="nu">1</span> - col(<span class="st">&#x27;discountPercentage&#x27;</span>) / <span class="nu">100</span>), <span class="nu">2</span>))
+    .select(<span class="st">&#x27;product_id&#x27;</span>, <span class="st">&#x27;title&#x27;</span>, <span class="st">&#x27;category&#x27;</span>, <span class="st">&#x27;brand&#x27;</span>, <span class="st">&#x27;price&#x27;</span>, <span class="st">&#x27;discount_percentage&#x27;</span>,
+            <span class="st">&#x27;discounted_price&#x27;</span>, <span class="st">&#x27;rating&#x27;</span>, <span class="st">&#x27;stock&#x27;</span>, <span class="st">&#x27;ingestion_batch&#x27;</span>, <span class="st">&#x27;ingestion_time&#x27;</span>))
+
+save_table(spark.table(<span class="st">&#x27;silver_products&#x27;</span>), <span class="st">&#x27;silver_incremental_products&#x27;</span>)   <span class="cm"># starting copy</span>
+upsert(<span class="st">&#x27;silver_incremental_products&#x27;</span>, day2_cleaned_df, <span class="st">&#x27;product_id&#x27;</span>)
+spark.sql(<span class="st">&#x27;&#x27;</span><span class="st">&#x27;SELECT product_id, title, price, stock FROM silver_incremental_products</span>
+             WHERE product_id IN (<span class="nu">1</span>, <span class="nu">195</span>) ORDER BY product_id<span class="st">&#x27;&#x27;</span><span class="st">&#x27;).show()</span>
+
+<span class="cm"># no duplicates check (should print an empty table)</span>
+spark.sql(<span class="st">&#x27;&#x27;</span><span class="st">&#x27;SELECT product_id, COUNT(*) AS occurrences FROM silver_incremental_products</span>
+             GROUP BY product_id HAVING COUNT(*) &gt; <span class="nu">1</span><span class="st">&#x27;&#x27;</span><span class="st">&#x27;).show()</span>
+spark.sql(<span class="st">&#x27;SELECT COUNT(*) FROM silver_incremental_products&#x27;</span>).show()</code></pre>
+<div class="md"><h1 id="lab-3-schema-drift-csv-json-strings-join-chart">LAB 3 — Schema drift, CSV, JSON strings, join, chart</h1>
+<h2 id="bronze-clicks-force-the-drifting-field-to-string">Bronze clicks: force the drifting field to STRING</h2>
+<p><strong>Situation:</strong> <code>metadata</code> is an object <code>{"os":..}</code> on day 3 but plain text <code>"connection_error"</code> on day 4. Automatic schema inference fails. Fix: give a schema where <code>metadata</code> is <code>StringType</code> — everything fits in a string.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>glob.glob('folder/*.json')</code></td><td>pattern</td><td>list of matching file paths</td></tr><tr><td><code>spark.read.schema(s).json(path_or_list)</code></td><td>schema + file / list of files</td><td>DataFrame</td></tr><tr><td><code>.show(truncate=False)</code></td><td>—</td><td>prints full cell text</td></tr></table></div>
+<p><strong>Variants:</strong> a different drifting field (e.g. <code>price</code> sometimes text) → make THAT field StringType, then <code>.cast('double')</code> in Silver (bad values become null) ; one file only → <code>.json('raw_clicks/day3.json')</code>.</p></div>
+<pre><code>click_schema = StructType([
+    StructField(<span class="st">&#x27;event_id&#x27;</span>, StringType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;user_id&#x27;</span>, StringType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;action&#x27;</span>, StringType(), <span class="kw">True</span>),
+    StructField(<span class="st">&#x27;metadata&#x27;</span>, StringType(), <span class="kw">True</span>),     <span class="cm"># the fix: always text</span>
+    StructField(<span class="st">&#x27;timestamp&#x27;</span>, StringType(), <span class="kw">True</span>),
+])
+<span class="kw">import</span> glob
+<span class="edit">files = glob.glob(<span class="st">&#x27;raw_clicks/*.json&#x27;</span>)        <span class="cm"># &lt;-- EDIT folder. Windows can&#x27;t read a folder, so pass a LIST of files</span></span>
+<span class="kw">print</span>(files)
+bronze_clicks = spark.read.schema(click_schema).json(files)
+bronze_clicks.show(truncate=<span class="kw">False</span>)
+save_table(bronze_clicks, <span class="st">&#x27;bronze_clicks&#x27;</span>)</code></pre>
+<div class="md"><h2 id="silver-users-csv-silver-clicks">Silver users (CSV) + Silver clicks</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>spark.read.option('header', True).csv(path)</code></td><td>first line = column names</td><td>DataFrame (all columns text unless <code>inferSchema</code>)</td></tr><tr><td><code>upper(col)</code> / <code>lower(col)</code> / <code>trim(col)</code> / <code>initcap(col)</code></td><td>text column</td><td>changed text</td></tr><tr><td><code>col('x').contains('bot')</code></td><td>substring</td><td>True/False</td></tr><tr><td><code>col('action') == 'checkout'</code></td><td>comparison</td><td>boolean column</td></tr><tr><td><code>get_json_object(col('metadata'), '$.os')</code></td><td>JSON-text column, path (<code>$.key</code>, nested <code>$.a.b</code>, array <code>$.items[0]</code>)</td><td>extracted text, or <strong>null</strong> if not valid JSON</td></tr></table></div>
+<p><strong>Variants:</strong> extract <code>type</code> → <code>'$.type'</code> ; real timestamp → <code>from pyspark.sql.functions import to_timestamp</code> then <code>to_timestamp(col('timestamp'))</code> ; case-insensitive bot filter → <code>~lower(col('user_id')).contains('bot')</code> (import <code>lower</code>) ; flag as 1/0 → <code>when(col('action')=='checkout', 1).otherwise(0)</code>.</p></div>
+<pre><code><span class="edit">silver_users = (spark.read.option(<span class="st">&#x27;header&#x27;</span>, <span class="kw">True</span>).csv(<span class="st">&#x27;directory.csv&#x27;</span>)    <span class="cm"># &lt;-- EDIT file</span></span>
+                .withColumn(<span class="st">&#x27;signup_city&#x27;</span>, upper(col(<span class="st">&#x27;signup_city&#x27;</span>)))      <span class="cm"># LAHORE, KARACHI...</span>
+                .withColumn(<span class="st">&#x27;ingestion_timestamp&#x27;</span>, current_timestamp()))
+silver_users.show(truncate=<span class="kw">False</span>)
+save_table(silver_users, <span class="st">&#x27;silver_users&#x27;</span>)
+
+silver_clicks = (spark.table(<span class="st">&#x27;bronze_clicks&#x27;</span>)
+                 .filter(~col(<span class="st">&#x27;user_id&#x27;</span>).contains(<span class="st">&#x27;bot&#x27;</span>))                   <span class="cm"># drop bot rows</span>
+                 .withColumn(<span class="st">&#x27;is_checkout&#x27;</span>, col(<span class="st">&#x27;action&#x27;</span>) == <span class="st">&#x27;checkout&#x27;</span>)    <span class="cm"># True/False</span>
+                 .withColumn(<span class="st">&#x27;os&#x27;</span>, get_json_object(col(<span class="st">&#x27;metadata&#x27;</span>), <span class="st">&#x27;$.os&#x27;</span>)))   <span class="cm"># bad JSON -&gt; null</span>
+silver_clicks.show(truncate=<span class="kw">False</span>)
+save_table(silver_clicks, <span class="st">&#x27;silver_clicks&#x27;</span>)</code></pre>
+<div class="md"><h2 id="gold-join-filter-groupby">Gold: join + filter + groupBy</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>a.join(b, on='key', how='inner')</code></td><td>other DF, key column(s), <code>inner</code> (only matches) / <code>left</code> (keep all of a) / <code>left_anti</code> (a without match)</td><td>joined DF</td></tr></table></div>
+<p><strong>Variants:</strong> checkouts by OS → <code>groupBy('os')</code> ; all actions by city → drop the filter and <code>groupBy('signup_city','action')</code> ; keep users with no clicks → <code>silver_users.join(silver_clicks, 'user_id', 'left')</code>.</p></div>
+<pre><code>gold = (spark.table(<span class="st">&#x27;silver_clicks&#x27;</span>)
+        .join(spark.table(<span class="st">&#x27;silver_users&#x27;</span>), on=<span class="st">&#x27;user_id&#x27;</span>, how=<span class="st">&#x27;inner&#x27;</span>)
+        .filter(col(<span class="st">&#x27;is_checkout&#x27;</span>) == <span class="kw">True</span>)
+        .groupBy(<span class="st">&#x27;signup_city&#x27;</span>)
+        .agg(count(<span class="st">&#x27;*&#x27;</span>).alias(<span class="st">&#x27;total_checkouts&#x27;</span>))
+        .orderBy(<span class="st">&#x27;total_checkouts&#x27;</span>, ascending=<span class="kw">False</span>))
+gold.show()
+save_table(gold, <span class="st">&#x27;gold_checkout_locations&#x27;</span>)</code></pre>
+<div class="md"><h2 id="chart-spark-pandas-matplotlib">Chart: Spark → pandas → matplotlib</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>.toPandas()</code></td><td>—</td><td>pandas DataFrame (only for SMALL results)</td></tr><tr><td><code>plt.bar(x, heights)</code></td><td>categories, values</td><td>bar chart (<code>plt.barh</code> horizontal, <code>plt.plot</code> line, <code>plt.pie(values, labels=)</code>)</td></tr><tr><td><code>plt.xlabel / ylabel / title</code></td><td>text</td><td>labels (the lab asks for these!)</td></tr><tr><td><code>plt.xticks(rotation=45)</code></td><td>angle</td><td>readable long labels</td></tr></table></div></div>
+<pre><code><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+gold_pd = spark.table(<span class="st">&#x27;gold_checkout_locations&#x27;</span>).toPandas()
+plt.bar(gold_pd[<span class="st">&#x27;signup_city&#x27;</span>], gold_pd[<span class="st">&#x27;total_checkouts&#x27;</span>])
+plt.xlabel(<span class="st">&#x27;Signup City&#x27;</span>)
+plt.ylabel(<span class="st">&#x27;Total Checkouts&#x27;</span>)
+plt.title(<span class="st">&#x27;Checkout Events by City&#x27;</span>)
+plt.show()</code></pre>
+<pre><code><span class="cm"># Verification: count every layer</span>
+<span class="kw">for</span> t <span class="kw">in</span> [<span class="st">&#x27;bronze_clicks&#x27;</span>, <span class="st">&#x27;silver_users&#x27;</span>, <span class="st">&#x27;silver_clicks&#x27;</span>, <span class="st">&#x27;gold_checkout_locations&#x27;</span>]:
+    <span class="kw">print</span>(t, spark.table(t).count())
+<span class="cm"># expected: bronze 5 (all events), users 3, silver_clicks 4 (bot removed), gold 2 (Karachi, Lahore)</span></code></pre></main></body></html>

@@ -1,0 +1,122 @@
+FINAL SYLLABUS NEW TOPICS (PREVIOUS ARE ALSO INCLUCDED)
+Week 14-16 
+- Student Presentations
+- Review of selected presentations (Part of Final Exam Syllabus)
+References:
+- Selected presentations are placed in the shared folder.
+Week 13 (10, 12 Nov)
+- Calling Bullshit in the Age of Big Data
+- Mid 2 review
+References:
+- Calling Bullshit in the Age of Big Data - notes
+Week 12 (3, 5 Nov)
+- the importance of context
+- choosing an effective visual
+- clutter is your enemy!
+References:
+Book: Storytelling with Data: Chapter 1, 2, 3
+Week 1 (18, 20 Aug)
+- Introduction to the course
+
+References:
+- https://en.wikipedia.org/wiki/Anscombe's_quartet
+- https://www.rgs.org/about-us/what-is-geography/geovisualisation/data-visualisation-expert-on-what-s-wrong-with-the-uk-government-s-coronavirus-charts
+- https://flowingdata.com/2012/08/06/fox-news-continues-charting-excellence/
+- https://www.researchgate.net/publication/350825789_Data_Misrepresentation_and_COVID-19_Leveraging_Misleading_Data_Visualizations_For_Developing_Statistical_Literacy_Across_Grades_6-16
+- Book: Storytelling with Data - Introduction
+
+Week 2 (25, 27 Aug)
+- Data Analysis Lifecycle
+- Data Preparation
+- Exploratory Data Analysis
+
+References:
+- Book: Veridical Data Science by Bin Yu and Rebecca L. Barter - Chapter 1,2,4,5
+
+https://vdsbook.com/01-veridical_ds 
+https://vdsbook.com/02-dslc 
+https://vdsbook.com/04-data_cleaning
+https://vdsbook.com/05-data_viz 
+
+
+Week 3 (1, 3 Sep)
+- Data Warehouse -> Data Lake -> Lakehouse
+- Medallion Architecture
+
+References:
+- Book: Delta Lake The Definitive Guide - Chapter 1
+- Book: Building Medallion Architectures- Chapter 3
+Week 4 (8, 10 Sep)
+- Introduction to Distributed Data Processing Architecture
+    - Map-Reduce, Distributed File System, DAG, Hadoop, Spark
+- Single Machine vs Distributed - Paradigm Shift
+- A closer Look at Spark
+
+References:
+- Book: Learning Spark - 2nd Edition - Chapter 1, 2, 3
+Week 5 (15, 17 Sep)
+
+Week 11 (27 Oct)
+- Visualizing Geospatial Data
+
+References:
+Book: Fundamentals of Data Visualization: Chapter 15
+https://www.quanthub.com/what-is-a-cartogram-map/
+https://data.europa.eu/apps/data-visualisation-guide/tag/pitfalls-in-cartography
+
+
+
+Week 10 (20, 22 Oct)
+- Visualizing Time Series and Other Functions of an Independent Variable
+- Visualizing Trends
+
+References:
+Book: Fundamentals of Data Visualization: Chapter 13, 14
+Notes: Notes on Time Series and Trends
+https://data.europa.eu/apps/data-visualisation-guide/connected-scatter-plots
+
+
+Week 9 (13, 15 Oct)
+- Handling Overlapping Points
+- Common Pitfalls of Color Use
+- Redundant Coding
+- Balance the Data and the Context
+- Use Larger Axis Labels
+- Avoid Line Drawings
+
+References:
+Book: Fundamentals of Data Visualization: Chapter 18, 19, 20, 23, 24, 25
+
+Week 8 (1, 8 Oct)
+- Color Scales
+- The Principle of Proportional Ink
+
+References:
+Book: Fundamentals of Data Visualization: Chapter 4, 17
+
+
+Week 7 (29 Sep, 1 Oct)
+- Visualizing Data: Mapping Data onto Aesthetics
+- Coordinate Systems and Axes
+
+References:
+Book: Fundamentals of Data Visualization: Chapter 2, 3
+https://data-meets-design.com/docs/plotelements/aspect/
+
+
+Week 6 (22, 24 Sep)
+- Mid 1
+- Data Visualization Challenge
+
+References:
+https://en.wikipedia.org/wiki/Charles_Joseph_Minard
+
+- The role of RDDs in Spark
+- The role of high level API (e.g. DataFrame)
+- Lazy Evaluation and Optimization
+- Spark Jobs, Stages and Tasks
+- Breaking away from single node programming
+- Some pitfalls to avoid while programming Spark
+
+References:
+- Book: Learning Spark - 2nd Edition - Chapter 1, 2, 3

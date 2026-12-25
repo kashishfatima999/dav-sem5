@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lakehouse Exam Prep — Delta Lake &amp; Medallion Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622;
+    --bg-2:#0e1c2b;
+    --surface:#122536;
+    --surface-2:#173049;
+    --line:#24435f;
+    --text:#e9eef2;
+    --text-dim:#8fa4b5;
+    --teal:#4fb8ae;
+    --teal-dim:#2c5c58;
+    --bronze:#b3814b;
+    --silver:#b9c3cb;
+    --gold:#d9a441;
+    --danger:#e0685a;
+    --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:840px;margin:0 auto;padding:36px 20px 80px;}
+  h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--bg);background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));
+    padding:3px 8px;border-radius:3px;font-weight:600;
+  }
+  .brand h1{font-size:28px;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:4px;max-width:520px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:28px 0;opacity:.55;}
+
+  /* ---- Mode selection ---- */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px;}
+  @media (max-width:620px){.modes{grid-template-columns:1fr;}}
+  .mode-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 20px 18px;cursor:pointer;text-align:left;
+    border-left:4px solid var(--teal);transition:transform .12s ease, background .12s ease;
+    font:inherit;color:inherit;
+  }
+  .mode-card:hover{background:var(--surface-2);transform:translateY(-2px);}
+  .mode-card.b3{border-left:4px solid var(--bronze);}
+  .mode-card.mixed{border-left:4px solid var(--gold);}
+  .mode-card.flash{border-left:4px solid var(--silver);}
+  .mode-card h3{font-size:19px;margin-bottom:6px;}
+  .mode-card p{color:var(--text-dim);font-size:14px;margin:0;}
+  .mode-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    letter-spacing:.03em;margin-bottom:10px;display:block;
+  }
+  .count-note{color:var(--text-dim);font-size:13px;margin-top:22px;}
+
+  /* ---- Quiz screen ---- */
+  .quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:12px;}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .badge-row{display:flex;gap:8px;margin-bottom:14px;min-height:22px;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;
+    border:1px solid var(--line);color:var(--text-dim);letter-spacing:.02em;
+  }
+  .badge.ch1{border-color:var(--teal-dim);color:var(--teal);}
+  .badge.ch3{border-color:var(--bronze);color:#e0be8b;}
+  .badge.hidden-until-answer{visibility:hidden;}
+  .q-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px 24px;
+  }
+  .q-text{font-size:19px;line-height:1.45;margin-bottom:20px;font-weight:600;}
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .option{
+    display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);transition:border-color .1s ease, background .1s ease;
+    font-size:15px;
+  }
+  .option:hover{border-color:var(--teal-dim);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .option.selected{border-color:var(--gold);background:rgba(217,164,65,0.08);}
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option.disabled{cursor:default;}
+  .feedback{margin-top:18px;padding:14px 16px;border-radius:var(--radius);font-size:14.5px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .actions{display:flex;justify-content:space-between;margin-top:22px;align-items:center;}
+  button.primary{
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;
+    font-weight:700;font-size:14.5px;padding:11px 20px;border-radius:var(--radius);cursor:pointer;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    font-size:13.5px;padding:9px 16px;border-radius:var(--radius);cursor:pointer;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+
+  /* ---- Results ---- */
+  .score-block{display:flex;align-items:center;gap:24px;margin-bottom:26px;flex-wrap:wrap;}
+  .score-circle{
+    width:104px;height:104px;border-radius:50%;flex:0 0 104px;
+    background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-circle .inner{
+    width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.03em;}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;}
+  .score-meta strong{color:var(--text);}
+  .section-title{font-size:15px;text-transform:none;color:var(--text);margin:26px 0 10px;font-family:'IBM Plex Mono',monospace;letter-spacing:.02em;}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:6px;}
+  table.breakdown th,table.breakdown td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;}
+  table.breakdown th{color:var(--text-dim);font-weight:500;font-size:12.5px;}
+  .bar-mini{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;width:100px;}
+  .bar-mini span{display:block;height:100%;background:var(--teal);}
+  .review-item{border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;background:var(--surface);}
+  .review-item .rq{font-weight:600;margin-bottom:8px;}
+  .review-item .ryour{color:var(--danger);font-size:13.5px;margin-bottom:3px;}
+  .review-item .rcorrect{color:var(--success);font-size:13.5px;margin-bottom:8px;}
+  .review-item .rexp{color:var(--text-dim);font-size:13.5px;}
+  .result-actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap;}
+
+  /* ---- Flashcards ---- */
+  .flash-wrap{text-align:center;}
+  .flash-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:40px 28px;min-height:220px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:18px;font-weight:600;line-height:1.5;
+  }
+  .flash-card .exp{font-size:14.5px;font-weight:400;color:var(--text-dim);margin-top:14px;text-align:left;}
+  .flash-card .ans{color:var(--success);font-family:'IBM Plex Mono',monospace;font-size:14px;display:block;margin-top:14px;}
+  .flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;}
+  .flash-hint{color:var(--text-dim);font-size:12.5px;margin-top:10px;}
+
+  .top-nav{display:flex;justify-content:space-between;align-items:center;}
+  .home-link{color:var(--text-dim);font-size:13px;cursor:pointer;background:none;border:none;font-family:inherit;}
+  .home-link:hover{color:var(--teal);}
+  footer{margin-top:50px;color:var(--text-dim);font-size:12.5px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* =====================  QUESTION BANK  ===================== */
+const QUESTIONS = [
+/* ---------------- CHAPTER 1: DELTA LAKE ---------------- */
+{c:1,cat:"Terminology",q:"What does the acronym ACID stand for?",o:["Atomicity, Consistency, Isolation, Durability","Availability, Consistency, Integrity, Durability","Atomicity, Concurrency, Isolation, Durability","Accuracy, Consistency, Isolation, Distribution"],a:0,e:"ACID = atomicity, consistency, isolation, and durability — the transactional guarantees data warehouses (and Delta Lake) provide."},
+{c:1,cat:"Comparison",q:"Which statement correctly distinguishes a data lake from a data warehouse?",o:["Data lakes enforce a strict schema on write, while warehouses apply schema on read","Data lakes can store structured, semi-structured, and unstructured data at scale, while warehouses are purpose-built for fast querying of structured data","Data warehouses scale out across commodity hardware clusters, while data lakes scale up on a single machine","Data lakes provide native ACID guarantees, while warehouses rely on the BASE model"],a:1,e:"Data lakes are scalable, format-flexible repositories; warehouses are purpose-built, structured, and ACID-protected. The other options reverse the real relationship."},
+{c:1,cat:"Direct Textbook",q:"Instead of ACID guarantees, traditional data lakes follow which model?",o:["CAP model","BASE model","SAGA model","Two-phase commit model"],a:1,e:"BASE = basically available, soft-state, eventually consistent — the model data lakes follow instead of ACID."},
+{c:1,cat:"Purpose",q:"What is the primary purpose of Delta Lake's \"scalable metadata handling\" feature?",o:["Compressing Parquet data files","Managing the transaction log efficiently for petabyte-scale tables without hurting query/processing performance","Automatically generating a business data catalog","Eliminating the need for a schema entirely"],a:1,e:"At petabyte scale, metadata itself becomes complex to manage; this feature keeps that overhead from degrading performance."},
+{c:1,cat:"Exception",q:"Which of the following is NOT one of Delta Lake's key features?",o:["Time travel","Schema evolution/enforcement","Audit history","Automatic data labeling for machine learning"],a:3,e:"Delta Lake's key features are ACID transactions, scalable metadata, time travel, unified batch/streaming, schema evolution/enforcement, audit history, DML operations, open source, performance, and ease of use — automatic data labeling isn't among them."},
+{c:1,cat:"Terminology",q:"The Delta transaction log is also referred to as the:",o:["Delta catalog","Delta log","Delta index","Delta ledger"],a:1,e:"The transaction log is commonly called the \"Delta log.\""},
+{c:1,cat:"Direct Textbook",q:"Where is a Delta table's transaction log physically stored?",o:["In a separate metastore database","In the _delta_log subdirectory alongside the data","In a centralized cloud catalog service","Inside each Parquet data file's footer"],a:1,e:"The log lives in the _delta_log directory next to the data files — this is part of what makes Delta tables self-describing."},
+{c:1,cat:"Tricky Wording",q:"Each individual commit in the Delta transaction log is written as a new file in which format?",o:["Parquet","Avro","JSON","CSV"],a:2,e:"Commits are JSON files (000...00000.json, 000...00001.json, etc). Checkpoints — a different artifact — are Parquet, which is the classic mix-up here."},
+{c:1,cat:"Tricky Wording",q:"Delta Lake checkpoints, which consolidate the transaction log for faster recovery, are stored in which format?",o:["JSON","Parquet","ORC","Plain text"],a:1,e:"Checkpoints are Parquet files. Reversing this with commit files (JSON) is a very common trap."},
+{c:1,cat:"Direct Textbook",q:"By default, Delta Lake creates a new checkpoint after how many transactions?",o:["Every 1 transaction","Every 5 transactions","Every 10 transactions","Every 100 transactions"],a:2,e:"Delta Lake consolidates the transaction log state by default every 10 transactions."},
+{c:1,cat:"Scenario",q:"A job fails midway through writing 3.parquet on a Delta table, and no commit is ever recorded in the transaction log. What will a client querying the table see?",o:["A duplicated, partial version of 3.parquet","Only the files listed in the last successful commit — the partial file is ignored","An error preventing any query from completing","The table automatically rolling back to an earlier checkpoint file"],a:1,e:"Because the failed job's write was never committed to the log, the log still lists only the previously valid files, so the partial file is simply never referenced."},
+{c:1,cat:"Terminology",q:"What does MVCC stand for, and what does it enable in Delta Lake?",o:["Multi-Version Concurrency Control; safe concurrent reads/writes and time travel","Multi-Vendor Cloud Compatibility; cross-cloud portability","Managed Version Control Commit; Git-style branching","Multiple View Cache Consistency; faster BI dashboards"],a:0,e:"MVCC (multiversion concurrency control) creates copies of data so it can be read and updated concurrently, which is also what enables time travel."},
+{c:1,cat:"Purpose",q:"Why does Delta Lake create a new Parquet file rather than modifying an existing one when rows are deleted?",o:["Parquet files cannot be modified once created, under any system","It's faster on object stores and enables MVCC and time travel","Delta Lake does not support any form of in-place update","Object stores require alphabetically ordered filenames"],a:1,e:"Creating new files for the unaffected rows is faster on object stores than in-place modification, and it's what makes MVCC and time travel possible."},
+{c:1,cat:"Terminology",q:"What is the term for a removed file that still physically exists in storage but is no longer referenced by the current table version?",o:["Orphan file","Ghost partition","Tombstone","Shadow copy"],a:2,e:"A \"soft delete\" or tombstone — the remove action is recorded in the log, but physical deletion hasn't happened yet."},
+{c:1,cat:"Direct Textbook",q:"Which command physically removes tombstoned (unreferenced) files from storage?",o:["DELETE","VACUUM","OPTIMIZE","PURGE"],a:1,e:"VACUUM performs the physical removal; DELETE only logically removes rows via the transaction log."},
+{c:1,cat:"Architecture",q:"Which Delta transaction protocol design goal is being described: \"Readers can read a consistent snapshot of a table even while writes are happening concurrently\"?",o:["Serializable ACID writes","Snapshot isolation for reads","Self-describing tables","Support for incremental processing"],a:1,e:"This is the protocol's \"snapshot isolation for reads\" goal, distinct from the writer-focused \"serializable ACID writes\" goal."},
+{c:1,cat:"Exception",q:"Which of the following is NOT one of the Delta transaction protocol's stated design goals?",o:["Scalability to billions of partitions or files","Self-describing tables","Serializable ACID writes","Automatic query optimization across cloud regions"],a:3,e:"The protocol's stated goals are serializable ACID writes, snapshot isolation for reads, scalability to billions of files/partitions, self-describing tables, and support for incremental processing — cross-region auto-optimization isn't one of them."},
+{c:1,cat:"Direct Textbook",q:"\"Self-describing,\" as a Delta protocol goal, means:",o:["The table writes its own documentation automatically","All metadata is stored alongside the data, removing the need for a separate metastore","Column names are inferred using AI","Users never need to specify a schema"],a:1,e:"Because metadata travels with the data, static tables can be copied/moved with standard filesystem tools, with no external metastore required to read them."},
+{c:1,cat:"Purpose",q:"Before \"Table Features\" replaced protocol versions, what problem did clients face?",o:["They had no way to know a table's protocol version","To use even one new feature, a client had to support every feature bundled into that protocol version","They could never read tables written by a newer Delta Lake version","Protocol versions applied only to readers, never writers"],a:1,e:"E.g., protocol version 4 bundled both generated columns and CDF — a client wanting only CDF still had to implement generated-column support too."},
+{c:1,cat:"Direct Textbook",q:"\"Table Features\" was introduced starting in which Delta Lake version?",o:["Delta Lake 1.0","Delta Lake 2.3.0","Delta Lake 3.0.0","Delta Lake 3.2.0"],a:1,e:"Table Features replaced protocol versions starting in Delta Lake 2.3.0."},
+{c:1,cat:"Direct Textbook",q:"Which SQL command reveals which table features are enabled on a Delta table?",o:["DESCRIBE HISTORY","SHOW TBLPROPERTIES","EXPLAIN FEATURES","SHOW CREATE TABLE"],a:1,e:"SHOW TBLPROPERTIES lists properties including delta.minReaderVersion/minWriterVersion and enabled features like deletion vectors."},
+{c:1,cat:"Purpose",q:"What core problem does Delta Kernel solve?",o:["It replaces Parquet as the storage file format","It removes the need for a transaction log entirely","It abstracts protocol details away from connectors so they don't need a full rewrite every time a Delta feature is added","It compresses the transaction log to reduce storage costs"],a:2,e:"Without Kernel, every new Delta feature forced connectors to be rewritten because metadata and data-processing logic were tightly coupled."},
+{c:1,cat:"Terminology",q:"Which Delta Kernel advantage is being described: \"coordinating all transaction-log logic through the Kernel library lets Rust and Scala/JVM implementations stay in parity\"?",o:["Extensibility","Modularity","Self-description","Snapshot isolation"],a:1,e:"This is the \"modularity\" advantage — connectors only need to focus on their own framework/service/language specifics."},
+{c:1,cat:"Terminology",q:"Which Delta Kernel advantage is being described: \"decoupling metadata logic from data lets a table with its log be copied elsewhere, and makes connectors easier to maintain\"?",o:["Modularity","Extensibility","Serializability","Historization"],a:1,e:"This is the \"extensibility\" advantage — connectors are handed a list of files to read rather than needing to query the log directly."},
+{c:1,cat:"Purpose",q:"What is Delta UniForm designed to do?",o:["Convert Delta tables into a brand-new file format","Simplify interoperability between Delta Lake, Apache Iceberg, and Apache Hudi by generating their metadata concurrently with the Delta format","Merge Bronze, Silver, and Gold layers into one physical table","Provide a unified SQL syntax across all query engines"],a:1,e:"UniForm generates the other lakehouse formats' metadata alongside Delta's own, so any of their clients can read the same underlying data."},
+{c:1,cat:"Direct Textbook",q:"Apache Iceberg support via Delta UniForm was added in which release?",o:["Delta Lake 2.3.0","Delta Lake 3.0.0","Delta Lake 3.2.0","Delta Lake 4.0.0"],a:1,e:"Iceberg support arrived with Delta Lake 3.0.0 (October 2023); Hudi support followed in 3.2.0 (May 2024)."},
+{c:1,cat:"True/False",q:"True or False: A Delta table's data files and log can be safely copied or moved using standard filesystem tools because the table is self-describing.",o:["True","False"],a:0,e:"Because all metadata travels alongside the data (no external metastore needed), this kind of portability is possible."},
+{c:1,cat:"Sequence",q:"What must any client do first, before reading or modifying a Delta table?",o:["Acquire a distributed lock on the Parquet files","Query the transaction log to determine the current valid files","Run VACUUM to clean up old files","Contact a central metastore service"],a:1,e:"All interactions with a Delta table begin with reading the transaction log to know what files currently make up the table."},
+{c:1,cat:"Relationship",q:"What is the relationship between the transaction log and the data files in Delta Lake?",o:["They are independent; the log is optional for correct reads","The log is the single source of truth tracking which data files currently make up the valid table state","The data files store the log's contents internally","The log tracks schema only, never file additions/removals"],a:1,e:"The log is explicitly described as the single source of truth — it is what lets multiple readers/writers stay synchronized without conflicting."},
+{c:1,cat:"Terminology",q:"Delta Lake's original project name, before being renamed, was:",o:["Project Aurora","Project Tahoe","Project Cascade","Project Delta"],a:1,e:"It was originally called \"Project Tahoe,\" after Michael Armbrust's idea while skiing at Lake Tahoe in 2017."},
+
+/* ---------------- CHAPTER 3: MEDALLION ARCHITECTURE ---------------- */
+{c:3,cat:"Terminology",q:"What are the three primary layers of the Medallion architecture?",o:["Landing, Staging, Serving","Bronze, Silver, Gold","Raw, Clean, Curated","Ingest, Transform, Load"],a:1,e:"The Medallion architecture progressively refines data through Bronze, Silver, and Gold layers."},
+{c:3,cat:"Tricky Wording",q:"Which statement correctly reflects how the Medallion layers should be understood?",o:["As strictly physical layers, each mapped to one storage location","As logical layers that may span multiple physical layers","As optional layers most organizations skip entirely","As layers that must always live in separate databases"],a:1,e:"The book stresses thinking of Bronze/Silver/Gold as logical, not physical — a single logical layer can span several physical sublayers."},
+{c:3,cat:"Direct Textbook",q:"Which layer's key characteristics are \"high volume, variety, and veracity,\" with immutable data?",o:["Silver","Gold","Bronze","Platinum"],a:2,e:"Bronze holds raw data in its original structure, immutable, to preserve integrity as a historical record."},
+{c:3,cat:"Direct Textbook",q:"Which layer is described as \"more structured and query-friendly,\" making it easier for analysts and data scientists to work with?",o:["Bronze","Silver","Gold","Landing"],a:1,e:"Silver refines, cleanses, and standardizes raw data into a more query-friendly, still-granular state."},
+{c:3,cat:"Direct Textbook",q:"Which layer is \"highly curated and optimized for consumption,\" supporting strategic business decisions?",o:["Bronze","Silver","Gold","Staging"],a:2,e:"Gold delivers refined, aggregated, business-ready data optimized for reporting and decision-making."},
+{c:3,cat:"Purpose",q:"What is the main goal of the Bronze layer?",o:["Aggregating data for executive dashboards","Storing data from various sources in its original state, without modification","Deduplicating and standardizing incoming records","Building dimensional star schemas"],a:1,e:"Bronze acts as a queryable reservoir for raw data, kept in its original state for reliable, unaltered capture."},
+{c:3,cat:"Comparison",q:"Which statement correctly distinguishes append mode from merge mode in Delta Lake?",o:["Append mode can update existing rows; merge mode can only insert new ones","Append mode only adds new records; merge mode can both insert new records and update existing ones","Both modes behave identically","Merge mode is only for streaming; append mode only for batch"],a:1,e:"Append mode simply adds new rows without touching existing data; merge mode performs upserts — inserting new records and updating existing ones based on a key."},
+{c:3,cat:"Direct Textbook",q:"For incremental (\"delta\") loading to work effectively, source tables generally need:",o:["A star schema already applied","Unique incremental identifiers or an updated_at column","A surrogate key column","A fully denormalized structure"],a:1,e:"These markers let you detect new/updated records since the last load — without them, incremental loading can't reliably detect changes."},
+{c:3,cat:"Scenario",q:"A source system can update records older than the last value your incremental load already processed. What should you use instead of a simple \"greater than last max\" incremental approach?",o:["Full data loads every time","A one-big-table design","CDC (change data capture) tools that read all changes from the transaction log","Switching the Bronze layer to schema-on-write only"],a:2,e:"Standard incremental loading based on updated_at can miss changes to older records; CDC tools capture inserts, updates, and deletions reliably from the source's transaction log."},
+{c:3,cat:"Exception",q:"Which statement about Bronze layer historization is FALSE according to the text?",o:["The Bronze layer can serve as a long-term archive for audit purposes","Interval-partitioned folders (e.g., YYYY/MM/DD) help organize historical deliveries","Bronze-layer historization is equivalent to building a fully processed SCD2 table","Bronze data is generally treated as immutable/read-only"],a:2,e:"The text explicitly says Bronze is NOT intended for historization in the sense of a fully processed SCD2 table — that's a Silver/Gold-layer activity."},
+{c:3,cat:"Comparison",q:"What is the key difference between schema-on-read and schema-on-write?",o:["Schema-on-read enforces structure at ingestion; schema-on-write applies it only at query time","Schema-on-read applies the schema dynamically when data is accessed; schema-on-write enforces the schema up front, before writing","They are two names for the same technique","Schema-on-write is used only for unstructured data"],a:1,e:"Schema-on-read defers structure to query time (flexible, good for semi/unstructured data); schema-on-write enforces structure before data lands (more rigid, used for structured data)."},
+{c:3,cat:"Architecture",q:"According to the text, how does the Bronze layer typically combine these two schema approaches?",o:["It uses only schema-on-write throughout the whole layer","It uses only schema-on-read throughout the whole layer","Schema-on-read is applied first in landing/pre-Bronze, then schema-on-write once data becomes a queryable Delta table","It alternates randomly depending on file size"],a:2,e:"Initially data is read without a declared schema; once it needs to become queryable (i.e., stored in Delta), schema-on-write takes over."},
+{c:3,cat:"Direct Textbook",q:"When mergeSchema is enabled and a column exists in the source DataFrame but not yet in the Delta table, what happens?",o:["The write fails with an error","Delta Lake adds the new column, and existing rows get null values for it","The new column's data is silently dropped","Delta Lake renames the column automatically"],a:1,e:"mergeSchema automatically extends the table schema; pre-existing rows simply get nulls in the new column."},
+{c:3,cat:"Tricky Wording",q:"Under mergeSchema, if a column shares a name but has an incompatible data type, what happens?",o:["Delta Lake always throws an error immediately, with no conversion attempt","Delta Lake attempts to convert the data to the new type; if conversion fails, it throws an error","Delta Lake silently overwrites the column with nulls","Delta Lake deletes the offending rows"],a:1,e:"Delta Lake tries a type conversion first, and only errors out if that conversion isn't possible (e.g., across type categories, like string to boolean)."},
+{c:3,cat:"Comparison",q:"What is the difference between intrusive and nonintrusive data quality processing in the Bronze layer?",o:["Intrusive processing lets both valid and invalid data continue; nonintrusive halts the pipeline","Intrusive processing halts the pipeline and quarantines invalid data separately; nonintrusive lets both valid and invalid data continue into the target","They are synonyms for the same validation approach","Nonintrusive processing applies only to streaming pipelines"],a:1,e:"Intrusive = fail fast, separate bad data out; nonintrusive = tolerate issues and push both good and bad data through, to be handled later (often in Silver)."},
+{c:3,cat:"Purpose",q:"Why implement technical validation checks early, in the Bronze layer?",o:["To finalize business logic before it reaches Gold","To catch data integrity issues early and prevent them from propagating into Silver and Gold","To automatically build the star schema","To eliminate the need for a Silver layer"],a:1,e:"Catching errors at the point of entry prevents inaccuracies from spreading through the rest of the lakehouse."},
+{c:3,cat:"Direct Textbook",q:"According to most engineers cited in the text, where should SCD2 (slowly changing dimension) processing generally take place?",o:["In the Bronze layer, immediately upon ingestion","In the Gold layer, because SCD2 tables are expensive to create/store and often underused","Exclusively in the landing zone","It should never be implemented in a Medallion architecture"],a:1,e:"Most engineers argue Gold is more appropriate for SCD2, keeping Silver tables focused mainly on current records — though the text notes nuances/exceptions exist."},
+{c:3,cat:"Tricky Wording",q:"According to the author's stated perspective, do surrogate keys typically belong in the Silver layer?",o:["Yes, always — Silver is where all keys are generated","No — the author argues surrogate keys are better created later, typically in the Gold layer, when tables are joined and merged","Only for dimension tables, never fact tables","Only when using a data vault model"],a:1,e:"The author explicitly states surrogate keys \"do not typically belong in the Silver layer\" — Silver should focus on cleaning/representing data, not generating surrogate keys."},
+{c:3,cat:"Terminology",q:"A \"business key\" in data modeling is also commonly known as a:",o:["Foreign key","Natural key","Composite key","Surrogate key"],a:1,e:"Business keys (like a CustomerID or Social Security number) are also called natural keys."},
+{c:3,cat:"Purpose",q:"What is the primary advantage of a surrogate key over a business key?",o:["It carries business meaning that helps users understand the data","It is stable and permanent — it never changes, even if the business key changes","It's always shorter than a business key","It eliminates the need for dimension tables"],a:1,e:"Surrogate keys have no inherent business meaning, but their stability makes them ideal for tracking changes to dimension attributes over time."},
+{c:3,cat:"Terminology",q:"Which data modeling technique extends 3NF with hubs, links, and satellite tables?",o:["Star schema","One-big-table (OBT)","Data vault","Snowflake schema"],a:2,e:"Data vault builds on 3NF principles, adding hubs (business keys), links (connections), and satellites (descriptive detail)."},
+{c:3,cat:"Conceptual",q:"Why do many cloud-based lakehouse practitioners favor wide, denormalized tables over 3NF/data vault models?",o:["Denormalized tables always use less storage","They avoid expensive joins and data shuffling between compute nodes, improving performance at scale","Denormalized tables are required by the Delta Lake file format","3NF cannot be implemented using SQL"],a:1,e:"Joins and shuffling data between Spark compute nodes can significantly slow performance — denormalized tables sidestep this cost."},
+{c:3,cat:"Architecture",q:"Per the author's general advice, to avoid unintended coupling between source-aligned data, where should integration/combination of data from different source systems generally happen?",o:["In the Bronze layer, as early as possible","In the landing zone, before Bronze","In the Gold layer (with Silver as a viable alternative in some designs)","It should never happen at any layer"],a:2,e:"The author generally recommends keeping sources separate through Bronze/Silver and pushing integration to Gold to avoid premature coupling — though some organizations do integrate earlier, in Silver."},
+{c:3,cat:"Terminology",q:"In a star schema, the central table storing quantitative, measurable data is called the:",o:["Dimension table","Fact table","Bridge table","Satellite table"],a:1,e:"The fact table is the compact, fast, central table storing the measures being analyzed."},
+{c:3,cat:"Terminology",q:"Tables providing descriptive context (like customer name or region) for measurements in a fact table are called:",o:["Fact tables","Dimension tables","Hub tables","Point-in-time tables"],a:1,e:"Dimension tables describe the \"who, what, where\" context around the facts, making the data understandable."},
+{c:3,cat:"Sequence",q:"When loading a star schema, which must generally be loaded first?",o:["Fact tables, because they contain the actual business transactions","Dimension tables, because fact tables need dimension surrogate keys to populate their foreign keys","Both load simultaneously in a single transaction","Order does not matter"],a:1,e:"Fact tables rely on surrogate keys already existing in the dimension tables — without them, there's nothing to look up and assign."},
+{c:3,cat:"Terminology",q:"What is an \"early arriving fact\"?",o:["A fact record that arrives before its related dimension record exists, requiring a placeholder record","A fact loaded before the Bronze layer is populated","The very first row ever inserted into a fact table","A fact table refreshed ahead of its scheduled ETL window"],a:0,e:"When a relationship to a dimension can't yet be established, a placeholder record is created to preserve referential integrity until the real dimension record arrives."},
+{c:3,cat:"Advantage/Disadvantage",q:"Which of these is a genuine advantage of a one-big-table (OBT) design, per the text?",o:["It eliminates all data duplication","It avoids joins, which can improve performance for certain queries","It is always faster to update than a star schema","It never requires recreating the table when schema changes"],a:1,e:"Removing the need for joins across dimension/fact tables can speed up certain query patterns — but OBT trades this off against other complexities."},
+{c:3,cat:"Advantage/Disadvantage",q:"What is a notable disadvantage of OBT design mentioned in the text?",o:["It cannot store any nested or semi-structured data at all","Nested structures (like arrays) complicate aggregation/filtering and can increase duplication and memory demands","It requires a data vault model underneath","It is incompatible with Delta Lake"],a:1,e:"Nested columns (e.g., a Products array) make aggregation harder and can duplicate data across rows, straining systems like Spark."},
+{c:3,cat:"Terminology",q:"Extra conformed/curated layers beyond the standard Gold layer, used for reusable enterprise-wide reference data across multiple data marts, are sometimes called:",o:["Landing layers","Platinum layers","Bronze sublayers","Staging marts"],a:1,e:"These are occasionally referred to as \"Platinum\" layers, emphasizing their specialized, highly refined nature."},
+{c:3,cat:"Direct Textbook",q:"In Power BI's \"Import\" mode, what happens to data from a lakehouse's Delta tables?",o:["Power BI queries the Delta tables live with no data movement","The data is replicated into Power BI's own in-memory engine (VertiPaq) for performance and security","The data is converted into a data vault model","The data bypasses the Gold layer entirely"],a:1,e:"Import mode copies data into VertiPaq, Power BI's in-memory columnar engine, for consistent performance and fine-grained security."},
+{c:3,cat:"True/False",q:"True or False: The author generally advises integrating/merging data from different source systems as early as possible, ideally right in the Bronze layer.",o:["True","False"],a:1,e:"False — the author's general advice is the opposite: keep sources separate for isolation, and push integration to the Gold layer (or, in some designs, Silver)."},
+{c:3,cat:"Direct Textbook",q:"Per the chapter's summary table, which data modeling approaches are associated with the Gold layer?",o:["Only 3NF","Kimball dimensional modeling (star schema) or OBT","Only data vault","Schema-on-read exclusively"],a:1,e:"Table 3-1 lists the Gold layer's data model as \"Kimball data modeling or OBT.\""}
+];
+
+/* =====================  STATE  ===================== */
+let state = { mode:null, pool:[], index:0, score:0, answered:[], selected:null, submitted:false, flashIndex:0, flashFlipped:false };
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+const app = document.getElementById('app');
+
+/* =====================  START SCREEN  ===================== */
+function renderStart(){
+  const ch1Count = QUESTIONS.filter(q=>q.c===1).length;
+  const ch3Count = QUESTIONS.filter(q=>q.c===3).length;
+  app.innerHTML = `
+    <div class="brand"><span class="mark">DLDG · MED</span><h1>Lakehouse Exam Prep</h1></div>
+    <p class="tagline">Practice quizzes built from your Chapter 1 (Delta Lake) and Chapter 3 (Medallion Architecture) material — direct textbook recall, tricky wording, scenarios, comparisons, and more.</p>
+    <div class="divider"></div>
+    <div class="modes">
+      <button class="mode-card" onclick="startMode('ch1')">
+        <span class="mode-tag">CHAPTER 1 · ${ch1Count} QUESTIONS</span>
+        <h3>Delta Lake Practice</h3>
+        <p>ACID vs BASE, anatomy of a Delta table, transaction protocol, Table Features, Kernel, UniForm.</p>
+      </button>
+      <button class="mode-card b3" onclick="startMode('ch3')">
+        <span class="mode-tag">CHAPTER 3 · ${ch3Count} QUESTIONS</span>
+        <h3>Medallion Architecture Practice</h3>
+        <p>Bronze/Silver/Gold design decisions, schema handling, SCDs, star schema vs OBT.</p>
+      </button>
+      <button class="mode-card mixed" onclick="startMode('mixed')">
+        <span class="mode-tag">MIXED · ALL ${QUESTIONS.length} QUESTIONS</span>
+        <h3>Exam Mode</h3>
+        <p>Both chapters shuffled together. Category is hidden until you answer — simulates an unpredictable quiz.</p>
+      </button>
+      <button class="mode-card flash" onclick="startMode('flash')">
+        <span class="mode-tag">NO SCORING</span>
+        <h3>Rapid Flashcard Review</h3>
+        <p>Flip through every question and explanation at your own pace — good for last-minute review.</p>
+      </button>
+    </div>
+    <p class="count-note">Tip: run Chapter 1 and Chapter 3 practice separately first, then use Exam Mode once you feel solid on both.</p>
+    <footer>Generated study tool — always verify against your actual course material and past papers.</footer>
+  `;
+}
+
+/* =====================  QUIZ MODE  ===================== */
+function startMode(mode){
+  state = { mode, pool:[], index:0, score:0, answered:[], selected:null, submitted:false, flashIndex:0, flashFlipped:false };
+  if(mode==='ch1') state.pool = shuffle(QUESTIONS.filter(q=>q.c===1));
+  else if(mode==='ch3') state.pool = shuffle(QUESTIONS.filter(q=>q.c===3));
+  else if(mode==='mixed') state.pool = shuffle(QUESTIONS);
+  else if(mode==='flash'){ state.pool = shuffle(QUESTIONS); renderFlash(); return; }
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const q = state.pool[state.index];
+  const total = state.pool.length;
+  const pct = Math.round((state.index/total)*100);
+  const hideCategory = state.mode==='mixed' && !state.submitted;
+
+  const optionsHtml = q.o.map((opt,i)=>{
+    let cls = 'option';
+    if(state.submitted){
+      cls += ' disabled';
+      if(i===q.a) cls += ' correct';
+      else if(i===state.selected) cls += ' incorrect';
+    } else if(state.selected===i){
+      cls += ' selected';
+    }
+    return `<div class="${cls}" onclick="pickOption(${i})">
+      <span class="letter">${String.fromCharCode(65+i)}</span>
+      <span>${opt}</span>
+    </div>`;
+  }).join('');
+
+  let feedbackHtml = '';
+  if(state.submitted){
+    const isCorrect = state.selected===q.a;
+    feedbackHtml = `<div class="feedback ${isCorrect?'correct':'incorrect'}">
+      <span class="verdict">${isCorrect?'Correct.':'Not quite.'}</span>
+      ${q.e}
+    </div>`;
+  }
+
+  app.innerHTML = `
+    <div class="top-nav">
+      <button class="home-link" onclick="renderStart()">&larr; Change mode</button>
+      <span class="q-counter">SCORE ${state.score}/${state.answered.length}</span>
+    </div>
+    <div class="quiz-header" style="margin-top:14px;">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+      <span class="q-counter">${state.index+1} / ${total}</span>
+    </div>
+    <div class="badge-row">
+      <span class="badge ${q.c===1?'ch1':'ch3'} ${hideCategory?'hidden-until-answer':''}">CH${q.c}</span>
+      <span class="badge ${hideCategory?'hidden-until-answer':''}">${q.cat}</span>
+    </div>
+    <div class="q-card">
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optionsHtml}</div>
+      ${feedbackHtml}
+      <div class="actions">
+        <span></span>
+        <button class="primary" id="mainBtn" onclick="${state.submitted?'nextQuestion()':'submitAnswer()'}" ${state.selected===null?'disabled':''}>
+          ${state.submitted ? (state.index+1<total?'Next question':'See results') : 'Submit answer'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function pickOption(i){
+  if(state.submitted) return;
+  state.selected = i;
+  renderQuiz();
+}
+
+function submitAnswer(){
+  if(state.selected===null || state.submitted) return;
+  state.submitted = true;
+  const q = state.pool[state.index];
+  const correct = state.selected===q.a;
+  if(correct) state.score++;
+  state.answered.push({ q, selected:state.selected, correct });
+  renderQuiz();
+}
+
+function nextQuestion(){
+  if(state.index+1 < state.pool.length){
+    state.index++;
+    state.selected = null;
+    state.submitted = false;
+    renderQuiz();
+  } else {
+    renderResults();
+  }
+}
+
+/* =====================  RESULTS  ===================== */
+function renderResults(){
+  const total = state.answered.length;
+  const pct = total? Math.round((state.score/total)*100) : 0;
+
+  const byChapter = {1:{c:0,t:0},3:{c:0,t:0}};
+  const byCat = {};
+  state.answered.forEach(({q,correct})=>{
+    byChapter[q.c].t++; if(correct) byChapter[q.c].c++;
+    byCat[q.cat] = byCat[q.cat] || {c:0,t:0};
+    byCat[q.cat].t++; if(correct) byCat[q.cat].c++;
+  });
+
+  const chapterRows = Object.entries(byChapter).filter(([,v])=>v.t>0).map(([ch,v])=>{
+    const p = Math.round((v.c/v.t)*100);
+    return `<tr><td>Chapter ${ch}</td><td>${v.c}/${v.t}</td><td><div class="bar-mini"><span style="width:${p}%;background:${p<60?'var(--danger)':p<85?'var(--gold)':'var(--success)'};"></span></div></td><td>${p}%</td></tr>`;
+  }).join('');
+
+  const catRows = Object.entries(byCat).sort((a,b)=>(a[1].c/a[1].t)-(b[1].c/b[1].t)).map(([cat,v])=>{
+    const p = Math.round((v.c/v.t)*100);
+    return `<tr><td>${cat}</td><td>${v.c}/${v.t}</td><td><div class="bar-mini"><span style="width:${p}%;background:${p<60?'var(--danger)':p<85?'var(--gold)':'var(--success)'};"></span></div></td><td>${p}%</td></tr>`;
+  }).join('');
+
+  const missed = state.answered.filter(a=>!a.correct);
+  const missedHtml = missed.length ? missed.map(({q,selected})=>`
+    <div class="review-item">
+      <div class="rq">${q.q}</div>
+      <div class="ryour">Your answer: ${q.o[selected]}</div>
+      <div class="rcorrect">Correct answer: ${q.o[q.a]}</div>
+      <div class="rexp">${q.e}</div>
+    </div>
+  `).join('') : `<p style="color:var(--text-dim);">No misses — nice work. Try Exam Mode next if you haven't.</p>`;
+
+  app.innerHTML = `
+    <div class="top-nav">
+      <button class="home-link" onclick="renderStart()">&larr; Change mode</button>
+    </div>
+    <h2 style="margin-top:14px;font-size:24px;">Results</h2>
+    <div class="score-block" style="margin-top:18px;">
+      <div class="score-circle" style="--pct:${pct};">
+        <div class="inner"><span class="pct">${pct}%</span><span class="lbl">SCORE</span></div>
+      </div>
+      <div class="score-meta">
+        <p><strong>${state.score} / ${total}</strong> correct</p>
+        <p>${pct>=85?'Strong performance — you look exam-ready on this set.':pct>=60?'Solid, but a few weak spots below are worth another pass.':'Worth revisiting the weak areas below before moving on.'}</p>
+      </div>
+    </div>
+
+    ${chapterRows ? `<div class="section-title">BY CHAPTER</div>
+    <table class="breakdown"><thead><tr><th>Chapter</th><th>Score</th><th>Bar</th><th>%</th></tr></thead><tbody>${chapterRows}</tbody></table>` : ''}
+
+    <div class="section-title">BY CATEGORY (weakest first)</div>
+    <table class="breakdown"><thead><tr><th>Category</th><th>Score</th><th>Bar</th><th>%</th></tr></thead><tbody>${catRows}</tbody></table>
+
+    <div class="section-title">REVIEW MISSED QUESTIONS</div>
+    ${missedHtml}
+
+    <div class="result-actions">
+      <button class="primary" onclick="startMode('${state.mode}')">Retake this set</button>
+      <button class="ghost" onclick="renderStart()">Back to modes</button>
+    </div>
+  `;
+}
+
+/* =====================  FLASHCARDS  ===================== */
+function renderFlash(){
+  const q = state.pool[state.flashIndex];
+  app.innerHTML = `
+    <div class="top-nav">
+      <button class="home-link" onclick="renderStart()">&larr; Change mode</button>
+      <span class="q-counter">${state.flashIndex+1} / ${state.pool.length}</span>
+    </div>
+    <div class="badge-row" style="margin-top:14px;">
+      <span class="badge ${q.c===1?'ch1':'ch3'}">CH${q.c}</span>
+      <span class="badge">${q.cat}</span>
+    </div>
+    <div class="flash-wrap">
+      <div class="flash-card" onclick="flipFlash()">
+        ${!state.flashFlipped
+          ? q.q
+          : `<div><div>${q.o[q.a]}</div><span class="ans">CORRECT ANSWER</span><div class="exp">${q.e}</div></div>`
+        }
+      </div>
+      <p class="flash-hint">Click the card to ${state.flashFlipped? 'see the question again' : 'reveal the answer'}.</p>
+      <div class="flash-nav">
+        <button class="ghost" onclick="flashPrev()">&larr; Previous</button>
+        <button class="ghost" onclick="startMode('flash')">Shuffle deck</button>
+        <button class="primary" onclick="flashNext()">Next &rarr;</button>
+      </div>
+    </div>
+  `;
+}
+function flipFlash(){ state.flashFlipped = !state.flashFlipped; renderFlash(); }
+function flashNext(){ state.flashIndex = (state.flashIndex+1) % state.pool.length; state.flashFlipped=false; renderFlash(); }
+function flashPrev(){ state.flashIndex = (state.flashIndex-1+state.pool.length) % state.pool.length; state.flashFlipped=false; renderFlash(); }
+
+/* =====================  INIT  ===================== */
+renderStart();
+</script>
+</body>
+</html>

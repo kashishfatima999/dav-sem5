@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAV Mock Paper</title>
+<meta name="description" content="2-hour DAV mock lab exam: JSON, HTML scraping, pandas cleaning, MultiIndex and Power BI. 100 marks.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--card:#fff;--line:#e4e1d8;--accent:#1f5f8b;--hi:#e8f1f8;--warn:#fdf0dc;--code:#f4f2ec}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--hi:#1d2c38;--warn:#3a2f1a;--code:#202328}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--hi:#1d2c38;--warn:#3a2f1a;--code:#202328}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 90px}
+h1{font-size:1.75rem;margin:0 0 .2em;line-height:1.2}
+.sub{color:var(--muted);margin:0 0 1em}
+h2{font-size:1.25rem;margin:2em 0 .4em;padding:10px 14px;background:var(--hi);border-radius:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2 span{font-weight:500;font-size:.95rem;color:var(--muted)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:10px 0}
+.q h3{margin:.2em 0 .3em;font-size:1rem;display:flex;justify-content:space-between;gap:10px}
+.q h3 .m{color:var(--accent);white-space:nowrap}
+.q ol,.q ul{margin:.3em 0;padding-left:1.3em}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.87em;background:var(--code);padding:.1em .35em;border-radius:4px}
+.note{background:var(--warn);border-radius:10px;padding:12px 16px;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+.timer{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:3}
+.timer .t{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;min-width:110px}
+button{font:inherit;padding:5px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.small{font-size:.9rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>DAV Lab: Mock Paper</h1>
+<p class="sub">Time: <strong>2 hours</strong> · Total: <strong>100 marks</strong> (divide by 4 for /25) · Open book: <strong>NO</strong> (no templates, no cheat sheet, no internet)</p>
+
+<div class="timer"><span class="t" id="clock">2:00:00</span><button id="start">Start</button><button id="pause">Pause</button><button id="rst">Reset</button><span class="small" id="tip">Suggested order: E → C → D → A → B</span></div>
+
+<div class="note"><strong>Instructions</strong>
+<ul>
+<li>Open <code>mock_paper\my_answers.ipynb</code> in Jupyter. All files are in <code>mock_paper\data\</code>, so paths start with <code>data/</code>.</li>
+<li>Write the question number as a comment at the top of each cell (<code># B2</code>). Each <em>why</em> question gets a <code># comment</code> answer.</li>
+<li>Code that crashes scores less than code that runs with a comment explaining what's missing. Never leave a cell with an error.</li>
+<li>Stuck on A or B? Use <code>data/fallback_order_items.csv</code> and <code>data/fallback_products.csv</code> for C3 and D. You only lose the marks for that question.</li>
+<li>Power BI: save as <code>mock_&lt;yourname&gt;.pbix</code>. Write your written answers in the last cell of the notebook as comments.</li>
+</ul></div>
+
+<div class="tbl"><table>
+<tr><th>Section</th><th>Topic</th><th>File</th><th>Marks</th><th>Suggested time</th></tr>
+<tr><td>A</td><td>JSON (Lab 6)</td><td><code>orders.json</code></td><td>20</td><td>25 min</td></tr>
+<tr><td>B</td><td>Scraping a downloaded page (Lab 1)</td><td><code>shop.html</code></td><td>20</td><td>25 min</td></tr>
+<tr><td>C</td><td>Pandas + cleaning</td><td><code>customers_messy.csv</code></td><td>20</td><td>20 min</td></tr>
+<tr><td>D</td><td>MultiIndex (Lab 4)</td><td>your A3 + B2 results (or fallbacks)</td><td>20</td><td>25 min</td></tr>
+<tr><td>E</td><td>Power BI (Lab 5)</td><td><code>mock_sales.xlsx</code></td><td>20</td><td>25 min</td></tr>
+</table></div>
+
+<!-- ============ A ============ -->
+<h2>Section A: JSON <span>orders.json · 20 marks</span></h2>
+<div class="q"><h3>A1. Load and describe <span class="m">3</span></h3>
+Load <code>orders.json</code> without <code>requests</code>. For every top-level key, print the key, the type of its value and its length (if it is a list or dict). Print the number of orders.</div>
+
+<div class="q"><h3>A2. Recursion <span class="m">5</span></h3>
+<ol><li>Write a <strong>recursive</strong> function <code>extract_all_keys(obj)</code> that returns every unique key at any depth. Print the count and the sorted keys. (3)</li>
+<li>Write a recursive function <code>max_depth(obj)</code> that returns how deeply the JSON is nested (a dict or list adds 1 level). Print it. (2)</li></ol></div>
+
+<div class="q"><h3>A3. One row per item <span class="m">6</span></h3>
+<ol><li>Use <code>pd.json_normalize</code> to build a DataFrame <code>items</code> with <strong>one row per item</strong>. It must also have the order's <code>order_id</code>, <code>date</code>, <code>branch</code>, <code>status</code>, and the customer's <code>id</code> and <code>name</code>. Print its shape. (3)</li>
+<li><code>unit_price</code> is text like <code>"1,299"</code>. Convert it to a number and add <code>line_total = qty × unit_price</code>. (1)</li>
+<li><code>status</code> has inconsistent spelling. Make it one lowercase spelling, print the count of each status, and print the total revenue of <strong>delivered</strong> items only. (2)</li></ol></div>
+
+<div class="q"><h3>A4. One row per order <span class="m">6</span></h3>
+<ol><li>Flatten the orders (one row per order) with column names joined by <code>_</code>. (2)</li>
+<li>Keep only the columns <code>order_id, customer_name, customer_contact_email, payment_method, payment_paid, coupon_code</code>. Some of these may not exist: your code must <strong>not crash</strong>, and must print which ones are missing. (2)</li>
+<li>Print how many orders have no payment information and how many have no email. Save as <code>orders_flat.csv</code> without the index. (2)</li></ol></div>
+
+<!-- ============ B ============ -->
+<h2>Section B: Scraping <span>shop.html (downloaded page) · 20 marks</span></h2>
+<p class="small">Playwright (as in Lab 1) or BeautifulSoup are both accepted. B1's screenshot needs Playwright. If Playwright isn't available, write a comment saying so and continue with BeautifulSoup.</p>
+<div class="q"><h3>B1. Open the page <span class="m">3</span></h3>
+Open the <strong>local file</strong> <code>shop.html</code>. Handle the cookie banner (<code>#cookie-banner .accept</code>) so your code does <strong>not crash if it isn't there</strong>, and save a full-page screenshot. Print the number of products in the <strong>catalog</strong>. Be careful: the page shows 12 catalog items; make sure your count matches and explain any difference in a comment.</div>
+
+<div class="q"><h3>B2. Extract the products <span class="m">8</span></h3>
+For each catalog product, collect:
+<ul>
+<li><code>sku</code>: from the card's <code>data-sku</code> attribute</li>
+<li><code>title</code> and <code>category</code></li>
+<li><code>price</code> and <code>old_price</code> as <strong>floats</strong> (text is <code>"Rs 1,299"</code>). One product has <strong>no price</strong>, and this must give <code>NaN</code>, not a crash</li>
+<li><code>rating</code>: a float taken from the <code>data-stars</code> attribute of <code>.rating</code></li>
+<li><code>in_stock</code>: True/False, based on the card's class</li>
+<li><code>url</code> and <code>image</code>: <strong>absolute</strong> links, with <code>https://davmart.pk</code> in front</li>
+<li><code>n_reviews</code>: the number of reviews in the card</li>
+</ul>
+Make a DataFrame <code>products</code>. Print the count of missing prices, the count of out-of-stock products and the average rating (2 decimals).</div>
+
+<div class="q"><h3>B3. HTML table <span class="m">4</span></h3>
+Read the <code>#branches</code> table into a DataFrame with columns <code>branch, city, manager, opened</code>.</div>
+
+<div class="q"><h3>B4. Analyse and export <span class="m">5</span></h3>
+Add <code>discount_pct = (old_price − price) / old_price × 100</code>, rounded to 1 decimal. Show the <strong>top 3</strong> by discount (ignore products without a discount). Print the first 2 products as formatted JSON. Save <code>products.csv</code> and <code>products.json</code> (records, indent 2).</div>
+
+<!-- ============ C ============ -->
+<h2>Section C: Pandas cleaning <span>customers_messy.csv · 20 marks</span></h2>
+<div class="q"><h3>C1. Inspect <span class="m">4</span></h3>
+Print the shape, missing values per column, the number of fully duplicated rows, the number of duplicated <strong>customer IDs</strong>, and the count of every City value (including spelling variants). Fix the column names so they are lowercase with underscores (<code>customer_id</code>, <code>loyalty_points</code>…).</div>
+
+<div class="q"><h3>C2. Clean <span class="m">10</span></h3>
+<ol>
+<li>Remove duplicate customer IDs. Keep the <strong>last</strong> row, because it is the corrected one.</li>
+<li>Names: remove extra spaces and use Title Case. Missing name → <code>"Unknown"</code>.</li>
+<li>Cities: one spelling each (<code>KHI</code>→Karachi, <code>isb</code>→Islamabad, <code>Lhr</code>→Lahore, fix case and spaces).</li>
+<li>Age: convert to numbers; text becomes missing. Ages outside 10–90 are impossible and should be treated as missing. Fill missing ages with the <strong>median</strong>, and say in a comment why median rather than mean.</li>
+<li><code>joined</code> is <strong>day/month/year</strong>. Convert to dates; invalid dates must become NaT, not a crash. Print how many are invalid.</li>
+<li>Negative loyalty points → 0. Emails → lowercase. Missing email → <code>"not provided"</code>.</li>
+</ol>
+Print the final shape and the sorted list of cities.</div>
+
+<div class="q"><h3>C3. Combine and report <span class="m">6</span></h3>
+<ol><li>Using <code>items</code> from A3 (<strong>delivered only</strong>), compute each customer's <code>TotalSpend</code> and number of distinct orders. Merge it onto the cleaned customers so that <strong>every customer is kept</strong>. Print the names of customers with no delivered orders. Their spend should be 0. (3)</li>
+<li>Add <code>tier</code> with <code>pd.cut</code>: 0 → None, up to 30,000 → Bronze, up to 60,000 → Silver, above that → Gold. Print the count per tier and the top customer. Save <code>customers_clean.csv</code>. (2)</li>
+<li>Write a cleaning report as comments: one line per cleaning step, with the numbers. (1)</li></ol></div>
+
+<!-- ============ D ============ -->
+<h2>Section D: MultiIndex <span>delivered items + product categories · 20 marks</span></h2>
+<div class="q"><h3>D1. Build <span class="m">4</span></h3>
+Take the delivered items, add <code>category</code> (map <code>sku</code> → category using your B2 products), and add <code>month</code> as <code>'YYYY-MM'</code>. Build <code>s</code>: grouped by <strong>branch → category → month</strong>, with <code>Qty</code> (sum), <code>Revenue</code> (sum) and <code>Orders</code> (distinct orders). Make it sorted. Print the number of levels and the shape, and check that total revenue equals your A3 answer.</div>
+
+<div class="q"><h3>D2. Select <span class="m">5</span></h3>
+<ol><li>Everything for branch B2.</li>
+<li>Branch B1, Electronics, all months.</li>
+<li>Using <strong>one</strong> <code>.loc</code> with <code>pd.IndexSlice</code>: total revenue for branches B1 to B2, all categories, months 2026-02 to 2026-03.</li>
+<li>Total revenue in 2026-03 across all branches, selected by the <strong>level name</strong>.</li>
+<li>In a comment: why must <code>s</code> be sorted before step 3?</li></ol></div>
+
+<div class="q"><h3>D3. Reshape <span class="m">5</span></h3>
+<ol><li>Make a wide table of Revenue with months as columns and empty cells as 0.</li>
+<li>Make a pivot table of revenue with branch as rows, category as columns, and <strong>totals</strong>. Prove in code that its grand total equals <code>s['Revenue'].sum()</code>.</li></ol></div>
+
+<div class="q"><h3>D4. Analyse <span class="m">6</span></h3>
+<ol><li>Add <code>ShareOfBranchMonth</code>: each row's revenue as a % of its <strong>branch + month</strong> total, on every row. (2)</li>
+<li>Find the best category per branch (by total revenue). (2)</li>
+<li>Some branch/category/month combinations have no sales. Use <code>MultiIndex.from_product</code> + <code>reindex</code> to add them with 0, and print how many were added. (2)</li></ol></div>
+
+<!-- ============ E ============ -->
+<h2>Section E: Power BI <span>mock_sales.xlsx · 20 marks</span></h2>
+<div class="q"><h3>E1. Import and profile <span class="m">3</span></h3>
+Load both sheets (<code>Sales</code>, <code>Targets</code>). With column profiling on the <strong>entire data set</strong>, report: the number of rows, the number of distinct Region values, which column has nulls, and which column has the wrong data type.</div>
+
+<div class="q"><h3>E2. Clean in Power Query <span class="m">6</span></h3>
+Remove <code>Notes</code>. Remove duplicate <code>OrderID</code>s. Change <code>Quantity</code> to a whole number. Fix Region so there are exactly 4 values: North, South, East, West (watch out for <code>Sout</code> and <code>Wst</code>). Change null CustomerName → Unknown. Remove <strong>returns</strong> (Quantity ≤ 0). Add a conditional column <code>Discount Band</code>: 0 → "None", ≤ 0.1 → "Low", otherwise "High". Report the final row count.</div>
+
+<div class="q"><h3>E3. Model <span class="m">4</span></h3>
+Create a <code>Dim_Date</code> table with DAX (Year, Month Number, Month, Quarter), sort Month by Month Number, and mark it as a date table. Create <code>Dim_Region</code>. Make relationships Dim_Date → Sales and Dim_Region → Sales (1:*, single direction), and Dim_Region → Targets (Power BI will make this one 1:1, which is fine).</div>
+
+<div class="q"><h3>E4. Measures and visuals <span class="m">4</span></h3>
+Create the measures <code>Total Sales</code>, <code>Total Profit</code>, <code>Profit Margin</code> (as %) and <code>Achievement % = DIVIDE([Total Sales], SUM(Targets[AnnualTarget]))</code>.
+Build: Card (Total Sales), Clustered column (Sales by Category), Line (Sales by Month, Jan→Dec), Bar (Achievement % by Region), Slicer (Region), and a Matrix (Region × Category). Add titles and data labels.</div>
+
+<div class="q"><h3>E5. Written answers <span class="m">3</span></h3>
+<ol><li>Which regions beat their target, and by how much?</li>
+<li>Does the category with the highest sales also have the best profit margin? Explain.</li>
+<li>Which are the best and worst months? Why did you remove returns and duplicates before calculating totals?</li></ol></div>
+
+<h2>After the 2 hours <span>marking</span></h2>
+<div class="note">
+<ol>
+<li>Stop. Note your time per section.</li>
+<li>Open <code>SOLUTIONS_open_after.html</code>. Every answer has a <strong>✔ check value</strong>. A question gets full marks if your number matches and the code runs. Give half marks if the method is right but the number is off.</li>
+<li>Power BI check: after cleaning there should be <strong>236 rows</strong>. The other check values are in the last section of the solutions.</li>
+<li>Write down every question where you lost marks, then redo <strong>only those</strong> from a blank cell.</li>
+</ol></div>
+</main>
+<script>
+(function(){
+  var total = 7200, left = total, timer = null, KEY = 'dav-mock-timer';
+  try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v.left === 'number') left = v.left; } catch (e) {}
+  var el = document.getElementById('clock');
+  function fmt(s){ var h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return h + ':' + String(m).padStart(2,'0') + ':' + String(x).padStart(2,'0'); }
+  function show(){ el.textContent = left > 0 ? fmt(left) : "Time's up"; try { localStorage.setItem(KEY, JSON.stringify({left:left})); } catch (e) {} }
+  document.getElementById('start').onclick = function(){ if (timer) return; timer = setInterval(function(){ if (left > 0) { left--; show(); } else { clearInterval(timer); timer = null; } }, 1000); };
+  document.getElementById('pause').onclick = function(){ clearInterval(timer); timer = null; };
+  document.getElementById('rst').onclick = function(){ clearInterval(timer); timer = null; left = total; show(); };
+  show();
+})();
+</script>
+</body>
+</html>

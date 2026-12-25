@@ -1,0 +1,579 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>DAV Exam Reference</title>
+<meta name="description" content="Cleaning, MultiIndex and JSON: every question scenario with code"><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--card:#ffffff;--line:#e4e1d8;--accent:#1f5f8b;
+--code-bg:#f4f2ec;--kw:#8a3ffc;--str:#0b7a3e;--com:#b4530a;--num:#a3165c;--edit:#fff1c2;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;
+--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;
+--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .6em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.5em 0 .4em}
+a{color:var(--accent)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:.6em 0 1.4em}
+pre code{background:none;padding:0;font-size:inherit}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--str)}.cm{color:var(--com);font-style:italic}.nu{color:var(--num)}
+.edit{background:var(--edit);display:inline-block;min-width:100%}
+.tbl{overflow-x:auto;margin:.6em 0 1em}
+table{border-collapse:collapse;font-size:.92rem;min-width:60%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+ul{padding-left:1.3em}li{margin:.2em 0}
+.md{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 18px;margin:1.2em 0 .4em}
+.md h1,.md h2{border-top:none;margin-top:.6em;padding-top:0}
+.legend{font-size:.85rem;color:var(--muted)}
+nav.toc{font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin-bottom:1em}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0}
+</style></head>
+<body><main><nav class="toc"><strong>Jump to:</strong><br><a href="#dav-exam-reference-cleaning-multiindex-json-lab-6">DAV EXAM REFERENCE: Cleaning + MultiIndex + JSON (Lab 6)</a><a href="#part-0-setup-practice-data">PART 0: Setup + practice data</a><a href="#part-1-data-cleaning">PART 1: DATA CLEANING</a><a href="#1-1-scenario-load-the-file">1.1 SCENARIO: load the file</a><a href="#1-2-scenario-inspect-describe-the-dataset">1.2 SCENARIO: inspect / describe the dataset</a><a href="#1-3-scenario-fix-column-names-spaces-capitals-keyerror">1.3 SCENARIO: fix column names (spaces, capitals, KeyError)</a><a href="#1-4-scenario-duplicates">1.4 SCENARIO: duplicates</a><a href="#1-5-scenario-wrong-types-numbers-as-text-money-text-dates-as-text">1.5 SCENARIO: wrong types (numbers as text, money text, dates as text)</a><a href="#1-6-scenario-text-cleaning-spaces-case-spellings">1.6 SCENARIO: text cleaning (spaces, case, spellings)</a><a href="#1-7-scenario-missing-values">1.7 SCENARIO: missing values</a><a href="#1-8-scenario-impossible-values-outliers">1.8 SCENARIO: impossible values / outliers</a><a href="#1-9-scenario-new-columns">1.9 SCENARIO: new columns</a><a href="#1-10-scenario-filter-rows-where-only-between-contains">1.10 SCENARIO: filter rows (where / only / between / contains)</a><a href="#1-11-scenario-per-group-top-n-counts-sort">1.11 SCENARIO: per group / top N / counts / sort</a><a href="#1-12-scenario-join-combine-tables">1.12 SCENARIO: join / combine tables</a><a href="#1-13-scenario-save-cleaning-report">1.13 SCENARIO: save + cleaning report</a><a href="#part-2-multiindex-lab-4">PART 2: MULTIINDEX (Lab 4)</a><a href="#2-0-decoder-question-words-tool">2.0 DECODER: question words → tool</a><a href="#lab-4-data-load-clean-always-first">Lab 4 data: load + clean (always first)</a><a href="#2-1-create-a-multiindex">2.1 CREATE a MultiIndex</a><a href="#2-2-inspect-a-multiindex">2.2 INSPECT a MultiIndex</a><a href="#2-3-select-from-a-multiindex">2.3 SELECT from a MultiIndex</a><a href="#2-4-sorting-the-classic-error-question">2.4 SORTING (the classic error question)</a><a href="#2-5-manage-the-index">2.5 MANAGE the index</a><a href="#2-6-reshape-long-wide">2.6 RESHAPE (long ↔ wide)</a><a href="#2-7-multiindex-columns-two-header-rows">2.7 MULTIINDEX COLUMNS (two header rows)</a><a href="#2-8-level-wise-analysis-groupby-on-levels">2.8 LEVEL-WISE ANALYSIS (groupby on levels)</a><a href="#2-9-combined-questions-task-g-style-filter-find-top-n-pivot-select">2.9 COMBINED questions (Task G style): filter → find top N → pivot / select</a><a href="#2-10-quick-variants-table-change-one-thing">2.10 Quick variants table (change one thing)</a><a href="#2-11-error-message-fix">2.11 ERROR: message → fix</a><a href="#2-12-theory-answers-write-as-comments">2.12 THEORY answers (write as # comments)</a><a href="#part-3-json-lab-6-from-a-downloaded-json-file">PART 3: JSON (Lab 6), from a downloaded .json file</a><a href="#3-0-decoder">3.0 DECODER</a><a href="#3-1-scenario-load-the-file-error-instead-of-crash-describe-top-level-keys">3.1 SCENARIO: load the file, error instead of crash, describe top-level keys</a><a href="#3-2-scenario-recursive-function-every-unique-key-at-any-depth">3.2 SCENARIO: recursive function, every unique key at any depth</a><a href="#3-3-scenario-flatten-users-print-shape-columns-head-safe-contact-columns">3.3 SCENARIO: flatten users, print shape/columns/head, safe contact columns</a><a href="#3-4-scenario-products-discounted-price-filter-on-all-criteria-summary-export">3.4 SCENARIO: products: discounted price, filter on ALL criteria, summary, export</a><a href="#3-5-scenario-one-row-per-review-one-row-per-tag-lists-inside-each-record">3.5 SCENARIO: one row per review / one row per tag (lists inside each record)</a></nav>
+<p class="legend">Colours: <span class="cm">orange italic = explanation comments</span> · <span class="edit">yellow line = change this in the exam</span></p>
+<div class="md"><h1 id="dav-exam-reference-cleaning-multiindex-json-lab-6">DAV EXAM REFERENCE: Cleaning + MultiIndex + JSON (Lab 6)</h1>
+<p><strong>How to use:</strong> press <strong>Ctrl+F</strong> and search for a word from the question, e.g. <code>SCENARIO: share</code>, <code>SCENARIO: missing</code>, <code>ERROR:</code>. Every block = <strong>SCENARIO</strong> (how the question is worded) → <strong>code</strong> → <strong>what changes for a variant</strong>. Lines marked <code># &lt;-- EDIT</code> are the ones you change (file names, column names, values).</p>
+<div class="tbl"><table><tr><th>Part</th><th>Search for</th></tr><tr><td>0. Setup + practice data</td><td><code>PART 0</code></td></tr><tr><td>1. Data cleaning</td><td><code>PART 1</code></td></tr><tr><td>2. MultiIndex (biggest part)</td><td><code>PART 2</code></td></tr><tr><td>2.11 Error messages → fix</td><td><code>ERROR:</code></td></tr><tr><td>2.12 Theory answers</td><td><code>THEORY</code></td></tr><tr><td>3. JSON (Lab 6)</td><td><code>PART 3</code></td></tr></table></div>
+<p><strong>The 4 patterns that make up almost all pandas code</strong></p>
+<div class="tbl"><table><tr><th>Pattern</th><th>Looks like</th><th>Means</th></tr><tr><td>Pick columns</td><td><code>df['a']</code>, <code>df[['a', 'b']]</code></td><td>names inside the brackets</td></tr><tr><td>Filter rows</td><td><code>df[condition]</code></td><td>a True/False condition inside the brackets</td></tr><tr><td>Create column</td><td><code>df['new'] = ...</code></td><td>name on the LEFT of <code>=</code></td></tr><tr><td>Chain</td><td><code>df.a().b().c()</code></td><td>do a, then b on the result, then c; read left to right</td></tr></table></div>
+<p><strong>Golden rules</strong></p>
+<ol><li>A table only changes when you assign back: <code>df = df.something()</code> or <code>df['c'] = ...</code></li><li>Split long lines: make the condition first (<code>is_x = ...</code>), then use it (<code>df[is_x]</code>).</li><li>Print after every step. If stuck &gt; 5 min: write your idea as a <code># comment</code> and move on.</li></ol></div>
+<div class="md"><h1 id="part-0-setup-practice-data">PART 0: Setup + practice data</h1></div>
+<pre><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> json
+idx = pd.IndexSlice          <span class="cm"># needed for MultiIndex slicing: idx[level1, level2, level3]</span></code></pre>
+<div class="md"><h3 id="practice-data-skip-this-cell-in-the-exam-you-will-load-the-real-files">Practice data (SKIP this cell in the exam: you will load the real files)</h3>
+<p>Creates <code>online_retail.csv</code> (Lab 4 shape), <code>students.csv</code> (messy, for cleaning), <code>users.json</code> and <code>products.json</code> (Lab 6 shape).</p></div>
+<pre><code>rng = np.random.default_rng(<span class="nu">0</span>)
+n = <span class="nu">400</span>
+fake = pd.DataFrame({
+    <span class="st">&#x27;InvoiceNo&#x27;</span>: [(<span class="st">&#x27;C&#x27;</span> <span class="kw">if</span> rng.random() &lt; <span class="nu">0.08</span> <span class="kw">else</span> <span class="st">&#x27;&#x27;</span>) + str(<span class="nu">536365</span> + i) <span class="kw">for</span> i <span class="kw">in</span> range(n)],
+    <span class="st">&#x27;StockCode&#x27;</span>: rng.choice([<span class="st">&#x27;85123A&#x27;</span>, <span class="st">&#x27;21730&#x27;</span>, <span class="st">&#x27;22633&#x27;</span>, <span class="st">&#x27;22752&#x27;</span>, <span class="st">&#x27;84029E&#x27;</span>, <span class="st">&#x27;71053&#x27;</span>, <span class="st">&#x27;22423&#x27;</span>], n),
+    <span class="st">&#x27;Description&#x27;</span>: <span class="st">&#x27;ITEM&#x27;</span>,
+    <span class="st">&#x27;Quantity&#x27;</span>: rng.integers(<span class="nu">1</span>, <span class="nu">20</span>, n),
+    <span class="st">&#x27;InvoiceDate&#x27;</span>: pd.to_datetime(<span class="st">&#x27;2010-12-01&#x27;</span>) + pd.to_timedelta(rng.integers(<span class="nu">0</span>, <span class="nu">70</span>, n), unit=<span class="st">&#x27;D&#x27;</span>),
+    <span class="st">&#x27;UnitPrice&#x27;</span>: rng.choice([<span class="nu">1.25</span>, <span class="nu">2.55</span>, <span class="nu">3.39</span>, <span class="nu">4.95</span>], n),
+    <span class="st">&#x27;CustomerID&#x27;</span>: <span class="nu">17850</span>,
+    <span class="st">&#x27;Country&#x27;</span>: rng.choice([<span class="st">&#x27;United Kingdom&#x27;</span>, <span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;Germany&#x27;</span>, <span class="st">&#x27;EIRE&#x27;</span>, <span class="st">&#x27;Spain&#x27;</span>, <span class="st">&#x27;Netherlands&#x27;</span>], n)})
+fake.loc[fake[<span class="st">&#x27;InvoiceNo&#x27;</span>].str.startswith(<span class="st">&#x27;C&#x27;</span>), <span class="st">&#x27;Quantity&#x27;</span>] *= -<span class="nu">1</span>
+fake[<span class="st">&#x27;InvoiceDate&#x27;</span>] = fake[<span class="st">&#x27;InvoiceDate&#x27;</span>].dt.strftime(<span class="st">&#x27;%m/%d/%Y %H:%M&#x27;</span>)
+fake.to_csv(<span class="st">&#x27;online_retail.csv&#x27;</span>, index=<span class="kw">False</span>)
+
+pd.DataFrame({
+    <span class="st">&#x27; Student ID &#x27;</span>: [<span class="st">&#x27;S01&#x27;</span>, <span class="st">&#x27;S02&#x27;</span>, <span class="st">&#x27;S03&#x27;</span>, <span class="st">&#x27;S03&#x27;</span>, <span class="st">&#x27;S04&#x27;</span>, <span class="st">&#x27;S05&#x27;</span>, <span class="st">&#x27;S06&#x27;</span>, <span class="st">&#x27;S07&#x27;</span>, <span class="st">&#x27;S08&#x27;</span>, <span class="st">&#x27;S09&#x27;</span>],
+    <span class="st">&#x27;Name&#x27;</span>: [<span class="st">&#x27; ali khan&#x27;</span>, <span class="st">&#x27;Sara&#x27;</span>, <span class="st">&#x27;Usman &#x27;</span>, <span class="st">&#x27;Usman &#x27;</span>, <span class="st">&#x27;hina&#x27;</span>, <span class="kw">None</span>, <span class="st">&#x27;Bilal&#x27;</span>, <span class="st">&#x27;ZARA&#x27;</span>, <span class="st">&#x27;Omar&#x27;</span>, <span class="st">&#x27;Ayesha&#x27;</span>],
+    <span class="st">&#x27;City&#x27;</span>: [<span class="st">&#x27;Lahore&#x27;</span>, <span class="st">&#x27;lahore &#x27;</span>, <span class="st">&#x27;Karachi&#x27;</span>, <span class="st">&#x27;Karachi&#x27;</span>, <span class="st">&#x27;KHI&#x27;</span>, <span class="st">&#x27;Islamabad&#x27;</span>, <span class="st">&#x27;isb&#x27;</span>, <span class="st">&#x27;Lahore&#x27;</span>, <span class="kw">None</span>, <span class="st">&#x27;Karachi&#x27;</span>],
+    <span class="st">&#x27;Marks&#x27;</span>: [<span class="st">&#x27;85&#x27;</span>, <span class="st">&#x27;92&#x27;</span>, <span class="st">&#x27;absent&#x27;</span>, <span class="st">&#x27;absent&#x27;</span>, <span class="st">&#x27;78&#x27;</span>, <span class="st">&#x27;64&#x27;</span>, <span class="st">&#x27;101&#x27;</span>, <span class="st">&#x27;55&#x27;</span>, <span class="st">&#x27;88&#x27;</span>, <span class="st">&#x27;&#x27;</span>],
+    <span class="st">&#x27;Age&#x27;</span>: [<span class="nu">20</span>, <span class="nu">21</span>, <span class="nu">22</span>, <span class="nu">22</span>, np.nan, <span class="nu">19</span>, <span class="nu">20</span>, <span class="nu">250</span>, <span class="nu">21</span>, <span class="nu">22</span>],
+    <span class="st">&#x27;Fee&#x27;</span>: [<span class="st">&#x27;Rs 50,000&#x27;</span>, <span class="st">&#x27;Rs 52,000&#x27;</span>, <span class="st">&#x27;Rs 48,000&#x27;</span>, <span class="st">&#x27;Rs 48,000&#x27;</span>, <span class="st">&#x27;Rs 51,000&#x27;</span>, <span class="kw">None</span>, <span class="st">&#x27;Rs 50,000&#x27;</span>, <span class="st">&#x27;Rs 49,000&#x27;</span>, <span class="st">&#x27;Rs 53,000&#x27;</span>, <span class="st">&#x27;-1&#x27;</span>],
+    <span class="st">&#x27;Join Date&#x27;</span>: [<span class="st">&#x27;15/01/2025&#x27;</span>, <span class="st">&#x27;01/02/2025&#x27;</span>, <span class="st">&#x27;20/01/2025&#x27;</span>, <span class="st">&#x27;20/01/2025&#x27;</span>, <span class="st">&#x27;not known&#x27;</span>, <span class="st">&#x27;05/03/2025&#x27;</span>,
+                  <span class="st">&#x27;11/02/2025&#x27;</span>, <span class="st">&#x27;30/01/2025&#x27;</span>, <span class="st">&#x27;15/03/2025&#x27;</span>, <span class="st">&#x27;31/02/2025&#x27;</span>]}).to_csv(<span class="st">&#x27;students.csv&#x27;</span>, index=<span class="kw">False</span>)
+
+users = {<span class="st">&#x27;results&#x27;</span>: [
+    {<span class="st">&#x27;gender&#x27;</span>: <span class="st">&#x27;female&#x27;</span>, <span class="st">&#x27;name&#x27;</span>: {<span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Ms&#x27;</span>, <span class="st">&#x27;first&#x27;</span>: <span class="st">&#x27;Eliane&#x27;</span>, <span class="st">&#x27;last&#x27;</span>: <span class="st">&#x27;Lopez&#x27;</span>},
+     <span class="st">&#x27;location&#x27;</span>: {<span class="st">&#x27;street&#x27;</span>: {<span class="st">&#x27;number&#x27;</span>: <span class="nu">12</span>, <span class="st">&#x27;name&#x27;</span>: <span class="st">&#x27;Rue X&#x27;</span>}, <span class="st">&#x27;city&#x27;</span>: <span class="st">&#x27;Hagneck&#x27;</span>, <span class="st">&#x27;country&#x27;</span>: <span class="st">&#x27;Switzerland&#x27;</span>},
+     <span class="st">&#x27;email&#x27;</span>: <span class="st">&#x27;eliane.lopez@example.com&#x27;</span>, <span class="st">&#x27;login&#x27;</span>: {<span class="st">&#x27;uuid&#x27;</span>: <span class="st">&#x27;a1&#x27;</span>, <span class="st">&#x27;username&#x27;</span>: <span class="st">&#x27;eli99&#x27;</span>},
+     <span class="st">&#x27;dob&#x27;</span>: {<span class="st">&#x27;date&#x27;</span>: <span class="st">&#x27;1990-01-01T00:00:00Z&#x27;</span>, <span class="st">&#x27;age&#x27;</span>: <span class="nu">35</span>}, <span class="st">&#x27;phone&#x27;</span>: <span class="st">&#x27;077 746 05 01&#x27;</span>, <span class="st">&#x27;nat&#x27;</span>: <span class="st">&#x27;CH&#x27;</span>},
+    {<span class="st">&#x27;gender&#x27;</span>: <span class="st">&#x27;male&#x27;</span>, <span class="st">&#x27;name&#x27;</span>: {<span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Mr&#x27;</span>, <span class="st">&#x27;first&#x27;</span>: <span class="st">&#x27;Leandro&#x27;</span>, <span class="st">&#x27;last&#x27;</span>: <span class="st">&#x27;Roy&#x27;</span>},
+     <span class="st">&#x27;location&#x27;</span>: {<span class="st">&#x27;street&#x27;</span>: {<span class="st">&#x27;number&#x27;</span>: <span class="nu">5</span>, <span class="st">&#x27;name&#x27;</span>: <span class="st">&#x27;Main&#x27;</span>}, <span class="st">&#x27;city&#x27;</span>: <span class="st">&#x27;Grenoble&#x27;</span>, <span class="st">&#x27;country&#x27;</span>: <span class="st">&#x27;France&#x27;</span>},
+     <span class="st">&#x27;email&#x27;</span>: <span class="st">&#x27;leandro.roy@example.com&#x27;</span>, <span class="st">&#x27;login&#x27;</span>: {<span class="st">&#x27;uuid&#x27;</span>: <span class="st">&#x27;b2&#x27;</span>, <span class="st">&#x27;username&#x27;</span>: <span class="st">&#x27;leo&#x27;</span>},
+     <span class="st">&#x27;dob&#x27;</span>: {<span class="st">&#x27;date&#x27;</span>: <span class="st">&#x27;1985-05-05T00:00:00Z&#x27;</span>, <span class="st">&#x27;age&#x27;</span>: <span class="nu">40</span>}, <span class="st">&#x27;phone&#x27;</span>: <span class="st">&#x27;02-42-54-78-23&#x27;</span>, <span class="st">&#x27;nat&#x27;</span>: <span class="st">&#x27;FR&#x27;</span>},
+    {<span class="st">&#x27;gender&#x27;</span>: <span class="st">&#x27;female&#x27;</span>, <span class="st">&#x27;name&#x27;</span>: {<span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Mrs&#x27;</span>, <span class="st">&#x27;first&#x27;</span>: <span class="st">&#x27;Ayesha&#x27;</span>, <span class="st">&#x27;last&#x27;</span>: <span class="st">&#x27;Khan&#x27;</span>},
+     <span class="st">&#x27;location&#x27;</span>: {<span class="st">&#x27;street&#x27;</span>: {<span class="st">&#x27;number&#x27;</span>: <span class="nu">9</span>, <span class="st">&#x27;name&#x27;</span>: <span class="st">&#x27;Mall Rd&#x27;</span>}, <span class="st">&#x27;city&#x27;</span>: <span class="st">&#x27;Lahore&#x27;</span>, <span class="st">&#x27;country&#x27;</span>: <span class="st">&#x27;Pakistan&#x27;</span>},
+     <span class="st">&#x27;email&#x27;</span>: <span class="st">&#x27;ayesha.khan@example.com&#x27;</span>, <span class="st">&#x27;login&#x27;</span>: {<span class="st">&#x27;uuid&#x27;</span>: <span class="st">&#x27;c3&#x27;</span>, <span class="st">&#x27;username&#x27;</span>: <span class="st">&#x27;ayk&#x27;</span>},
+     <span class="st">&#x27;dob&#x27;</span>: {<span class="st">&#x27;date&#x27;</span>: <span class="st">&#x27;1999-03-03T00:00:00Z&#x27;</span>, <span class="st">&#x27;age&#x27;</span>: <span class="nu">26</span>}, <span class="st">&#x27;phone&#x27;</span>: <span class="st">&#x27;0300 1234567&#x27;</span>, <span class="st">&#x27;nat&#x27;</span>: <span class="st">&#x27;PK&#x27;</span>}],
+    <span class="st">&#x27;info&#x27;</span>: {<span class="st">&#x27;seed&#x27;</span>: <span class="st">&#x27;abc&#x27;</span>, <span class="st">&#x27;results&#x27;</span>: <span class="nu">3</span>, <span class="st">&#x27;page&#x27;</span>: <span class="nu">1</span>, <span class="st">&#x27;version&#x27;</span>: <span class="st">&#x27;1.4&#x27;</span>}}
+<span class="kw">with</span> open(<span class="st">&#x27;users.json&#x27;</span>, <span class="st">&#x27;w&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>) <span class="kw">as</span> f:
+    json.dump(users, f, indent=<span class="nu">2</span>)
+
+products = {<span class="st">&#x27;products&#x27;</span>: [
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">1</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Mascara&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">9.99</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">7.17</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.94</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">5</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;mascara&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">23.2</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">14.4</span>},
+     <span class="st">&#x27;reviews&#x27;</span>: [{<span class="st">&#x27;rating&#x27;</span>: <span class="nu">2</span>, <span class="st">&#x27;comment&#x27;</span>: <span class="st">&#x27;Bad&#x27;</span>, <span class="st">&#x27;reviewerName&#x27;</span>: <span class="st">&#x27;John&#x27;</span>}, {<span class="st">&#x27;rating&#x27;</span>: <span class="nu">5</span>, <span class="st">&#x27;comment&#x27;</span>: <span class="st">&#x27;Great&#x27;</span>, <span class="st">&#x27;reviewerName&#x27;</span>: <span class="st">&#x27;Ann&#x27;</span>}]},
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">2</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Palette&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">19.99</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">5</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">3.28</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">44</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;beauty&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">12.4</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">8.6</span>}, <span class="st">&#x27;reviews&#x27;</span>: []},
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">3</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;iPhone 9&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;smartphones&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">549</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">12.96</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.69</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">94</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;phone&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">7</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">14</span>}, <span class="st">&#x27;reviews&#x27;</span>: [{<span class="st">&#x27;rating&#x27;</span>: <span class="nu">4</span>, <span class="st">&#x27;comment&#x27;</span>: <span class="st">&#x27;Ok&#x27;</span>, <span class="st">&#x27;reviewerName&#x27;</span>: <span class="st">&#x27;Sam&#x27;</span>}]},
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">4</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Galaxy&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;smartphones&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">1249</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">15.46</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.5</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">0</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;phone&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">8</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">15</span>}, <span class="st">&#x27;reviews&#x27;</span>: []},
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">5</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Sofa&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;furniture&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">499</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">3</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.8</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">7</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;home&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">200</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">90</span>}, <span class="st">&#x27;reviews&#x27;</span>: []},
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">6</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Lipstick&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">12.5</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">10</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.6</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">20</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;beauty&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">2</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">8</span>}, <span class="st">&#x27;reviews&#x27;</span>: []}],
+    <span class="st">&#x27;total&#x27;</span>: <span class="nu">6</span>, <span class="st">&#x27;skip&#x27;</span>: <span class="nu">0</span>, <span class="st">&#x27;limit&#x27;</span>: <span class="nu">6</span>}
+<span class="kw">with</span> open(<span class="st">&#x27;products.json&#x27;</span>, <span class="st">&#x27;w&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>) <span class="kw">as</span> f:
+    json.dump(products, f, indent=<span class="nu">2</span>)
+<span class="kw">print</span>(<span class="st">&#x27;practice files written&#x27;</span>)</code></pre>
+<div class="md"><h1 id="part-1-data-cleaning">PART 1: DATA CLEANING</h1>
+<p><strong>The recipe (always in this order):</strong> 1 look → 2 column names → 3 duplicates → 4 types → 5 text → 6 missing → 7 invalid values → 8 new columns → 9 check again + save + report.</p>
+<div class="tbl"><table><tr><th>Question says</th><th>Section</th></tr><tr><td>load / read / file</td><td>1.1</td></tr><tr><td>describe / inspect / how many missing / duplicates</td><td>1.2</td></tr><tr><td>KeyError on a column / spaces in names</td><td>1.3</td></tr><tr><td>duplicate / repeated rows</td><td>1.4</td></tr><tr><td>numbers stored as text / "Rs 1,200" / dates as text</td><td>1.5</td></tr><tr><td>spelling / spaces / upper-lower case</td><td>1.6</td></tr><tr><td>missing / null / NaN / fill / drop</td><td>1.7</td></tr><tr><td>impossible / negative / outlier</td><td>1.8</td></tr><tr><td>add a column / category / grade / pass-fail / year</td><td>1.9</td></tr><tr><td>rows where / only / between / contains</td><td>1.10</td></tr><tr><td>per / total / average / top N / count of each</td><td>1.11</td></tr><tr><td>join / merge / combine / lookup / stack two files</td><td>1.12</td></tr><tr><td>save / export / report</td><td>1.13</td></tr></table></div></div>
+<div class="md"><h2 id="1-1-scenario-load-the-file">1.1 SCENARIO: load the file</h2>
+<div class="tbl"><table><tr><th>Problem</th><th>Fix</th></tr><tr><td><code>UnicodeDecodeError</code></td><td><code>encoding='ISO-8859-1'</code></td></tr><tr><td>separator is <code>;</code></td><td><code>sep=';'</code></td></tr><tr><td>codes like 85123A / leading zeros lost</td><td><code>dtype={'StockCode': str}</code></td></tr><tr><td>Excel file</td><td><code>pd.read_excel('file.xlsx', sheet_name='Sales')</code> (needs openpyxl)</td></tr><tr><td>file not found</td><td>file must be in the notebook's folder (check <code>import os; os.listdir()</code>), or use <code>r'D:\path\file.csv'</code></td></tr></table></div></div>
+<pre><code><span class="edit">st = pd.read_csv(<span class="st">&#x27;students.csv&#x27;</span>)                       <span class="cm"># &lt;-- EDIT file name</span></span>
+st.head()</code></pre>
+<div class="md"><h2 id="1-2-scenario-inspect-describe-the-dataset">1.2 SCENARIO: inspect / describe the dataset</h2></div>
+<pre><code><span class="kw">print</span>(st.shape)                                        <span class="cm"># (rows, columns)</span>
+st.info()                                              <span class="cm"># column types + non-null counts</span>
+<span class="kw">print</span>(st.isna().sum())                                 <span class="cm"># missing per column</span>
+<span class="kw">print</span>((st.isna().mean() * <span class="nu">100</span>).round(<span class="nu">1</span>))               <span class="cm"># % missing per column</span>
+<span class="kw">print</span>(<span class="st">&#x27;duplicate rows:&#x27;</span>, st.duplicated().sum())
+<span class="kw">print</span>(st.describe(include=<span class="st">&#x27;all&#x27;</span>))                      <span class="cm"># stats for every column</span>
+<span class="kw">print</span>(st[<span class="st">&#x27;City&#x27;</span>].value_counts(dropna=<span class="kw">False</span>))           <span class="cm"># every value + how often (shows spelling problems)</span></code></pre>
+<div class="md"><h2 id="1-3-scenario-fix-column-names-spaces-capitals-keyerror">1.3 SCENARIO: fix column names (spaces, capitals, KeyError)</h2></div>
+<pre><code>st.columns = st.columns.str.strip().str.lower().str.replace(<span class="st">&#x27; &#x27;</span>, <span class="st">&#x27;_&#x27;</span>)   <span class="cm"># &#x27; Student ID &#x27; -&gt; &#x27;student_id&#x27;</span>
+<span class="edit">st = st.rename(columns={<span class="st">&#x27;join_date&#x27;</span>: <span class="st">&#x27;joined&#x27;</span>})                          <span class="cm"># &lt;-- EDIT any rename</span></span>
+<span class="kw">print</span>(st.columns.tolist())</code></pre>
+<div class="md"><h2 id="1-4-scenario-duplicates">1.4 SCENARIO: duplicates</h2>
+<p>Variants: by one column → <code>subset=['id']</code> ; keep the newest → <code>keep='last'</code> ; show all copies → <code>st[st.duplicated(keep=False)]</code></p></div>
+<pre><code><span class="kw">print</span>(st[st.duplicated(subset=[<span class="st">&#x27;student_id&#x27;</span>], keep=<span class="kw">False</span>)])               <span class="cm"># see them first</span>
+before = len(st)
+<span class="edit">st = st.drop_duplicates(subset=[<span class="st">&#x27;student_id&#x27;</span>], keep=<span class="st">&#x27;first&#x27;</span>).reset_index(drop=<span class="kw">True</span>)   <span class="cm"># &lt;-- EDIT key column / keep</span></span>
+<span class="kw">print</span>(<span class="st">&#x27;removed&#x27;</span>, before - len(st), <span class="st">&#x27;duplicates&#x27;</span>)</code></pre>
+<div class="md"><h2 id="1-5-scenario-wrong-types-numbers-as-text-money-text-dates-as-text">1.5 SCENARIO: wrong types (numbers as text, money text, dates as text)</h2>
+<p><code>errors='coerce'</code> = values that can't be converted become NaN / NaT instead of crashing. Day-first dates (31/01/2025) → <code>format='%d/%m/%Y'</code> or <code>dayfirst=True</code>.</p></div>
+<pre><code>st[<span class="st">&#x27;marks&#x27;</span>] = pd.to_numeric(st[<span class="st">&#x27;marks&#x27;</span>], errors=<span class="st">&#x27;coerce&#x27;</span>)                          <span class="cm"># &#x27;absent&#x27; -&gt; NaN</span>
+st[<span class="st">&#x27;fee&#x27;</span>] = st[<span class="st">&#x27;fee&#x27;</span>].str.replace(r<span class="st">&#x27;[^0-9.\-]&#x27;</span>, <span class="st">&#x27;&#x27;</span>, regex=<span class="kw">True</span>)                    <span class="cm"># &#x27;Rs 50,000&#x27; -&gt; &#x27;50000&#x27;</span>
+st[<span class="st">&#x27;fee&#x27;</span>] = pd.to_numeric(st[<span class="st">&#x27;fee&#x27;</span>], errors=<span class="st">&#x27;coerce&#x27;</span>)
+st[<span class="st">&#x27;joined&#x27;</span>] = pd.to_datetime(st[<span class="st">&#x27;joined&#x27;</span>], format=<span class="st">&#x27;%d/%m/%Y&#x27;</span>, errors=<span class="st">&#x27;coerce&#x27;</span>)    <span class="cm"># &#x27;not known&#x27;, 31/02 -&gt; NaT</span>
+<span class="kw">print</span>(st.dtypes)
+<span class="kw">print</span>(<span class="st">&#x27;invalid dates:&#x27;</span>, st[<span class="st">&#x27;joined&#x27;</span>].isna().sum())</code></pre>
+<div class="md"><h2 id="1-6-scenario-text-cleaning-spaces-case-spellings">1.6 SCENARIO: text cleaning (spaces, case, spellings)</h2></div>
+<pre><code>st[<span class="st">&#x27;name&#x27;</span>] = st[<span class="st">&#x27;name&#x27;</span>].str.strip().str.title()                            <span class="cm"># &#x27; ali khan&#x27; -&gt; &#x27;Ali Khan&#x27;</span>
+st[<span class="st">&#x27;city&#x27;</span>] = st[<span class="st">&#x27;city&#x27;</span>].str.strip().str.title()                            <span class="cm"># &#x27;lahore &#x27; -&gt; &#x27;Lahore&#x27;</span>
+<span class="edit">st[<span class="st">&#x27;city&#x27;</span>] = st[<span class="st">&#x27;city&#x27;</span>].replace({<span class="st">&#x27;Khi&#x27;</span>: <span class="st">&#x27;Karachi&#x27;</span>, <span class="st">&#x27;Isb&#x27;</span>: <span class="st">&#x27;Islamabad&#x27;</span>})    <span class="cm"># &lt;-- EDIT spelling map</span></span>
+<span class="kw">print</span>(st[<span class="st">&#x27;city&#x27;</span>].value_counts(dropna=<span class="kw">False</span>))</code></pre>
+<div class="md"><h2 id="1-7-scenario-missing-values">1.7 SCENARIO: missing values</h2>
+<div class="tbl"><table><tr><th>Column type</th><th>Fill with</th><th>Why (write as comment)</th></tr><tr><td>number with outliers</td><td>median</td><td>not pulled by extreme values</td></tr><tr><td>normal number</td><td>mean</td><td></td></tr><tr><td>category / text</td><td>mode <code>s.mode()[0]</code> or <code>'Unknown'</code></td><td>most common / honest placeholder</td></tr><tr><td>time series</td><td><code>ffill()</code></td><td>carry the previous value</td></tr><tr><td>ID / target column</td><td>drop the row</td><td>can't guess it</td></tr></table></div>
+<p><strong>Always assign back.</strong> <code>df['c'].fillna(0, inplace=True)</code> does NOTHING in new pandas.</p></div>
+<pre><code>st[<span class="st">&#x27;name&#x27;</span>] = st[<span class="st">&#x27;name&#x27;</span>].fillna(<span class="st">&#x27;Unknown&#x27;</span>)
+st[<span class="st">&#x27;city&#x27;</span>] = st[<span class="st">&#x27;city&#x27;</span>].fillna(st[<span class="st">&#x27;city&#x27;</span>].mode()[<span class="nu">0</span>])
+st[<span class="st">&#x27;fee&#x27;</span>] = st[<span class="st">&#x27;fee&#x27;</span>].fillna(st[<span class="st">&#x27;fee&#x27;</span>].median())
+st = st.dropna(subset=[<span class="st">&#x27;marks&#x27;</span>])                                           <span class="cm"># can&#x27;t grade without marks</span>
+<span class="kw">print</span>(st.isna().sum())</code></pre>
+<div class="md"><h2 id="1-8-scenario-impossible-values-outliers">1.8 SCENARIO: impossible values / outliers</h2>
+<p>Options: delete the row (<code>st[cond]</code>), mark as missing then fill, or cap with <code>clip</code>.</p></div>
+<pre><code>is_bad_age = ~st[<span class="st">&#x27;age&#x27;</span>].between(<span class="nu">15</span>, <span class="nu">60</span>)                    <span class="cm"># 250 is impossible (NaN also counts as outside)</span>
+st.loc[is_bad_age, <span class="st">&#x27;age&#x27;</span>] = np.nan                         <span class="cm"># mark as missing...</span>
+st[<span class="st">&#x27;age&#x27;</span>] = st[<span class="st">&#x27;age&#x27;</span>].fillna(st[<span class="st">&#x27;age&#x27;</span>].median())           <span class="cm"># ...then fill</span>
+st[<span class="st">&#x27;marks&#x27;</span>] = st[<span class="st">&#x27;marks&#x27;</span>].clip(upper=<span class="nu">100</span>)                  <span class="cm"># 101 -&gt; 100</span>
+st = st[st[<span class="st">&#x27;fee&#x27;</span>] &gt; <span class="nu">0</span>].copy()                              <span class="cm"># remove fee -1</span>
+
+q1 = st[<span class="st">&#x27;fee&#x27;</span>].quantile(<span class="nu">0.25</span>)                              <span class="cm"># IQR outlier rule</span>
+q3 = st[<span class="st">&#x27;fee&#x27;</span>].quantile(<span class="nu">0.75</span>)
+iqr = q3 - q1
+is_outlier = (st[<span class="st">&#x27;fee&#x27;</span>] &lt; q1 - <span class="nu">1.5</span> * iqr) | (st[<span class="st">&#x27;fee&#x27;</span>] &gt; q3 + <span class="nu">1.5</span> * iqr)
+<span class="kw">print</span>(<span class="st">&#x27;outliers:&#x27;</span>, is_outlier.sum())
+st = st.reset_index(drop=<span class="kw">True</span>)</code></pre>
+<div class="md"><h2 id="1-9-scenario-new-columns">1.9 SCENARIO: new columns</h2>
+<div class="tbl"><table><tr><th>Want</th><th>Code</th></tr><tr><td>maths</td><td><code>df['c'] = df['a'] * df['b']</code></td></tr><tr><td>if / else</td><td><code>np.where(cond, 'Yes', 'No')</code></td></tr><tr><td>3+ cases</td><td><code>np.select([c1, c2], ['A', 'B'], default='C')</code></td></tr><tr><td>ranges → groups</td><td><code>pd.cut(s, bins=[...], labels=[...])</code> (labels = bins − 1)</td></tr><tr><td>lookup</td><td><code>s.map({'a': 1, 'b': 2})</code></td></tr><tr><td>date parts</td><td><code>.dt.year</code>, <code>.dt.month</code>, <code>.dt.month_name()</code>, <code>.dt.day_name()</code>, <code>.dt.strftime('%Y-%m')</code></td></tr><tr><td>join text</td><td><code>df['a'] + ' ' + df['b']</code></td></tr></table></div></div>
+<pre><code>st[<span class="st">&#x27;result&#x27;</span>] = np.where(st[<span class="st">&#x27;marks&#x27;</span>] &gt;= <span class="nu">60</span>, <span class="st">&#x27;Pass&#x27;</span>, <span class="st">&#x27;Fail&#x27;</span>)
+st[<span class="st">&#x27;grade&#x27;</span>] = pd.cut(st[<span class="st">&#x27;marks&#x27;</span>], bins=[<span class="nu">0</span>, <span class="nu">59</span>, <span class="nu">69</span>, <span class="nu">79</span>, <span class="nu">100</span>], labels=[<span class="st">&#x27;F&#x27;</span>, <span class="st">&#x27;C&#x27;</span>, <span class="st">&#x27;B&#x27;</span>, <span class="st">&#x27;A&#x27;</span>])
+st[<span class="st">&#x27;level&#x27;</span>] = np.select([st[<span class="st">&#x27;marks&#x27;</span>] &gt;= <span class="nu">85</span>, st[<span class="st">&#x27;marks&#x27;</span>] &gt;= <span class="nu">60</span>], [<span class="st">&#x27;High&#x27;</span>, <span class="st">&#x27;Mid&#x27;</span>], default=<span class="st">&#x27;Low&#x27;</span>)
+st[<span class="st">&#x27;join_month&#x27;</span>] = st[<span class="st">&#x27;joined&#x27;</span>].dt.month_name()
+st[[<span class="st">&#x27;name&#x27;</span>, <span class="st">&#x27;marks&#x27;</span>, <span class="st">&#x27;result&#x27;</span>, <span class="st">&#x27;grade&#x27;</span>, <span class="st">&#x27;level&#x27;</span>, <span class="st">&#x27;join_month&#x27;</span>]]</code></pre>
+<div class="md"><h2 id="1-10-scenario-filter-rows-where-only-between-contains">1.10 SCENARIO: filter rows (where / only / between / contains)</h2>
+<p>Brackets around each condition; <code>&amp;</code> = AND, <code>|</code> = OR, <code>~</code> = NOT. Never <code>and</code> / <code>or</code>.</p></div>
+<pre><code>is_lahore = st[<span class="st">&#x27;city&#x27;</span>] == <span class="st">&#x27;Lahore&#x27;</span>
+is_pass = st[<span class="st">&#x27;result&#x27;</span>] == <span class="st">&#x27;Pass&#x27;</span>
+<span class="kw">print</span>(st[is_lahore &amp; is_pass])                                       <span class="cm"># AND</span>
+<span class="kw">print</span>(st[st[<span class="st">&#x27;city&#x27;</span>].isin([<span class="st">&#x27;Lahore&#x27;</span>, <span class="st">&#x27;Karachi&#x27;</span>])])                    <span class="cm"># one of a list</span>
+<span class="kw">print</span>(st[st[<span class="st">&#x27;marks&#x27;</span>].between(<span class="nu">60</span>, <span class="nu">90</span>)])                               <span class="cm"># range (inclusive)</span>
+<span class="kw">print</span>(st[st[<span class="st">&#x27;name&#x27;</span>].str.contains(<span class="st">&#x27;a&#x27;</span>, case=<span class="kw">False</span>, na=<span class="kw">False</span>)])        <span class="cm"># text contains</span>
+<span class="kw">print</span>(st.loc[st[<span class="st">&#x27;marks&#x27;</span>] &gt; <span class="nu">80</span>, [<span class="st">&#x27;name&#x27;</span>, <span class="st">&#x27;marks&#x27;</span>]])                   <span class="cm"># rows + columns together</span></code></pre>
+<div class="md"><h2 id="1-11-scenario-per-group-top-n-counts-sort">1.11 SCENARIO: per group / top N / counts / sort</h2></div>
+<pre><code><span class="kw">print</span>(st.groupby(<span class="st">&#x27;city&#x27;</span>)[<span class="st">&#x27;marks&#x27;</span>].mean())                                          <span class="cm"># average per city</span>
+city_summary = st.groupby(<span class="st">&#x27;city&#x27;</span>).agg(AvgMarks=(<span class="st">&#x27;marks&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>),
+                                      Students=(<span class="st">&#x27;student_id&#x27;</span>, <span class="st">&#x27;count&#x27;</span>),
+                                      MaxFee=(<span class="st">&#x27;fee&#x27;</span>, <span class="st">&#x27;max&#x27;</span>)).round(<span class="nu">1</span>).reset_index()
+<span class="kw">print</span>(city_summary)
+<span class="kw">print</span>(st.sort_values(<span class="st">&#x27;marks&#x27;</span>, ascending=<span class="kw">False</span>).head(<span class="nu">3</span>))                            <span class="cm"># top 3</span>
+<span class="kw">print</span>(st.nlargest(<span class="nu">3</span>, <span class="st">&#x27;marks&#x27;</span>))                                                     <span class="cm"># same</span>
+<span class="kw">print</span>(st[<span class="st">&#x27;city&#x27;</span>].value_counts(normalize=<span class="kw">True</span>) * <span class="nu">100</span>)                               <span class="cm"># % per city</span>
+<span class="kw">print</span>(pd.crosstab(st[<span class="st">&#x27;city&#x27;</span>], st[<span class="st">&#x27;result&#x27;</span>]))                                       <span class="cm"># count table</span></code></pre>
+<div class="md"><h2 id="1-12-scenario-join-combine-tables">1.12 SCENARIO: join / combine tables</h2>
+<p><code>how=</code>: 'left' keep all left rows (LEFT JOIN), 'inner' only matches (default), 'outer' everything. Different key names → <code>left_on='city', right_on='City'</code>. Find unmatched → <code>indicator=True</code>.</p></div>
+<pre><code>provinces = pd.DataFrame({<span class="st">&#x27;city&#x27;</span>: [<span class="st">&#x27;Lahore&#x27;</span>, <span class="st">&#x27;Karachi&#x27;</span>, <span class="st">&#x27;Islamabad&#x27;</span>],
+                          <span class="st">&#x27;province&#x27;</span>: [<span class="st">&#x27;Punjab&#x27;</span>, <span class="st">&#x27;Sindh&#x27;</span>, <span class="st">&#x27;Capital&#x27;</span>]})
+st = st.merge(provinces, on=<span class="st">&#x27;city&#x27;</span>, how=<span class="st">&#x27;left&#x27;</span>)
+stacked = pd.concat([st.head(<span class="nu">2</span>), st.tail(<span class="nu">2</span>)])           <span class="cm"># stack rows of 2 tables with the same columns</span>
+st.head()</code></pre>
+<div class="md"><h2 id="1-13-scenario-save-cleaning-report">1.13 SCENARIO: save + cleaning report</h2></div>
+<pre><code>st.to_csv(<span class="st">&#x27;students_clean.csv&#x27;</span>, index=<span class="kw">False</span>)
+raw = pd.read_csv(<span class="st">&#x27;students.csv&#x27;</span>)
+<span class="kw">print</span>(<span class="st">&#x27;rows before:&#x27;</span>, len(raw), <span class="st">&#x27;after:&#x27;</span>, len(st))
+<span class="cm"># Report (1 line per step, with numbers):</span>
+<span class="cm"># 1. Column names stripped/lowercased. 2. Removed 1 duplicate student ID.</span>
+<span class="cm"># 3. marks/fee/joined converted; unreadable values -&gt; NaN/NaT. 4. City spellings unified.</span>
+<span class="cm"># 5. Missing: name -&gt; &#x27;Unknown&#x27;, city -&gt; mode, fee -&gt; median, rows without marks dropped.</span>
+<span class="cm"># 6. Invalid: age 250 -&gt; median, marks capped at 100, fee -1 removed.</span></code></pre>
+<div class="md"><h1 id="part-2-multiindex-lab-4">PART 2: MULTIINDEX (Lab 4)</h1>
+<p><strong>Mental model:</strong> a MultiIndex = several columns glued together and moved to the LEFT as row labels. <code>set_index</code> / <code>groupby</code> glue them on; <code>reset_index</code> takes them off. Each row label is a tuple: <code>('France', '85123A', '2010-12')</code>.</p>
+<h2 id="2-0-decoder-question-words-tool">2.0 DECODER: question words → tool</h2>
+<div class="tbl"><table><tr><th>The question says…</th><th>Tool</th><th>Section</th></tr><tr><td>"make A, B, C the index", "hierarchical index"</td><td><code>set_index([...])</code></td><td>2.1</td></tr><tr><td>"total / average / count <strong>per</strong> A, B, C"</td><td><code>groupby([...]).agg(...)</code></td><td>2.1</td></tr><tr><td>"every combination", "including zero sales", "complete grid"</td><td><code>from_product</code> + <code>reindex</code> + <code>fillna(0)</code></td><td>2.1</td></tr><tr><td>"specific pairs", "pairs of your choice"</td><td><code>from_tuples</code> + <code>isin</code></td><td>2.1 / 2.3</td></tr><tr><td>"number / names of levels", "values of level X"</td><td><code>.index.nlevels</code>, <code>.index.names</code>, <code>get_level_values</code></td><td>2.2</td></tr><tr><td>"all rows for one value of the FIRST level"</td><td><code>.loc['Germany']</code></td><td>2.3</td></tr><tr><td>"this country AND this product"</td><td><code>.loc[('France', '85123A')]</code></td><td>2.3</td></tr><tr><td>"range / list on a middle or last level", "in one .loc call"</td><td><code>.loc[idx[...], :]</code></td><td>2.3</td></tr><tr><td>"one value of a level BY NAME", "cross-section", "without resetting"</td><td><code>.xs(value, level='Name')</code></td><td>2.3</td></tr><tr><td>"keep / without dropping the level"</td><td><code>drop_level=False</code></td><td>2.3</td></tr><tr><td>"error when slicing", "lexsorted", "why sort"</td><td><code>sort_index()</code></td><td>2.4</td></tr><tr><td>"flat table", "before merge / export"</td><td><code>reset_index()</code></td><td>2.5</td></tr><tr><td>"swap / reorder levels", "remove a level"</td><td><code>swaplevel</code>, <code>reorder_levels</code>, <code>droplevel</code></td><td>2.5</td></tr><tr><td>"X as columns", "wide"</td><td><code>unstack('X')</code></td><td>2.6</td></tr><tr><td>"back to long"</td><td><code>stack()</code></td><td>2.6</td></tr><tr><td>"rows = A, columns = B", "with totals", "straight from raw data"</td><td><code>pivot_table(..., margins=True)</code></td><td>2.6</td></tr><tr><td>"reverse the pivot", "one row per (A, B, value)"</td><td><code>melt</code></td><td>2.6</td></tr><tr><td>"several functions per column", "sum, mean and count"</td><td><code>agg({'col': ['sum', 'mean']})</code></td><td>2.7</td></tr><tr><td>"flatten column names"</td><td><code>[f'{a}_{b}' for a, b in df.columns]</code></td><td>2.7</td></tr><tr><td>"total per level (collapse others)"</td><td><code>groupby(level=...).sum()</code></td><td>2.8</td></tr><tr><td>"% of its group", "share", "contribution"</td><td><code>transform('sum')</code> then divide</td><td>2.8</td></tr><tr><td>"highest / best per group"</td><td><code>idxmax()</code></td><td>2.8</td></tr><tr><td>"top N per group", "rank within group"</td><td>sort + <code>groupby().head(N)</code>, <code>rank()</code></td><td>2.8</td></tr><tr><td>"change from previous month", "running total"</td><td><code>groupby().diff()</code>, <code>groupby().cumsum()</code></td><td>2.8</td></tr></table></div></div>
+<div class="md"><h2 id="lab-4-data-load-clean-always-first">Lab 4 data: load + clean (always first)</h2></div>
+<pre><code><span class="edit">df = pd.read_csv(<span class="st">&#x27;online_retail.csv&#x27;</span>,                       <span class="cm"># &lt;-- EDIT file name</span></span>
+                 encoding=<span class="st">&#x27;ISO-8859-1&#x27;</span>,                     <span class="cm"># real UCI file is not UTF-8</span>
+                 dtype={<span class="st">&#x27;InvoiceNo&#x27;</span>: str, <span class="st">&#x27;StockCode&#x27;</span>: str})
+df[<span class="st">&#x27;InvoiceDate&#x27;</span>] = pd.to_datetime(df[<span class="st">&#x27;InvoiceDate&#x27;</span>])
+df[<span class="st">&#x27;Month&#x27;</span>] = df[<span class="st">&#x27;InvoiceDate&#x27;</span>].dt.strftime(<span class="st">&#x27;%Y-%m&#x27;</span>)        <span class="cm"># &#x27;2010-12&#x27;</span>
+
+is_cancel = df[<span class="st">&#x27;InvoiceNo&#x27;</span>].str.startswith(<span class="st">&#x27;C&#x27;</span>)             <span class="cm"># cancelled invoices start with C</span>
+is_positive = df[<span class="st">&#x27;Quantity&#x27;</span>] &gt; <span class="nu">0</span>
+df_cancelled = df[is_cancel].copy()                         <span class="cm"># keep returns separately if asked</span>
+df_clean = df[~is_cancel &amp; is_positive].copy()              <span class="cm"># .copy() avoids SettingWithCopyWarning</span>
+df_clean[<span class="st">&#x27;Revenue&#x27;</span>] = df_clean[<span class="st">&#x27;Quantity&#x27;</span>] * df_clean[<span class="st">&#x27;UnitPrice&#x27;</span>]
+<span class="kw">print</span>(df_clean.shape)
+df_clean.head()</code></pre>
+<div class="md"><h2 id="2-1-create-a-multiindex">2.1 CREATE a MultiIndex</h2>
+<h3 id="scenario-make-country-stockcode-invoicedate-the-index-keeps-every-row">SCENARIO: "make Country, StockCode, InvoiceDate the index" (keeps every row)</h3></div>
+<pre><code>a1 = df_clean.set_index([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;InvoiceDate&#x27;</span>])   <span class="cm"># order of the list = order of levels</span>
+<span class="cm"># variants: keep the columns too -&gt; set_index([...], drop=False) ; add a level -&gt; set_index(&#x27;x&#x27;, append=True)</span>
+a1.head()</code></pre>
+<div class="md"><h3 id="scenario-total-quantity-and-revenue-per-country-stockcode-month-one-row-per-combination">SCENARIO: "total quantity and revenue per Country, StockCode, Month" (one row per combination)</h3></div>
+<pre><code>summary = df_clean.groupby([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>]).agg(
+    TotalQty=(<span class="st">&#x27;Quantity&#x27;</span>, <span class="st">&#x27;sum&#x27;</span>),               <span class="cm"># NewName=(&#x27;column&#x27;, &#x27;function&#x27;)</span>
+    TotalRevenue=(<span class="st">&#x27;Revenue&#x27;</span>, <span class="st">&#x27;sum&#x27;</span>))            <span class="cm"># functions: sum mean count nunique min max median</span>
+summary = summary.sort_index()                  <span class="cm"># sort ONCE, right after creating</span>
+<span class="cm"># variants: number of invoices -&gt; Orders=(&#x27;InvoiceNo&#x27;, &#x27;nunique&#x27;) ; average price -&gt; AvgPrice=(&#x27;UnitPrice&#x27;, &#x27;mean&#x27;)</span>
+summary.head()</code></pre>
+<div class="md"><h3 id="scenario-show-every-combination-with-0-where-nothing-was-sold">SCENARIO: "show every combination, with 0 where nothing was sold"</h3>
+<p>groupby only creates rows that HAD a sale. from_product makes ALL combinations; reindex puts the data on them.</p></div>
+<pre><code>countries = df_clean[<span class="st">&#x27;Country&#x27;</span>].unique()        <span class="cm"># unique() = the values (nunique() = how many -&gt; WRONG here)</span>
+stockcodes = df_clean[<span class="st">&#x27;StockCode&#x27;</span>].unique()
+months = df_clean[<span class="st">&#x27;Month&#x27;</span>].unique()
+full_idx = pd.MultiIndex.from_product([countries, stockcodes, months],
+                                      names=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])
+summary_full = summary.reindex(full_idx)        <span class="cm"># existing combos keep numbers, missing ones -&gt; NaN</span>
+summary_full = summary_full.fillna(<span class="nu">0</span>)           <span class="cm"># NaN -&gt; 0 = &quot;no sale&quot;</span>
+summary_full = summary_full.sort_index()
+<span class="kw">print</span>(len(summary), <span class="st">&#x27;-&gt;&#x27;</span>, len(summary_full))
+<span class="kw">print</span>(<span class="st">&#x27;combinations with no sale:&#x27;</span>, (summary_full[<span class="st">&#x27;TotalQty&#x27;</span>] == <span class="nu">0</span>).sum())</code></pre>
+<div class="md"><h3 id="scenario-build-an-index-of-specific-country-stockcode-pairs-and-select-them">SCENARIO: "build an index of specific (Country, StockCode) pairs and select them"</h3>
+<p>The summary has 3 levels, the pairs 2 → hide Month with droplevel, compare with isin, select with .loc.</p></div>
+<pre><code><span class="edit">pairs = pd.MultiIndex.from_tuples([(<span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;85123A&#x27;</span>), (<span class="st">&#x27;Germany&#x27;</span>, <span class="st">&#x27;22633&#x27;</span>), (<span class="st">&#x27;Spain&#x27;</span>, <span class="st">&#x27;21730&#x27;</span>),   <span class="cm"># &lt;-- EDIT</span></span>
+                                   (<span class="st">&#x27;EIRE&#x27;</span>, <span class="st">&#x27;22752&#x27;</span>), (<span class="st">&#x27;United Kingdom&#x27;</span>, <span class="st">&#x27;71053&#x27;</span>)],
+                                  names=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>])
+is_my_pair = summary.index.droplevel(<span class="st">&#x27;Month&#x27;</span>).isin(pairs)
+a4 = summary.loc[is_my_pair]
+a4.head()</code></pre>
+<div class="md"><h3 id="other-ways-to-build-a-multiindex">Other ways to build a MultiIndex</h3></div>
+<pre><code>arr_idx = pd.MultiIndex.from_arrays([[<span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;Spain&#x27;</span>], [<span class="st">&#x27;2010-12&#x27;</span>, <span class="st">&#x27;2011-01&#x27;</span>, <span class="st">&#x27;2010-12&#x27;</span>]],
+                                    names=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])                 <span class="cm"># from parallel lists</span>
+pt_multi = df_clean.pivot_table(index=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>], values=<span class="st">&#x27;Revenue&#x27;</span>, aggfunc=<span class="st">&#x27;sum&#x27;</span>)   <span class="cm"># pivot with 2 index cols</span>
+<span class="kw">print</span>(arr_idx)
+pt_multi.head()</code></pre>
+<div class="md"><h2 id="2-2-inspect-a-multiindex">2.2 INSPECT a MultiIndex</h2></div>
+<pre><code><span class="kw">print</span>(summary.index.nlevels)                                  <span class="cm"># 3</span>
+<span class="kw">print</span>(summary.index.names)                                    <span class="cm"># [&#x27;Country&#x27;, &#x27;StockCode&#x27;, &#x27;Month&#x27;]</span>
+<span class="kw">print</span>(summary.index.get_level_values(<span class="st">&#x27;Country&#x27;</span>)[:<span class="nu">5</span>])          <span class="cm"># level values on every row (name or number 0)</span>
+<span class="kw">print</span>(summary.index.levels[<span class="nu">0</span>])                                <span class="cm"># distinct values of level 0</span>
+<span class="kw">print</span>(summary.index.get_level_values(<span class="st">&#x27;Month&#x27;</span>).unique())       <span class="cm"># distinct months</span>
+summary.index.names = [<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>]       <span class="cm"># rename levels (or .set_names([...]) and assign back)</span></code></pre>
+<div class="md"><h2 id="2-3-select-from-a-multiindex">2.3 SELECT from a MultiIndex</h2>
+<p>Shape: <code>table.loc[ ROWS , COLUMNS ]</code>. Levels are given from the LEFT. A level you fix disappears from the result.</p>
+<div class="tbl"><table><tr><th>Want</th><th>Code</th></tr><tr><td>one value of level 1</td><td><code>summary.loc['Germany']</code></td></tr><tr><td>several values of level 1</td><td><code>summary.loc[['France', 'Germany']]</code></td></tr><tr><td>level 1 + level 2</td><td><code>summary.loc[('France', '85123A')]</code></td></tr><tr><td>one exact row</td><td><code>summary.loc[('France', '85123A', '2010-12')]</code></td></tr><tr><td>one value of ANY level by name</td><td><code>summary.xs('2010-12', level='Month')</code></td></tr><tr><td>range / list / all on any level</td><td><code>summary.loc[idx[ L1 , L2 , L3 ], :]</code>, with <code>:</code> = all, <code>'a':'b'</code> = range, <code>['a','b']</code> = list</td></tr><tr><td>condition on a level</td><td><code>summary[summary.index.get_level_values('Month') == '2010-12']</code></td></tr><tr><td>condition on values</td><td><code>summary[summary['TotalRevenue'] &gt; 100]</code></td></tr></table></div></div>
+<pre><code><span class="cm"># SCENARIO: all rows for Germany. Country level disappears (only one value left).</span>
+<span class="kw">print</span>(summary.loc[<span class="st">&#x27;Germany&#x27;</span>].head())</code></pre>
+<pre><code><span class="cm"># SCENARIO: France + product 85123A, every month</span>
+<span class="kw">print</span>(summary.loc[(<span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;85123A&#x27;</span>)])</code></pre>
+<pre><code><span class="cm"># SCENARIO: one cell (France, 85123A, 2010-12, TotalRevenue)</span>
+row = (<span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;85123A&#x27;</span>, <span class="st">&#x27;2010-12&#x27;</span>)
+<span class="kw">if</span> row <span class="kw">in</span> summary.index:                                      <span class="cm"># avoid KeyError if that combination had no sale</span>
+    <span class="kw">print</span>(summary.loc[row, <span class="st">&#x27;TotalRevenue&#x27;</span>])</code></pre>
+<pre><code><span class="cm"># SCENARIO: every country, StockCodes 21730 to 22752, all months, ONE .loc call (needs sorted index)</span>
+<span class="cm">#                     Country   StockCode         Month   columns</span>
+<span class="kw">print</span>(summary.loc[idx[:, <span class="st">&#x27;21730&#x27;</span>:<span class="st">&#x27;22752&#x27;</span>, :], :].head())</code></pre>
+<pre><code><span class="cm"># SCENARIO: variants of IndexSlice</span>
+<span class="kw">print</span>(summary.loc[idx[<span class="st">&#x27;France&#x27;</span>, :, <span class="st">&#x27;2010-12&#x27;</span>], :].head())                 <span class="cm"># one country, one month, all products</span>
+<span class="kw">print</span>(summary.loc[idx[[<span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;Germany&#x27;</span>], :, :], <span class="st">&#x27;TotalRevenue&#x27;</span>].head())   <span class="cm"># 2 countries, one column</span>
+<span class="kw">print</span>(summary.loc[idx[:, [<span class="st">&#x27;21730&#x27;</span>, <span class="st">&#x27;22752&#x27;</span>], <span class="st">&#x27;2011-01&#x27;</span>], :].head())       <span class="cm"># 2 products (list), one month</span>
+<span class="kw">print</span>(summary.loc[idx[:, :, <span class="st">&#x27;2010-12&#x27;</span>:<span class="st">&#x27;2011-01&#x27;</span>], :].head())              <span class="cm"># month range</span></code></pre>
+<pre><code><span class="cm"># SCENARIO: xs = cross-section, pick by level NAME (no reset needed)</span>
+<span class="kw">print</span>(summary.xs(<span class="st">&#x27;2010-12&#x27;</span>, level=<span class="st">&#x27;Month&#x27;</span>).head())                        <span class="cm"># Month dropped (default)</span>
+<span class="kw">print</span>(summary.xs(<span class="st">&#x27;2010-12&#x27;</span>, level=<span class="st">&#x27;Month&#x27;</span>, drop_level=<span class="kw">False</span>).head())      <span class="cm"># Month kept</span>
+<span class="kw">print</span>(summary.xs(<span class="st">&#x27;22633&#x27;</span>, level=<span class="st">&#x27;StockCode&#x27;</span>).head())                      <span class="cm"># one product, every country + month</span>
+<span class="kw">print</span>(summary.xs((<span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;2010-12&#x27;</span>), level=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>]).head())   <span class="cm"># 2 levels at once</span></code></pre>
+<pre><code><span class="cm"># SCENARIO: conditions instead of labels</span>
+is_dec = summary.index.get_level_values(<span class="st">&#x27;Month&#x27;</span>) == <span class="st">&#x27;2010-12&#x27;</span>
+is_big = summary[<span class="st">&#x27;TotalRevenue&#x27;</span>] &gt; <span class="nu">50</span>
+<span class="kw">print</span>(summary[is_dec &amp; is_big].head())
+<span class="kw">print</span>(summary.query(<span class="st">&quot;Country == &#x27;France&#x27; and TotalRevenue &gt; 30&quot;</span>).head())  <span class="cm"># query can use level names</span></code></pre>
+<div class="md"><h2 id="2-4-sorting-the-classic-error-question">2.4 SORTING (the classic error question)</h2>
+<p><strong>SCENARIO:</strong> "shuffle, try to slice, what error, why, fix it"</p></div>
+<pre><code>shuffled = summary.sample(frac=<span class="nu">1</span>, random_state=<span class="nu">1</span>)            <span class="cm"># deliberately unsorted</span>
+<span class="kw">try</span>:
+    shuffled.loc[idx[:, <span class="st">&#x27;21730&#x27;</span>:<span class="st">&#x27;22752&#x27;</span>, :], :]
+<span class="kw">except</span> Exception <span class="kw">as</span> e:
+    <span class="kw">print</span>(type(e).__name__, <span class="st">&#x27;:&#x27;</span>, e)                          <span class="cm"># UnsortedIndexError</span>
+<span class="cm"># Range slicing on a MultiIndex uses binary search, which only works on a sorted (lexsorted) index.</span>
+fixed = shuffled.sort_index()
+<span class="kw">print</span>(fixed.index.is_monotonic_increasing)                   <span class="cm"># True = sorted</span>
+<span class="kw">print</span>(fixed.loc[idx[:, <span class="st">&#x27;21730&#x27;</span>:<span class="st">&#x27;22752&#x27;</span>, :], :].shape)</code></pre>
+<pre><code><span class="cm"># SCENARIO: sort by values (not labels): biggest revenue first, or within each country</span>
+<span class="kw">print</span>(summary.sort_values(<span class="st">&#x27;TotalRevenue&#x27;</span>, ascending=<span class="kw">False</span>).head())
+<span class="kw">print</span>(summary.sort_values([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;TotalRevenue&#x27;</span>], ascending=[<span class="kw">True</span>, <span class="kw">False</span>]).head())   <span class="cm"># level name works in sort_values</span>
+<span class="kw">print</span>(summary.sort_index(level=<span class="st">&#x27;Month&#x27;</span>).head())               <span class="cm"># sort by one level</span></code></pre>
+<div class="md"><h2 id="2-5-manage-the-index">2.5 MANAGE the index</h2>
+<div class="tbl"><table><tr><th>Want</th><th>Code</th></tr><tr><td>all levels → columns</td><td><code>reset_index()</code></td></tr><tr><td>one level → column</td><td><code>reset_index(level='Month')</code></td></tr><tr><td>throw the index away</td><td><code>reset_index(drop=True)</code></td></tr><tr><td>columns → index</td><td><code>set_index([...])</code></td></tr><tr><td>swap 2 levels</td><td><code>swaplevel('Country', 'Month')</code> then <code>sort_index()</code></td></tr><tr><td>any order</td><td><code>reorder_levels(['Month', 'Country', 'StockCode'])</code></td></tr><tr><td>remove a level</td><td><code>droplevel('Month')</code></td></tr><tr><td>rename values in a level</td><td><code>rename(index={'EIRE': 'Ireland'}, level='Country')</code></td></tr></table></div></div>
+<pre><code><span class="cm"># SCENARIO: flatten, add Region from a lookup table, decide index or column</span>
+flat = summary.reset_index()                                 <span class="cm"># Country/StockCode/Month become columns</span>
+region_map = pd.DataFrame({
+<span class="edit">    <span class="st">&#x27;Country&#x27;</span>: [<span class="st">&#x27;United Kingdom&#x27;</span>, <span class="st">&#x27;EIRE&#x27;</span>, <span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;Germany&#x27;</span>, <span class="st">&#x27;Netherlands&#x27;</span>, <span class="st">&#x27;Spain&#x27;</span>],     <span class="cm"># &lt;-- EDIT</span></span>
+    <span class="st">&#x27;Region&#x27;</span>: [<span class="st">&#x27;UK &amp; Ireland&#x27;</span>, <span class="st">&#x27;UK &amp; Ireland&#x27;</span>, <span class="st">&#x27;Continental Europe&#x27;</span>, <span class="st">&#x27;Continental Europe&#x27;</span>,
+               <span class="st">&#x27;Continental Europe&#x27;</span>, <span class="st">&#x27;Continental Europe&#x27;</span>]})
+merged = flat.merge(region_map, on=<span class="st">&#x27;Country&#x27;</span>, how=<span class="st">&#x27;left&#x27;</span>)    <span class="cm"># LEFT JOIN: keep every summary row</span>
+back = merged.set_index([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>]).sort_index()
+<span class="cm"># Region stays a normal column: it depends only on Country, so it adds no new information to the index.</span>
+back.head()</code></pre>
+<pre><code><span class="kw">print</span>(summary.swaplevel(<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>).sort_index().head(<span class="nu">3</span>))
+<span class="kw">print</span>(summary.reorder_levels([<span class="st">&#x27;Month&#x27;</span>, <span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>]).sort_index().head(<span class="nu">3</span>))
+<span class="kw">print</span>(summary.reset_index(level=<span class="st">&#x27;Month&#x27;</span>).head(<span class="nu">3</span>))
+<span class="kw">print</span>(summary.rename(index={<span class="st">&#x27;EIRE&#x27;</span>: <span class="st">&#x27;Ireland&#x27;</span>}, level=<span class="st">&#x27;Country&#x27;</span>).index.get_level_values(<span class="st">&#x27;Country&#x27;</span>).unique())</code></pre>
+<div class="md"><h2 id="2-6-reshape-long-wide">2.6 RESHAPE (long ↔ wide)</h2>
+<div class="tbl"><table><tr><th>Want</th><th>Code</th><th>Opposite</th></tr><tr><td>a level → columns</td><td><code>unstack('Level', fill_value=0)</code></td><td><code>stack()</code></td></tr><tr><td>raw rows → grid with totals</td><td><code>pivot_table(index=, columns=, values=, aggfunc=, margins=True)</code></td><td><code>melt</code></td></tr><tr><td>count table</td><td><code>pd.crosstab(a, b)</code></td><td></td></tr></table></div>
+<p><strong>pivot_table decoder:</strong> labels go on the sides (<code>index</code> = down the left, <code>columns</code> = across the top), numbers go in the middle (<code>values</code> + <code>aggfunc</code>). "of X" / "total X" → values=X ; "per Y" / "by Y" → index or columns.</p></div>
+<pre><code><span class="cm"># SCENARIO: products as columns (wide table of revenue)</span>
+wide = summary[<span class="st">&#x27;TotalRevenue&#x27;</span>].unstack(<span class="st">&#x27;StockCode&#x27;</span>)          <span class="cm"># pick ONE column first -&gt; simple headers</span>
+wide_zero = summary[<span class="st">&#x27;TotalRevenue&#x27;</span>].unstack(<span class="st">&#x27;StockCode&#x27;</span>, fill_value=<span class="nu">0</span>)
+wide.head()</code></pre>
+<pre><code><span class="cm"># SCENARIO: stack back and prove it&#x27;s the same</span>
+long_back = wide.stack()
+long_back = long_back.dropna()                               <span class="cm"># remove the NaN fillers unstack created</span>
+long_back = long_back.reorder_levels([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])   <span class="cm"># stack puts StockCode LAST</span>
+long_back = long_back.sort_index()
+<span class="kw">print</span>(long_back.equals(summary[<span class="st">&#x27;TotalRevenue&#x27;</span>].sort_index()))   <span class="cm"># True</span></code></pre>
+<pre><code><span class="cm"># SCENARIO: straight from df_clean, Country rows, Month columns, with totals</span>
+pt = df_clean.pivot_table(index=<span class="st">&#x27;Country&#x27;</span>, columns=<span class="st">&#x27;Month&#x27;</span>, values=<span class="st">&#x27;Revenue&#x27;</span>, aggfunc=<span class="st">&#x27;sum&#x27;</span>, margins=<span class="kw">True</span>)
+<span class="cm"># margins=True adds an &#x27;All&#x27; row (total per month) and &#x27;All&#x27; column (total per country); bottom-right = grand total.</span>
+<span class="kw">print</span>(pt.loc[<span class="st">&#x27;All&#x27;</span>, <span class="st">&#x27;All&#x27;</span>] == df_clean[<span class="st">&#x27;Revenue&#x27;</span>].sum())
+pt</code></pre>
+<pre><code><span class="cm"># SCENARIO: melt the pivot back to long (one row per Country, Month, Revenue)</span>
+pt_flat = pt.reset_index()
+melted = pt_flat.melt(id_vars=<span class="st">&#x27;Country&#x27;</span>, var_name=<span class="st">&#x27;Month&#x27;</span>, value_name=<span class="st">&#x27;Revenue&#x27;</span>)
+is_total = (melted[<span class="st">&#x27;Country&#x27;</span>] == <span class="st">&#x27;All&#x27;</span>) | (melted[<span class="st">&#x27;Month&#x27;</span>] == <span class="st">&#x27;All&#x27;</span>)
+melted_no_totals = melted[~is_total]                          <span class="cm"># remove the &#x27;All&#x27; rows if asked</span>
+melted.head()</code></pre>
+<pre><code><span class="cm"># SCENARIO: count / sum table with crosstab</span>
+<span class="kw">print</span>(pd.crosstab(df_clean[<span class="st">&#x27;Country&#x27;</span>], df_clean[<span class="st">&#x27;Month&#x27;</span>]))                                   <span class="cm"># number of rows</span>
+<span class="kw">print</span>(pd.crosstab(df_clean[<span class="st">&#x27;Country&#x27;</span>], df_clean[<span class="st">&#x27;Month&#x27;</span>], values=df_clean[<span class="st">&#x27;Revenue&#x27;</span>], aggfunc=<span class="st">&#x27;sum&#x27;</span>).round(<span class="nu">1</span>))</code></pre>
+<div class="md"><h2 id="2-7-multiindex-columns-two-header-rows">2.7 MULTIINDEX COLUMNS (two header rows)</h2>
+<p>Headers become pairs: ('Revenue', 'sum'). <code>axis=1</code> = columns, <code>level=0</code> = top header row, <code>level=1</code> = second row.</p></div>
+<pre><code><span class="cm"># SCENARIO: several calculations per column</span>
+e1 = df_clean.groupby([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>]).agg({<span class="st">&#x27;Revenue&#x27;</span>: [<span class="st">&#x27;sum&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>, <span class="st">&#x27;count&#x27;</span>],
+                                                 <span class="st">&#x27;Quantity&#x27;</span>: [<span class="st">&#x27;sum&#x27;</span>, <span class="st">&#x27;max&#x27;</span>]})
+<span class="kw">print</span>(e1.columns.tolist())                                   <span class="cm"># [(&#x27;Revenue&#x27;,&#x27;sum&#x27;), (&#x27;Revenue&#x27;,&#x27;mean&#x27;), ...]</span>
+e1.head()</code></pre>
+<pre><code><span class="cm"># SCENARIO: get one column two ways</span>
+<span class="kw">print</span>(e1[(<span class="st">&#x27;Revenue&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>)].head())                         <span class="cm"># full pair name</span>
+<span class="kw">print</span>(e1.xs(<span class="st">&#x27;mean&#x27;</span>, axis=<span class="nu">1</span>, level=<span class="nu">1</span>).head())                  <span class="cm"># every column whose 2nd header is &#x27;mean&#x27;</span>
+<span class="kw">print</span>(e1[<span class="st">&#x27;Revenue&#x27;</span>].head())                                   <span class="cm"># everything under &#x27;Revenue&#x27;</span></code></pre>
+<pre><code><span class="cm"># SCENARIO: flatten headers to &#x27;Revenue_sum&#x27; (before CSV / charts)</span>
+e3 = e1.copy()
+e3.columns = [f<span class="st">&#x27;{a}_{b}&#x27;</span> <span class="kw">for</span> a, b <span class="kw">in</span> e3.columns]
+e3.head()</code></pre>
+<pre><code><span class="cm"># SCENARIO: add Country on top too (3 header rows), then pick sum + Germany</span>
+e4 = e1.unstack(<span class="st">&#x27;Country&#x27;</span>)
+<span class="kw">print</span>(e4.columns.nlevels)                                     <span class="cm"># 3: (column, function, country)</span>
+e4.xs((<span class="st">&#x27;sum&#x27;</span>, <span class="st">&#x27;Germany&#x27;</span>), axis=<span class="nu">1</span>, level=[<span class="nu">1</span>, <span class="nu">2</span>])</code></pre>
+<div class="md"><h2 id="2-8-level-wise-analysis-groupby-on-levels">2.8 LEVEL-WISE ANALYSIS (groupby on levels)</h2>
+<p>Use <code>groupby(level=...)</code> when the columns are in the INDEX; <code>groupby([...])</code> when they are normal columns. <strong>agg vs transform:</strong> <code>.sum()</code>/<code>.agg()</code> → one row per group ; <code>.transform('sum')</code> → group value on EVERY row (same length) so you can divide.</p></div>
+<pre><code><span class="cm"># SCENARIO: total per country (collapse product + month) / per country + month</span>
+<span class="kw">print</span>(summary.groupby(level=<span class="st">&#x27;Country&#x27;</span>).sum())
+<span class="kw">print</span>(summary.groupby(level=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>]).sum().head())
+<span class="kw">print</span>(summary.groupby(level=<span class="st">&#x27;Month&#x27;</span>)[<span class="st">&#x27;TotalRevenue&#x27;</span>].mean())                     <span class="cm"># average per month</span></code></pre>
+<pre><code><span class="cm"># SCENARIO: % share of the group (MOST LIKELY QUESTION)</span>
+<span class="cm"># &quot;what % of the country&#x27;s monthly revenue came from each product&quot;</span>
+f3 = summary.copy()
+<span class="edit">groups = f3.groupby(level=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])              <span class="cm"># &lt;-- EDIT the group (who is &quot;its group&quot;?)</span></span>
+f3[<span class="st">&#x27;GroupTotal&#x27;</span>] = groups[<span class="st">&#x27;TotalRevenue&#x27;</span>].transform(<span class="st">&#x27;sum&#x27;</span>)   <span class="cm"># group total written on every row</span>
+f3[<span class="st">&#x27;RevenueShare&#x27;</span>] = f3[<span class="st">&#x27;TotalRevenue&#x27;</span>] / f3[<span class="st">&#x27;GroupTotal&#x27;</span>] * <span class="nu">100</span>
+<span class="kw">print</span>(f3[<span class="st">&#x27;RevenueShare&#x27;</span>].groupby(level=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>]).sum().round(<span class="nu">6</span>).unique())   <span class="cm"># check: every group = 100</span>
+f3.head()
+<span class="cm"># variants: % of the country&#x27;s total (all months) -&gt; groupby(level=&#x27;Country&#x27;)</span>
+<span class="cm">#           % of the month&#x27;s total (all countries) -&gt; groupby(level=&#x27;Month&#x27;)</span>
+<span class="cm">#           difference from group average -&gt; f3[&#x27;TotalRevenue&#x27;] - groups[&#x27;TotalRevenue&#x27;].transform(&#x27;mean&#x27;)</span></code></pre>
+<pre><code><span class="cm"># SCENARIO: best product per country in December (highest share)</span>
+<span class="edit">dec = f3.xs(<span class="st">&#x27;2010-12&#x27;</span>, level=<span class="st">&#x27;Month&#x27;</span>, drop_level=<span class="kw">False</span>)      <span class="cm"># &lt;-- EDIT month</span></span>
+best = dec.groupby(level=<span class="st">&#x27;Country&#x27;</span>)[<span class="st">&#x27;RevenueShare&#x27;</span>].idxmax() <span class="cm"># idxmax = the LABEL of the max (max = the value)</span>
+<span class="kw">print</span>(best)
+dec.loc[best.tolist(), [<span class="st">&#x27;TotalRevenue&#x27;</span>, <span class="st">&#x27;RevenueShare&#x27;</span>]]</code></pre>
+<pre><code><span class="cm"># SCENARIO: top 2 products per country (by revenue)</span>
+by_rev = summary.sort_values(<span class="st">&#x27;TotalRevenue&#x27;</span>, ascending=<span class="kw">False</span>)
+top2_each = by_rev.groupby(level=<span class="st">&#x27;Country&#x27;</span>).head(<span class="nu">2</span>)          <span class="cm"># first 2 rows of each country</span>
+top2_each.sort_index()</code></pre>
+<pre><code><span class="cm"># SCENARIO: rank within each country + month (1 = best)</span>
+f3[<span class="st">&#x27;Rank&#x27;</span>] = f3.groupby(level=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])[<span class="st">&#x27;TotalRevenue&#x27;</span>].rank(ascending=<span class="kw">False</span>, method=<span class="st">&#x27;min&#x27;</span>)
+f3.head()</code></pre>
+<pre><code><span class="cm"># SCENARIO: change from the previous month / running total, per country</span>
+cm = summary.groupby(level=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])[<span class="st">&#x27;TotalRevenue&#x27;</span>].sum().to_frame()
+cm[<span class="st">&#x27;Change&#x27;</span>] = cm.groupby(level=<span class="st">&#x27;Country&#x27;</span>)[<span class="st">&#x27;TotalRevenue&#x27;</span>].diff()            <span class="cm"># this month - previous month</span>
+cm[<span class="st">&#x27;RunningTotal&#x27;</span>] = cm.groupby(level=<span class="st">&#x27;Country&#x27;</span>)[<span class="st">&#x27;TotalRevenue&#x27;</span>].cumsum()
+cm[<span class="st">&#x27;PrevMonth&#x27;</span>] = cm.groupby(level=<span class="st">&#x27;Country&#x27;</span>)[<span class="st">&#x27;TotalRevenue&#x27;</span>].shift(<span class="nu">1</span>)
+cm[<span class="st">&#x27;PctChange&#x27;</span>] = ((cm[<span class="st">&#x27;TotalRevenue&#x27;</span>] - cm[<span class="st">&#x27;PrevMonth&#x27;</span>]) / cm[<span class="st">&#x27;PrevMonth&#x27;</span>] * <span class="nu">100</span>).round(<span class="nu">1</span>)
+cm.head(<span class="nu">6</span>)</code></pre>
+<div class="md"><h2 id="2-9-combined-questions-task-g-style-filter-find-top-n-pivot-select">2.9 COMBINED questions (Task G style): filter → find top N → pivot / select</h2></div>
+<pre><code><span class="cm"># SCENARIO: tidy long table (Country, Month, StockCode, TotalRevenue, RevenueShare)</span>
+tidy = f3.reset_index()
+tidy = tidy[[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;TotalRevenue&#x27;</span>, <span class="st">&#x27;RevenueShare&#x27;</span>]]
+tidy.head()</code></pre>
+<pre><code><span class="cm"># SCENARIO: wide table, Country on top, Dec_2010/Jan_2011 underneath, top-5 products</span>
+<span class="edit">is_two_months = df_clean[<span class="st">&#x27;Month&#x27;</span>].isin([<span class="st">&#x27;2010-12&#x27;</span>, <span class="st">&#x27;2011-01&#x27;</span>])          <span class="cm"># &lt;-- EDIT months</span></span>
+two = df_clean[is_two_months]
+product_totals = two.groupby(<span class="st">&#x27;StockCode&#x27;</span>)[<span class="st">&#x27;Revenue&#x27;</span>].sum()
+<span class="edit">top5 = product_totals.nlargest(<span class="nu">5</span>).index                                 <span class="cm"># &lt;-- EDIT N</span></span>
+is_top5 = two[<span class="st">&#x27;StockCode&#x27;</span>].isin(top5)
+top_rows = two[is_top5]
+g2 = top_rows.pivot_table(index=<span class="st">&#x27;StockCode&#x27;</span>, columns=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>],
+                          values=<span class="st">&#x27;Revenue&#x27;</span>, aggfunc=<span class="st">&#x27;sum&#x27;</span>, fill_value=<span class="nu">0</span>)
+g2 = g2.rename(columns={<span class="st">&#x27;2010-12&#x27;</span>: <span class="st">&#x27;Dec_2010&#x27;</span>, <span class="st">&#x27;2011-01&#x27;</span>: <span class="st">&#x27;Jan_2011&#x27;</span>}, level=<span class="st">&#x27;Month&#x27;</span>)
+g2</code></pre>
+<pre><code><span class="cm"># SCENARIO: one IndexSlice call, Dec + Jan rows, only the top 2 countries</span>
+country_totals = summary.groupby(level=<span class="st">&#x27;Country&#x27;</span>)[<span class="st">&#x27;TotalRevenue&#x27;</span>].sum()
+top2 = country_totals.nlargest(<span class="nu">2</span>).index.tolist()
+<span class="kw">print</span>(top2)
+g3 = summary.loc[idx[top2, :, [<span class="st">&#x27;2010-12&#x27;</span>, <span class="st">&#x27;2011-01&#x27;</span>]], :]
+g3.head()</code></pre>
+<div class="md"><h2 id="2-10-quick-variants-table-change-one-thing">2.10 Quick variants table (change one thing)</h2>
+<div class="tbl"><table><tr><th>Question changes to…</th><th>Change</th></tr><tr><td>quantity instead of revenue</td><td><code>'TotalQty'</code> / <code>'Quantity'</code></td></tr><tr><td>average instead of total</td><td><code>'mean'</code> / <code>.mean()</code> / <code>transform('mean')</code></td></tr><tr><td>number of orders</td><td><code>('InvoiceNo', 'nunique')</code></td></tr><tr><td>top 3 instead of 5</td><td><code>nlargest(3)</code> / <code>.head(3)</code></td></tr><tr><td>one month only</td><td><code>xs('2011-01', level='Month')</code> or <code>isin(['2011-01'])</code></td></tr><tr><td>2 levels instead of 3</td><td>shorter list in <code>groupby</code> / <code>from_product</code> / <code>idx[...]</code></td></tr><tr><td>lowest instead of highest</td><td><code>idxmin()</code> / <code>nsmallest()</code> / <code>ascending=True</code></td></tr><tr><td>zeros instead of NaN</td><td><code>fill_value=0</code> (unstack / pivot_table) or <code>.fillna(0)</code></td></tr><tr><td>save the result</td><td><code>result.reset_index().to_csv('result.csv', index=False)</code></td></tr></table></div></div>
+<div class="md"><h2 id="2-11-error-message-fix">2.11 ERROR: message → fix</h2>
+<div class="tbl"><table><tr><th>ERROR: message</th><th>Cause</th><th>Fix</th></tr><tr><td><code>KeyError: 'Qunatity'</code></td><td>column name misspelled / spaces</td><td><code>print(df.columns.tolist())</code>, use Tab to autocomplete</td></tr><tr><td><code>KeyError</code> on <code>.loc[('France','X')]</code></td><td>that combination doesn't exist</td><td>check <code>('France','X') in summary.index</code></td></tr><tr><td><code>UnsortedIndexError</code> / <code>PerformanceWarning</code></td><td>index not sorted</td><td><code>summary = summary.sort_index()</code></td></tr><tr><td><code>TypeError: Input must be a list / sequence of iterables</code></td><td>gave <code>nunique()</code> (numbers) to from_product</td><td>use <code>unique()</code></td></tr><tr><td><code>AttributeError: 'DataFrame' object has no attribute 'set_names'</code></td><td>set_names is on the index</td><td><code>summary.index = summary.index.set_names([...])</code></td></tr><tr><td><code>AttributeError: ... has no attribute 'from_products'</code></td><td>typo</td><td><code>from_product</code></td></tr><tr><td><code>&lt;bound method ...&gt;</code> printed</td><td>forgot <code>()</code></td><td><code>.unique()</code>, <code>.sum()</code></td></tr><tr><td><code>TypeError: '&gt;' not supported between str and int</code></td><td>wrote <code>'Quantity' &gt; 0</code></td><td><code>df['Quantity'] &gt; 0</code></td></tr><tr><td><code>ValueError: truth value of a Series is ambiguous</code></td><td>used <code>and</code> / <code>or</code></td><td>use <code>&amp;</code> / <code>|</code> with brackets</td></tr><tr><td><code>SettingWithCopyWarning</code></td><td>changed a filtered table</td><td>add <code>.copy()</code> after the filter</td></tr><tr><td><code>ValueError: All arrays must be of the same length</code></td><td>lists in <code>pd.DataFrame({...})</code> differ</td><td>make every list the same length</td></tr><tr><td><code>AssertionError ... new_levels</code></td><td><code>.loc[pairs]</code> with 2-level pairs on a 3-level index</td><td><code>summary.loc[summary.index.droplevel('Month').isin(pairs)]</code></td></tr><tr><td><code>UnicodeDecodeError</code></td><td>file encoding</td><td><code>encoding='ISO-8859-1'</code></td></tr></table></div></div>
+<div class="md"><h2 id="2-12-theory-answers-write-as-comments">2.12 THEORY answers (write as # comments)</h2>
+<ul><li><strong>Why sort before slicing?</strong> MultiIndex slicing uses binary search on a lexsorted index; unsorted → <code>UnsortedIndexError</code>. Check with <code>.index.is_monotonic_increasing</code>.</li><li><strong>What happened to Country in <code>.loc['Germany']</code>?</strong> It was dropped because only one value remained.</li><li><strong>xs vs loc?</strong> <code>loc</code> selects from the left (first level first); <code>xs</code> picks a value of any level by name.</li><li><strong>margins=True?</strong> Adds an <code>All</code> row and column of totals; bottom-right = grand total.</li><li><strong>Why from_product + reindex?</strong> groupby skips combinations with no sale; this makes them appear as explicit 0.</li><li><strong>transform vs agg?</strong> agg returns one row per group; transform returns the group value on every original row (same length), so each row can be divided by its group total.</li><li><strong>Region in index or column?</strong> Column: it depends only on Country, so it adds no uniqueness.</li><li><strong>unstack vs pivot_table?</strong> unstack reshapes an existing index; pivot_table groups + aggregates raw rows in one step.</li><li><strong>stack vs melt?</strong> stack works on index/columns levels; melt turns columns into rows of a flat table.</li><li><strong>Why reset_index before merge / CSV?</strong> merge needs keys as columns; CSV writers and charts expect flat columns.</li><li><strong>Why .copy()?</strong> Makes an independent DataFrame so adding columns doesn't touch the original (no SettingWithCopyWarning).</li></ul></div>
+<div class="md"><h1 id="part-3-json-lab-6-from-a-downloaded-json-file">PART 3: JSON (Lab 6), from a downloaded .json file</h1>
+<h2 id="3-0-decoder">3.0 DECODER</h2>
+<div class="tbl"><table><tr><th>The question says…</th><th>Code</th></tr><tr><td>"load / read the JSON file"</td><td><code>with open('f.json', encoding='utf-8') as f: data = json.load(f)</code></td></tr><tr><td>"top-level keys", "describe the structure"</td><td><code>for key, value in data.items():</code></td></tr><tr><td>"type of the value"</td><td><code>type(value).__name__</code></td></tr><tr><td>"if it is a list: length / first element"</td><td><code>isinstance(value, list)</code>, <code>len(value)</code>, <code>value[0]</code></td></tr><tr><td>"recursive", "all keys at any depth"</td><td><code>extract_all_keys</code> (3 cases)</td></tr><tr><td>"flatten", "DataFrame from nested JSON", "columns like location_city"</td><td><code>pd.json_normalize(data['results'], sep='_')</code></td></tr><tr><td>"must not crash if a column is missing"</td><td><code>cols = [c for c in wanted if c in df.columns]</code></td></tr><tr><td>"new column … formula … round 2"</td><td><code>df['new'] = (...).round(2)</code></td></tr><tr><td>"meet ALL criteria"</td><td>conditions joined with <code>&amp;</code></td></tr><tr><td>"is either A or B"</td><td><code>.isin(['A', 'B'])</code></td></tr><tr><td>"summary per category"</td><td><code>groupby('category').agg(...)</code></td></tr><tr><td>"one row per review / inner item"</td><td><code>json_normalize(..., record_path='reviews', meta=['id', 'title'])</code></td></tr><tr><td>"save"</td><td><code>to_csv('name.csv', index=False)</code></td></tr></table></div>
+<p><strong>3 shapes:</strong> <code>{...}</code> = dict (go in with <code>['key']</code> / <code>.items()</code>), <code>[...]</code> = list (go in with <code>[0]</code> / <code>for</code>), anything else = value (stop). <strong>Where the data is:</strong> randomuser → <code>data['results']</code> ; dummyjson → <code>data['products']</code>. <strong>File:</strong> upload the .json into the notebook's folder (Jupyter → Upload → blue Upload button), then use just the name.</p></div>
+<div class="md"><h2 id="3-1-scenario-load-the-file-error-instead-of-crash-describe-top-level-keys">3.1 SCENARIO: load the file, error instead of crash, describe top-level keys</h2></div>
+<pre><code><span class="edit">file_name = <span class="st">&#x27;users.json&#x27;</span>                               <span class="cm"># &lt;-- EDIT file name</span></span>
+<span class="kw">try</span>:
+    <span class="kw">with</span> open(file_name, encoding=<span class="st">&#x27;utf-8&#x27;</span>) <span class="kw">as</span> f:
+        data = json.load(f)                            <span class="cm"># JSON text -&gt; Python dict</span>
+    <span class="kw">print</span>(<span class="st">&#x27;Loaded&#x27;</span>, file_name)
+<span class="kw">except</span> FileNotFoundError:
+    <span class="kw">print</span>(<span class="st">&#x27;Error: file not found:&#x27;</span>, file_name)
+    data = {}
+<span class="kw">except</span> json.JSONDecodeError:
+    <span class="kw">print</span>(<span class="st">&#x27;Error: not valid JSON&#x27;</span>)
+    data = {}
+
+<span class="kw">def</span> describe_keys(obj):
+    <span class="kw">for</span> key, value <span class="kw">in</span> obj.items():
+        <span class="kw">print</span>(key, <span class="st">&#x27;-&gt;&#x27;</span>, type(value).__name__)
+        <span class="kw">if</span> isinstance(value, list):
+            <span class="kw">print</span>(<span class="st">&#x27;    length:&#x27;</span>, len(value))
+            <span class="kw">if</span> len(value) &gt; <span class="nu">0</span>:
+                <span class="kw">print</span>(<span class="st">&#x27;    first element type:&#x27;</span>, type(value[<span class="nu">0</span>]).__name__)
+
+describe_keys(data)</code></pre>
+<div class="md"><p><strong>If the question says "GET request … check status_code"</strong> (falls back to the file with no internet):</p>
+<pre><code><span class="kw">import</span> requests
+<span class="kw">try</span>:
+    response = requests.get(<span class="st">&#x27;https://randomuser.me/api/?results=10&#x27;</span>, timeout=<span class="nu">10</span>)
+    <span class="kw">if</span> response.status_code == <span class="nu">200</span>:
+        data = response.json()
+    <span class="kw">else</span>:
+        <span class="kw">print</span>(<span class="st">&#x27;Request failed with status&#x27;</span>, response.status_code)
+<span class="kw">except</span> Exception <span class="kw">as</span> e:
+    <span class="kw">print</span>(<span class="st">&#x27;No connection:&#x27;</span>, e, <span class="st">&#x27;-&gt; using the local file&#x27;</span>)
+    <span class="kw">with</span> open(<span class="st">&#x27;users.json&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>) <span class="kw">as</span> f:
+        data = json.load(f)</code></pre></div>
+<div class="md"><h2 id="3-2-scenario-recursive-function-every-unique-key-at-any-depth">3.2 SCENARIO: recursive function, every unique key at any depth</h2>
+<p><strong>3 cases:</strong> dict → add every key + go inside every value · list → go inside every item · anything else → nothing.</p></div>
+<pre><code><span class="kw">def</span> extract_all_keys(obj):
+    keys = set()
+    <span class="kw">if</span> isinstance(obj, dict):
+        <span class="kw">for</span> k, v <span class="kw">in</span> obj.items():
+            keys.add(k)
+            keys.update(extract_all_keys(v))
+    <span class="kw">elif</span> isinstance(obj, list):
+        <span class="kw">for</span> item <span class="kw">in</span> obj:
+            keys.update(extract_all_keys(item))
+    <span class="kw">return</span> keys
+
+all_keys = extract_all_keys(data)
+<span class="kw">print</span>(len(all_keys))
+<span class="kw">print</span>(sorted(all_keys))</code></pre>
+<pre><code><span class="cm"># SCENARIO variants: every value of one key / depth / full paths</span>
+<span class="kw">def</span> find_values(obj, target):
+    found = []
+    <span class="kw">if</span> isinstance(obj, dict):
+        <span class="kw">for</span> k, v <span class="kw">in</span> obj.items():
+            <span class="kw">if</span> k == target:
+                found.append(v)
+            found.extend(find_values(v, target))
+    <span class="kw">elif</span> isinstance(obj, list):
+        <span class="kw">for</span> item <span class="kw">in</span> obj:
+            found.extend(find_values(item, target))
+    <span class="kw">return</span> found
+
+<span class="kw">def</span> max_depth(obj):
+    <span class="kw">if</span> isinstance(obj, dict):
+        <span class="kw">return</span> <span class="nu">1</span> + max([max_depth(v) <span class="kw">for</span> v <span class="kw">in</span> obj.values()], default=<span class="nu">0</span>)
+    <span class="kw">if</span> isinstance(obj, list):
+        <span class="kw">return</span> <span class="nu">1</span> + max([max_depth(v) <span class="kw">for</span> v <span class="kw">in</span> obj], default=<span class="nu">0</span>)
+    <span class="kw">return</span> <span class="nu">0</span>
+
+<span class="kw">def</span> extract_paths(obj, prefix=<span class="st">&#x27;&#x27;</span>):
+    paths = set()
+    <span class="kw">if</span> isinstance(obj, dict):
+        <span class="kw">for</span> k, v <span class="kw">in</span> obj.items():
+            path = f<span class="st">&#x27;{prefix}.{k}&#x27;</span> <span class="kw">if</span> prefix <span class="kw">else</span> k
+            paths.add(path)
+            paths.update(extract_paths(v, path))
+    <span class="kw">elif</span> isinstance(obj, list):
+        <span class="kw">for</span> item <span class="kw">in</span> obj:
+            paths.update(extract_paths(item, prefix))
+    <span class="kw">return</span> paths
+
+<span class="kw">print</span>(find_values(data, <span class="st">&#x27;username&#x27;</span>))
+<span class="kw">print</span>(max_depth(data))
+<span class="kw">print</span>(sorted(extract_paths(data))[:<span class="nu">8</span>])</code></pre>
+<div class="md"><h2 id="3-3-scenario-flatten-users-print-shape-columns-head-safe-contact-columns">3.3 SCENARIO: flatten users, print shape/columns/head, safe contact columns</h2></div>
+<pre><code><span class="edit">df_users = pd.json_normalize(data[<span class="st">&#x27;results&#x27;</span>], sep=<span class="st">&#x27;_&#x27;</span>)      <span class="cm"># &lt;-- EDIT list key</span></span>
+<span class="kw">print</span>(df_users.shape)
+<span class="kw">print</span>(df_users.columns.tolist())
+df_users.head()</code></pre>
+<pre><code><span class="edit">wanted = [<span class="st">&#x27;name_first&#x27;</span>, <span class="st">&#x27;name_last&#x27;</span>, <span class="st">&#x27;email&#x27;</span>, <span class="st">&#x27;phone&#x27;</span>, <span class="st">&#x27;location_city&#x27;</span>, <span class="st">&#x27;location_country&#x27;</span>]   <span class="cm"># &lt;-- EDIT</span></span>
+cols = [c <span class="kw">for</span> c <span class="kw">in</span> wanted <span class="kw">if</span> c <span class="kw">in</span> df_users.columns]         <span class="cm"># only the columns that exist</span>
+missing = [c <span class="kw">for</span> c <span class="kw">in</span> wanted <span class="kw">if</span> c <span class="kw">not</span> <span class="kw">in</span> df_users.columns]
+<span class="kw">print</span>(<span class="st">&#x27;missing (skipped):&#x27;</span>, missing)
+contacts = df_users[cols]
+contacts</code></pre>
+<pre><code><span class="cm"># SCENARIO variants on users</span>
+df_users[<span class="st">&#x27;full_name&#x27;</span>] = df_users[<span class="st">&#x27;name_first&#x27;</span>] + <span class="st">&#x27; &#x27;</span> + df_users[<span class="st">&#x27;name_last&#x27;</span>]
+older = df_users[df_users[<span class="st">&#x27;dob_age&#x27;</span>] &gt; <span class="nu">30</span>]
+<span class="kw">print</span>(older[[<span class="st">&#x27;full_name&#x27;</span>, <span class="st">&#x27;dob_age&#x27;</span>]])
+<span class="kw">print</span>(df_users.groupby(<span class="st">&#x27;location_country&#x27;</span>)[<span class="st">&#x27;dob_age&#x27;</span>].mean())
+<span class="kw">print</span>(df_users[<span class="st">&#x27;gender&#x27;</span>].value_counts())
+contacts.to_csv(<span class="st">&#x27;contacts.csv&#x27;</span>, index=<span class="kw">False</span>)</code></pre>
+<div class="md"><h2 id="3-4-scenario-products-discounted-price-filter-on-all-criteria-summary-export">3.4 SCENARIO: products: discounted price, filter on ALL criteria, summary, export</h2></div>
+<pre><code><span class="edit"><span class="kw">with</span> open(<span class="st">&#x27;products.json&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>) <span class="kw">as</span> f:          <span class="cm"># &lt;-- EDIT file name</span></span>
+    pdata = json.load(f)
+prod = pd.json_normalize(pdata[<span class="st">&#x27;products&#x27;</span>], sep=<span class="st">&#x27;_&#x27;</span>)
+prod[<span class="st">&#x27;discounted_price&#x27;</span>] = (prod[<span class="st">&#x27;price&#x27;</span>] * (<span class="nu">1</span> - prod[<span class="st">&#x27;discountPercentage&#x27;</span>] / <span class="nu">100</span>)).round(<span class="nu">2</span>)
+
+<span class="edit">is_right_category = prod[<span class="st">&#x27;category&#x27;</span>].isin([<span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;smartphones&#x27;</span>])   <span class="cm"># &lt;-- EDIT</span></span>
+<span class="edit">is_high_rating = prod[<span class="st">&#x27;rating&#x27;</span>] &gt;= <span class="nu">4.5</span>                                  <span class="cm"># &lt;-- EDIT</span></span>
+<span class="edit">is_in_stock = prod[<span class="st">&#x27;stock&#x27;</span>] &gt; <span class="nu">0</span>                                         <span class="cm"># &lt;-- EDIT</span></span>
+filtered = prod[is_right_category &amp; is_high_rating &amp; is_in_stock]
+
+category_summary = prod.groupby(<span class="st">&#x27;category&#x27;</span>).agg(
+    Products=(<span class="st">&#x27;id&#x27;</span>, <span class="st">&#x27;count&#x27;</span>),
+    AvgPrice=(<span class="st">&#x27;price&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>),
+    AvgDiscountedPrice=(<span class="st">&#x27;discounted_price&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>),
+    AvgRating=(<span class="st">&#x27;rating&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>),
+    TotalStock=(<span class="st">&#x27;stock&#x27;</span>, <span class="st">&#x27;sum&#x27;</span>)).round(<span class="nu">2</span>).reset_index()
+
+filtered.to_csv(<span class="st">&#x27;filtered_products.csv&#x27;</span>, index=<span class="kw">False</span>)
+category_summary.to_csv(<span class="st">&#x27;category_summary.csv&#x27;</span>, index=<span class="kw">False</span>)
+<span class="kw">print</span>(filtered[[<span class="st">&#x27;title&#x27;</span>, <span class="st">&#x27;category&#x27;</span>, <span class="st">&#x27;price&#x27;</span>, <span class="st">&#x27;discounted_price&#x27;</span>, <span class="st">&#x27;rating&#x27;</span>, <span class="st">&#x27;stock&#x27;</span>]])
+category_summary</code></pre>
+<div class="md"><h2 id="3-5-scenario-one-row-per-review-one-row-per-tag-lists-inside-each-record">3.5 SCENARIO: one row per review / one row per tag (lists inside each record)</h2></div>
+<pre><code>reviews = pd.json_normalize(pdata[<span class="st">&#x27;products&#x27;</span>], record_path=<span class="st">&#x27;reviews&#x27;</span>, meta=[<span class="st">&#x27;id&#x27;</span>, <span class="st">&#x27;title&#x27;</span>])
+<span class="kw">print</span>(reviews)
+<span class="kw">print</span>(reviews.groupby(<span class="st">&#x27;title&#x27;</span>)[<span class="st">&#x27;rating&#x27;</span>].mean())
+
+tags = prod[[<span class="st">&#x27;title&#x27;</span>, <span class="st">&#x27;tags&#x27;</span>]].explode(<span class="st">&#x27;tags&#x27;</span>)               <span class="cm"># list column -&gt; one row per item</span>
+<span class="kw">print</span>(tags)</code></pre></main></body></html>

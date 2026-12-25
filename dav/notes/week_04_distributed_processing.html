@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 07 — Distributed Data Processing · DAV Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622;
+    --bg-2:#0e1c2b;
+    --surface:#122536;
+    --surface-2:#173049;
+    --line:#24435f;
+    --text:#e9eef2;
+    --text-dim:#8fa4b5;
+    --teal:#4fb8ae;
+    --teal-dim:#2c5c58;
+    --bronze:#b3814b;
+    --silver:#b9c3cb;
+    --gold:#d9a441;
+    --danger:#e0685a;
+    --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 90px;}
+  h1,h2,h3,h4{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+
+  /* Masthead */
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--bg);background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));
+    padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap;
+  }
+  .brand h1{font-size:28px;line-height:1.2;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:4px;max-width:640px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:28px 0;opacity:.55;}
+  .crumbs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px;letter-spacing:.02em;}
+  .crumbs a{color:var(--teal);text-decoration:none;}
+  .crumbs a:hover{text-decoration:underline;}
+
+  /* Table of contents */
+  .toc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:16px 20px;margin-bottom:8px;}
+  .toc h4{font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-weight:500;letter-spacing:.04em;margin-bottom:10px;}
+  .toc ol{margin:0;padding-left:20px;color:var(--text-dim);font-size:14.5px;}
+  .toc li{margin:5px 0;}
+  .toc a{color:var(--text);text-decoration:none;}
+  .toc a:hover{color:var(--teal);}
+
+  /* Section shells */
+  section.block{margin-top:44px;scroll-margin-top:18px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--bg);
+    background:var(--teal);padding:3px 8px;border-radius:3px;font-weight:600;
+  }
+  .sec-head h2{font-size:23px;}
+  .sec-head .sub{color:var(--text-dim);font-size:13.5px;width:100%;margin-top:2px;}
+  .block h3{font-size:19px;margin:30px 0 10px;color:var(--text);}
+  .block h4{font-size:15.5px;margin:20px 0 8px;color:var(--teal);}
+  .block p{font-size:15px;color:#cfdae3;margin:10px 0;}
+  .block ul,.block ol{font-size:15px;color:#cfdae3;padding-left:22px;margin:10px 0;}
+  .block li{margin:6px 0;}
+  .block strong{color:var(--text);}
+  .block em{color:var(--silver);font-style:italic;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:3px;color:#a8e0d8;}
+
+  /* Callouts */
+  .callout{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--surface);
+    border-radius:var(--radius);padding:14px 18px;margin:18px 0;font-size:14.5px;color:#cfdae3;}
+  .callout .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;
+    color:var(--teal);margin-bottom:6px;font-weight:600;}
+  .callout p{margin:6px 0;font-size:14.5px;}
+  .callout.exam{border-left-color:var(--gold);}
+  .callout.exam .lbl{color:var(--gold);}
+  .callout.trap{border-left-color:var(--danger);}
+  .callout.trap .lbl{color:var(--danger);}
+  .callout.key{border-left-color:var(--success);}
+  .callout.key .lbl{color:var(--success);}
+
+  /* Concept cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;border-top:3px solid var(--teal);}
+  .card.bronze{border-top-color:var(--bronze);}
+  .card.silver{border-top-color:var(--silver);}
+  .card.gold{border-top-color:var(--gold);}
+  .card h4{margin:0 0 6px;font-size:16px;color:var(--text);font-family:'Source Serif 4',Georgia,serif;}
+  .card p{margin:0;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:.05em;display:block;margin-bottom:8px;}
+
+  /* Tables */
+  .tbl-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;min-width:460px;}
+  table.breakdown th,table.breakdown td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.breakdown thead th{color:var(--text-dim);font-weight:600;font-size:12px;background:var(--bg-2);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;text-transform:uppercase;}
+  table.breakdown tbody tr:last-child td{border-bottom:none;}
+  table.breakdown tbody tr:nth-child(even){background:rgba(23,48,73,0.35);}
+  table.breakdown td strong{color:var(--text);}
+
+  /* Diagrams */
+  pre.diagram{
+    background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--silver);
+    border-radius:var(--radius);padding:16px 18px;overflow-x:auto;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;color:#b7cbd8;margin:18px 0;
+  }
+  .svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:18px 0;overflow-x:auto;}
+  .svg-wrap svg{display:block;width:100%;height:auto;min-width:430px;}
+  .fig-cap{font-size:12.5px;color:var(--text-dim);margin-top:8px;font-style:italic;}
+
+  /* Code blocks */
+  .code-block{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);}
+  .code-block .code-head{
+    background:var(--surface-2);padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--text-dim);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .code-block .code-head .lang{color:var(--gold);font-weight:600;}
+  .code-block pre{margin:0;padding:15px 18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;
+    font-size:12.8px;line-height:1.62;color:#d6e3ec;}
+  .code-block pre .c{color:#6f8a9c;font-style:italic;}
+  .code-block pre .k{color:#d9a441;}
+  .code-block pre .s{color:#7fd3a4;}
+  .code-block pre .f{color:#6fc9de;}
+  .code-block pre .n{color:#e0968a;}
+  .code-note{font-size:13.5px;color:var(--text-dim);margin:-8px 0 18px;padding-left:12px;border-left:2px solid var(--line);}
+
+  /* Line-by-line breakdown */
+  ol.linebreak{list-style:none;padding-left:0;}
+  ol.linebreak li{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;margin:8px 0;font-size:14px;color:#cfdae3;
+  }
+  ol.linebreak li code{background:var(--bg);}
+
+  /* Flashcards */
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0;}
+  .fcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;min-height:126px;display:flex;flex-direction:column;justify-content:center;
+    transition:border-color .12s ease, transform .12s ease, background .12s ease;position:relative;
+  }
+  .fcard:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+  .fcard .fq{font-size:15px;font-weight:600;line-height:1.45;padding-right:36px;}
+  .fcard .fa{font-size:14px;color:#bfeee4;line-height:1.5;}
+  .fcard .fa .term{color:var(--success);font-family:'IBM Plex Mono',monospace;font-size:12px;display:block;margin-bottom:6px;letter-spacing:.03em;}
+  .fcard .flip-hint{position:absolute;top:10px;right:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.65;}
+  .fcard.flipped{background:var(--surface-2);border-color:var(--teal-dim);}
+  .flash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+
+  /* Quiz */
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px;}
+  .q-text{font-size:16px;line-height:1.5;margin-bottom:16px;font-weight:600;}
+  .q-text .qn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option{
+    display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);font-size:14.5px;color:#cfdae3;
+    transition:border-color .1s ease, background .1s ease;
+  }
+  .option:hover{border-color:var(--teal-dim);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option.disabled{cursor:default;}
+  .feedback{margin-top:16px;padding:13px 16px;border-radius:var(--radius);font-size:14px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:120px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;
+    border:1px solid var(--line);color:var(--text-dim);letter-spacing:.02em;display:inline-block;
+  }
+  .badge.t{border-color:var(--teal-dim);color:var(--teal);}
+  .badge.g{border-color:var(--bronze);color:#e0be8b;}
+  .badge.d{border-color:rgba(224,104,90,.5);color:var(--danger);}
+
+  /* Collapsible answer keys */
+  .qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;}
+  .qa > .qa-q{
+    padding:15px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;
+    font-size:15px;font-weight:600;line-height:1.5;background:var(--surface);
+    transition:background .12s ease;
+  }
+  .qa > .qa-q:hover{background:var(--surface-2);}
+  .qa > .qa-q .chev{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:13px;flex:0 0 auto;transition:transform .15s ease;margin-top:2px;}
+  .qa.open > .qa-q .chev{transform:rotate(90deg);}
+  .qa > .qa-q .marks{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:400;flex:0 0 auto;
+  }
+  .qa-a{display:none;padding:2px 18px 18px;border-top:1px solid var(--line);background:var(--bg-2);}
+  .qa.open .qa-a{display:block;}
+  .qa-a .model{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--success);
+    margin:14px 0 8px;font-weight:600;
+  }
+  .qa-a p,.qa-a li{font-size:14.5px;color:#cfdae3;}
+  .qa-a h4{font-size:15px;margin:16px 0 6px;color:var(--teal);}
+
+  /* Buttons */
+  button.primary{
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;
+    font-weight:700;font-size:14px;padding:10px 18px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    font-size:13px;padding:8px 15px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+
+  /* Score box */
+  .score-block{display:flex;align-items:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+  .score-circle{
+    width:104px;height:104px;border-radius:50%;flex:0 0 104px;
+    background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-circle .inner{width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;}
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.03em;}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;}
+  .score-meta strong{color:var(--text);}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--text-dim);font-size:12.5px;text-align:center;line-height:1.7;}
+  footer a{color:var(--teal);text-decoration:none;}
+
+  .totop{position:fixed;right:18px;bottom:18px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s ease;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);border-radius:var(--radius);
+    padding:8px 13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .totop.show{opacity:1;pointer-events:auto;}
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 80px;}
+    .brand h1{font-size:23px;}
+    .sec-head h2{font-size:20px;}
+    .code-block pre{font-size:12px;}
+  }
+  @media print{
+    body{background:#fff;color:#000;}
+    .qa-a{display:block !important;}
+    .totop{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="DAV_00_Index.html">DAV Study Hub</a> &nbsp;/&nbsp; Module 07 &nbsp;/&nbsp; Week 4</div>
+
+<div class="brand"><span class="mark">MODULE 07</span><h1>Distributed Data Processing</h1></div>
+<p class="tagline">MapReduce, distributed file systems, DAGs, Hadoop and the paradigm shift from single machine to cluster &mdash; then a close look at Spark&rsquo;s design philosophy, unified stack and distributed execution architecture.</p>
+
+<div class="divider"></div>
+
+<div class="toc">
+  <h4>IN THIS MODULE</h4>
+  <ol>
+    <li><a href="#s1">Core conceptual notes</a> &mdash; GFS/MapReduce, Hadoop&rsquo;s limits, Spark&rsquo;s four characteristics, components, architecture</li>
+    <li><a href="#s2">Coding templates</a> &mdash; SparkSession, partitioning, the single-node&rarr;distributed rewrite, deployment modes</li>
+    <li><a href="#s3">Active-recall flashcards</a> &mdash; 22 cards</li>
+    <li><a href="#s4">Interactive quiz</a> &mdash; 16 MCQs</li>
+    <li><a href="#s5">Past-paper practice</a> &mdash; model answers + architecture scenarios</li>
+  </ol>
+</div>
+
+<div class="callout exam">
+  <span class="lbl">WHY THIS MODULE MATTERS NOW</span>
+  <p>Weeks&nbsp;4 and&nbsp;5 are the <strong>most recent material on the syllabus</strong> and the only chapters the syllabus names explicitly as &ldquo;Chapter&nbsp;1,&nbsp;2,&nbsp;3&rdquo; (Learning Spark, 2nd edition). No past quiz has covered them yet, which means they are the <em>most likely</em> source of new questions rather than the least. Expect architecture-naming questions (driver / executor / cluster manager), the Hadoop-vs-Spark contrast, and definitional questions on job / stage / task.</p>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section class="block" id="s1">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 1</span>
+    <h2>Core Conceptual Notes</h2>
+    <span class="sub">Source: Learning Spark 2nd Edition, Chapter 1 &mdash; &ldquo;Introduction to Apache Spark: A Unified Analytics Engine&rdquo;.</span>
+  </div>
+
+  <h3>7.1 The genesis &mdash; why distributed processing exists at all</h3>
+  <p>Neither traditional storage systems such as RDBMSs nor imperative programming styles could handle the scale at which Google wanted to build and search the internet&rsquo;s indexed documents. That need produced three foundational systems:</p>
+
+  <div class="cards">
+    <div class="card bronze"><span class="tag">STORAGE</span><h4>Google File System (GFS)</h4><p>A <strong>fault-tolerant, distributed filesystem</strong> across many commodity hardware servers in a cluster farm. Its open-source descendant is <strong>HDFS</strong>.</p></div>
+    <div class="card bronze"><span class="tag">STRUCTURED STORAGE</span><h4>Bigtable</h4><p>Scalable storage of <strong>structured data</strong> on top of GFS.</p></div>
+    <div class="card bronze"><span class="tag">COMPUTE</span><h4>MapReduce (MR)</h4><p>A <strong>new parallel programming paradigm</strong> for processing data distributed over GFS and Bigtable.</p></div>
+  </div>
+
+  <h4>The MapReduce model and its cost</h4>
+  <pre class="diagram">
+  MAPREDUCE — and why it was slow for iterative work
+  ══════════════════════════════════════════════════════════════════
+
+   INPUT (on HDFS)
+        │
+        ▼
+   ┌─────────┐   ┌─────────┐   ┌─────────┐      MAP: apply a function
+   │  map    │   │  map    │   │  map    │      to each input split,
+   │ (split1)│   │ (split2)│   │ (split3)│      in parallel, locally
+   └────┬────┘   └────┬────┘   └────┬────┘
+        │             │             │
+        └──── write intermediate ────┘           ◄── DISK I/O
+                      ▼
+                  ══ SHUFFLE ══                  ◄── NETWORK
+                      ▼
+        ┌──── read intermediate ─────┐           ◄── DISK I/O
+        │             │              │
+   ┌────┴────┐   ┌────┴────┐   ┌────┴────┐      REDUCE: aggregate
+   │ reduce  │   │ reduce  │   │ reduce  │      values sharing a key
+   └────┬────┘   └────┬────┘   └────┬────┘
+        └─────────────┼─────────────┘
+                      ▼
+               OUTPUT (to HDFS)                  ◄── DISK I/O
+
+  THE PROBLEM: every stage boundary round-trips through DISK.
+  An ITERATIVE algorithm (e.g. 20 iterations of gradient descent)
+  therefore pays 20 full read/write cycles to disk. This is why
+  MR was described as INEFFICIENT (or intractable) for iterative
+  and interactive computing jobs.
+  </pre>
+
+  <h4>Hadoop&rsquo;s second problem: workload fragmentation</h4>
+  <p>Even though Hadoop MR suited large-scale <strong>general batch processing</strong>, it fell short for other workloads &mdash; machine learning, streaming, interactive SQL-like queries. Engineers built <strong>bespoke systems</strong> for each: Apache Hive, Storm, Impala, Giraph, Drill, Mahout. Each had <strong>its own APIs and cluster configurations</strong>, adding operational complexity and a steep learning curve.</p>
+  <div class="callout key">
+    <span class="lbl">THE TWO PROBLEMS SPARK WAS BUILT TO SOLVE</span>
+    <ol style="margin-bottom:0;">
+      <li><strong>Performance</strong> &mdash; MR&rsquo;s intermittent iteration of reads and writes to disk between map and reduce computations made it inefficient for iterative and interactive jobs.</li>
+      <li><strong>Fragmentation</strong> &mdash; a separate engine, API and cluster configuration for every workload type.</li>
+    </ol>
+  </div>
+
+  <h3>7.2 Spark&rsquo;s origins</h3>
+  <ul>
+    <li>Started <strong>2009</strong> at UC Berkeley&rsquo;s RAD Lab, later the <strong>AMPLab</strong> (now RISELab), by researchers who had previously worked on Hadoop MapReduce.</li>
+    <li>Early papers showed it was <strong>10 to 20 times faster than Hadoop MapReduce</strong> for certain jobs. Today it is many orders of magnitude faster.</li>
+    <li>The central thrust: borrow ideas from Hadoop MR but make the system <strong>highly fault tolerant, embarrassingly parallel, support in-memory storage for intermediate results</strong> between iterative and interactive computations, offer <strong>easy and composable APIs in multiple languages</strong>, and support other workloads <strong>in a unified manner</strong>.</li>
+    <li>By <strong>2013</strong> the original creators &mdash; Matei Zaharia, Ali Ghodsi, Reynold Xin, Patrick Wendell, Ion Stoica, Andy Konwinski &mdash; donated Spark to the <strong>Apache Software Foundation</strong> and formed <strong>Databricks</strong>.</li>
+    <li><strong>Apache Spark 1.0</strong> was released <strong>May 2014</strong>; Spark 3.0 arrived in 2020.</li>
+    <li>In November <strong>2016</strong> the <strong>ACM</strong> recognised Spark with an award for the paper describing it as a <em>&ldquo;Unified Engine for Big Data Processing&rdquo;</em>.</li>
+  </ul>
+
+  <h3>7.3 What Apache Spark is</h3>
+  <div class="callout key">
+    <span class="lbl">THE DEFINITION TO MEMORISE</span>
+    <p>Apache Spark is a <strong>unified engine designed for large-scale distributed data processing</strong>, on premises in data centres or in the cloud. It provides <strong>in-memory storage for intermediate computations</strong>, making it much faster than Hadoop MapReduce, and incorporates libraries with composable APIs for machine learning (<strong>MLlib</strong>), SQL for interactive queries (<strong>Spark SQL</strong>), stream processing (<strong>Structured Streaming</strong>), and graph processing (<strong>GraphX</strong>).</p>
+  </div>
+
+  <h4>The four design-philosophy characteristics</h4>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Characteristic</th><th>How Spark achieves it</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Speed</strong></td>
+        <td>Three ways. <strong>(1)</strong> Its implementation exploits cheap commodity servers with hundreds of GB of memory and multiple cores, plus efficient multithreading. <strong>(2)</strong> It builds query computations as a <strong>directed acyclic graph (DAG)</strong>; the DAG scheduler and query optimizer construct an efficient computational graph decomposable into tasks executed in parallel across workers. <strong>(3)</strong> Its physical execution engine, <strong>Tungsten</strong>, uses <strong>whole-stage code generation</strong> to generate compact code. With intermediate results retained in memory and limited disk I/O, the result is a large performance boost.</td>
+      </tr>
+      <tr>
+        <td><strong>Ease of use</strong></td>
+        <td>A fundamental abstraction of a simple logical data structure &mdash; the <strong>Resilient Distributed Dataset (RDD)</strong> &mdash; upon which all higher-level structured abstractions (DataFrames, Datasets) are constructed. Offers a simple programming model of <strong>transformations and actions</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Modularity</strong></td>
+        <td>Operations apply across many workload types and can be expressed in <strong>Scala, Java, Python, SQL and R</strong>. Unified libraries &mdash; Spark SQL, Structured Streaming, MLlib, GraphX &mdash; combine all workloads under one engine. <em>One application can do it all: no distinct engines, no separate APIs to learn.</em></td>
+      </tr>
+      <tr>
+        <td><strong>Extensibility</strong></td>
+        <td>Spark focuses on a fast parallel <strong>compute</strong> engine rather than storage. <strong>Unlike Hadoop, which included both storage and compute, Spark decouples the two.</strong> It reads from Hadoop, Cassandra, HBase, MongoDB, Hive, RDBMSs and more; its <code>DataFrameReader</code>/<code>DataFrameWriter</code> can be extended to Kafka, Kinesis, Azure Storage and S3.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>7.4 Unified analytics &mdash; the four components</h3>
+  <p>Spark offers four components as libraries for diverse workloads. Each is <strong>separate from Spark&rsquo;s core fault-tolerant engine</strong>: you use APIs to write your application, and Spark converts it into a <strong>DAG executed by the core engine</strong>. Whichever of Java, R, Scala, SQL or Python you write in, the code is decomposed into highly compact <strong>bytecode executed in the workers&rsquo; JVMs</strong>.</p>
+
+  <div class="cards">
+    <div class="card"><span class="tag">COMPONENT 1</span><h4>Spark SQL</h4><p>Works with structured data. Reads RDBMS tables or CSV/text/JSON/Avro/ORC/Parquet, constructs permanent or temporary tables, and combines SQL-like queries with the Structured APIs. <strong>ANSI SQL:2003-compliant</strong>, and functions as a pure SQL engine.</p></div>
+    <div class="card"><span class="tag">COMPONENT 2</span><h4>MLlib</h4><p>Common ML algorithms built atop high-level DataFrame-based APIs. Extract or transform features, build pipelines, persist models. Since Spark&nbsp;1.6 it is split: <code>spark.ml</code> (DataFrame-based, all new features) and <code>spark.mllib</code> (RDD-based, maintenance mode).</p></div>
+    <div class="card"><span class="tag">COMPONENT 3</span><h4>Structured Streaming</h4><p>Built atop the Spark SQL engine and DataFrame APIs. Views a stream as a <strong>continually growing table with new rows appended at the end</strong>, so developers query it like a static table. The SQL core engine handles fault tolerance and late-data semantics. Generally available from Spark&nbsp;2.2; obviated the old DStreams model.</p></div>
+    <div class="card"><span class="tag">COMPONENT 4</span><h4>GraphX</h4><p>Manipulating graphs and performing graph-parallel computation. Standard algorithms include <strong>PageRank, Connected Components and Triangle Counting</strong>.</p></div>
+  </div>
+
+  <h3>7.5 Spark&rsquo;s distributed execution architecture</h3>
+  <p>A Spark application consists of a <strong>driver program</strong> that orchestrates parallel operations on the cluster. The driver accesses the distributed components &mdash; the executors and the cluster manager &mdash; through a <strong>SparkSession</strong>.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 680 330" role="img" aria-label="Spark distributed architecture showing driver with SparkSession, cluster manager, and worker nodes with executors, tasks and cached partitions">
+      <style>
+        .n7{fill:#122536;stroke:#24435f;stroke-width:1.4;rx:6}
+        .t7{fill:#e9eef2;font-family:'Source Serif 4',Georgia,serif;font-size:13px;font-weight:700}
+        .s7{fill:#8fa4b5;font-family:'IBM Plex Mono',monospace;font-size:9px}
+        .b7{fill:#cfdae3;font-family:'Inter',sans-serif;font-size:10px}
+        .l7{stroke:#4fb8ae;stroke-width:1.5;fill:none;marker-end:url(#a7)}
+        .l8{stroke:#d9a441;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#a8)}
+        .tk{fill:#173049;stroke:#4fb8ae;stroke-width:1;rx:3}
+      </style>
+      <defs>
+        <marker id="a7" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#4fb8ae"/></marker>
+        <marker id="a8" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#d9a441"/></marker>
+      </defs>
+
+      <rect class="n7" x="14" y="80" width="170" height="118" style="stroke:#b3814b"/>
+      <text class="t7" x="28" y="104">Spark Driver</text>
+      <text class="s7" x="28" y="120">THE APPLICATION&rsquo;S BRAIN</text>
+      <rect class="n7" x="28" y="130" width="142" height="26" style="stroke:#4fb8ae"/>
+      <text class="b7" x="38" y="147" style="fill:#4fb8ae">SparkSession</text>
+      <text class="b7" x="28" y="172">&bull; requests resources</text>
+      <text class="b7" x="28" y="186">&bull; builds the DAG, schedules</text>
+
+      <rect class="n7" x="252" y="96" width="150" height="86" style="stroke:#d9a441"/>
+      <text class="t7" x="266" y="120">Cluster Manager</text>
+      <text class="s7" x="266" y="136">ALLOCATES RESOURCES</text>
+      <text class="b7" x="266" y="154">Standalone &bull; YARN</text>
+      <text class="b7" x="266" y="168">Mesos &bull; Kubernetes</text>
+
+      <path class="l7" d="M188,124 L248,124"/>
+      <text class="s7" x="192" y="116" style="fill:#4fb8ae">asks for CPU/mem</text>
+
+      <rect class="n7" x="470" y="26" width="196" height="84" style="stroke:#b9c3cb"/>
+      <text class="t7" x="484" y="48">Worker node 1</text>
+      <text class="s7" x="484" y="62">EXECUTOR (a JVM)</text>
+      <rect class="tk" x="484" y="70" width="40" height="18"/><text class="s7" x="490" y="83">task</text>
+      <rect class="tk" x="530" y="70" width="40" height="18"/><text class="s7" x="536" y="83">task</text>
+      <rect class="tk" x="576" y="70" width="40" height="18"/><text class="s7" x="582" y="83">task</text>
+      <text class="s7" x="484" y="102">1 task = 1 core = 1 PARTITION</text>
+
+      <rect class="n7" x="470" y="124" width="196" height="84" style="stroke:#b9c3cb"/>
+      <text class="t7" x="484" y="146">Worker node 2</text>
+      <text class="s7" x="484" y="160">EXECUTOR (a JVM)</text>
+      <rect class="tk" x="484" y="168" width="40" height="18"/><text class="s7" x="490" y="181">task</text>
+      <rect class="tk" x="530" y="168" width="40" height="18"/><text class="s7" x="536" y="181">task</text>
+      <rect class="tk" x="576" y="168" width="40" height="18"/><text class="s7" x="582" y="181">task</text>
+      <text class="s7" x="484" y="200">most deployments: 1 executor/node</text>
+
+      <rect class="n7" x="470" y="222" width="196" height="84" style="stroke:#b9c3cb"/>
+      <text class="t7" x="484" y="244">Worker node 3</text>
+      <text class="s7" x="484" y="258">EXECUTOR (a JVM)</text>
+      <rect class="tk" x="484" y="266" width="40" height="18"/><text class="s7" x="490" y="279">task</text>
+      <rect class="tk" x="530" y="266" width="40" height="18"/><text class="s7" x="536" y="279">task</text>
+      <rect class="tk" x="576" y="266" width="40" height="18"/><text class="s7" x="582" y="279">task</text>
+
+      <path class="l8" d="M406,124 L466,70"/>
+      <path class="l8" d="M406,140 L466,164"/>
+      <path class="l8" d="M406,152 L466,258"/>
+      <text class="s7" x="410" y="196" style="fill:#d9a441">launches executors</text>
+
+      <path class="l7" d="M186,150 C300,250 360,262 466,278"/>
+      <text class="s7" x="210" y="252" style="fill:#4fb8ae">driver talks DIRECTLY to executors once resources are allocated</text>
+
+      <text class="s7" x="14" y="230">DATA lives as PARTITIONS on distributed storage</text>
+      <rect class="n7" x="14" y="238" width="52" height="30"/><text class="s7" x="24" y="257">part 1</text>
+      <rect class="n7" x="70" y="238" width="52" height="30"/><text class="s7" x="80" y="257">part 2</text>
+      <rect class="n7" x="126" y="238" width="52" height="30"/><text class="s7" x="136" y="257">part 3</text>
+      <text class="s7" x="14" y="286">Spark treats each partition as a high-level logical</text>
+      <text class="s7" x="14" y="300">abstraction &mdash; a DataFrame in memory &mdash; and prefers</text>
+      <text class="s7" x="14" y="314">to send each task to the partition CLOSEST to it (data locality).</text>
+    </svg>
+    <p class="fig-cap">Figure 7-1. Driver, cluster manager and executors. Note the two arrow types: the driver <em>negotiates</em> with the cluster manager, then communicates <em>directly</em> with executors.</p>
+  </div>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Component</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Spark driver</strong></td><td>Instantiates the <code>SparkSession</code>. It <strong>communicates with the cluster manager</strong>, <strong>requests resources</strong> (CPU, memory) for the executors, and <strong>transforms all Spark operations into DAG computations</strong>, schedules them, and distributes their execution as <strong>tasks</strong> across the executors. Once resources are allocated it communicates <em>directly</em> with the executors.</td></tr>
+      <tr><td><strong>SparkSession</strong></td><td>Introduced in Spark&nbsp;2.0 as a <strong>unified conduit to all Spark operations and data</strong>. It <strong>subsumed</strong> the earlier entry points &mdash; <code>SparkContext</code>, <code>SQLContext</code>, <code>HiveContext</code>, <code>SparkConf</code>, <code>StreamingContext</code> &mdash; while keeping them accessible for backward compatibility. In the Spark shell it is created for you and reachable via the global variable <code>spark</code>.</td></tr>
+      <tr><td><strong>Cluster manager</strong></td><td>Manages and allocates resources for the cluster of nodes. Spark supports <strong>four</strong>: the built-in <strong>standalone</strong> manager, <strong>Hadoop YARN</strong>, <strong>Apache Mesos</strong>, and <strong>Kubernetes</strong>.</td></tr>
+      <tr><td><strong>Spark executor</strong></td><td>Runs on each worker node. Executors <strong>communicate with the driver</strong> and are <strong>responsible for executing tasks</strong> on the workers. In most deployment modes, <strong>only a single executor runs per node</strong>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Deployment modes &mdash; the cheat sheet</h4>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Mode</th><th>Spark driver</th><th>Spark executor</th><th>Cluster manager</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Local</strong></td><td>Runs on a single JVM, like a laptop or single node</td><td>Runs on the <strong>same JVM as the driver</strong></td><td>Runs on the same host</td></tr>
+      <tr><td><strong>Standalone</strong></td><td>Can run on any node in the cluster</td><td>Each node in the cluster launches its own executor JVM</td><td>Can be allocated arbitrarily to any host in the cluster</td></tr>
+      <tr><td><strong>YARN (client)</strong></td><td><strong>Runs on a client, not part of the cluster</strong></td><td>YARN&rsquo;s NodeManager&rsquo;s container</td><td>YARN&rsquo;s Resource Manager works with YARN&rsquo;s Application Master to allocate containers on NodeManagers for executors</td></tr>
+      <tr><td><strong>YARN (cluster)</strong></td><td><strong>Runs with the YARN Application Master</strong></td><td>Same as YARN client mode</td><td>Same as YARN client mode</td></tr>
+      <tr><td><strong>Kubernetes</strong></td><td>Runs in a Kubernetes pod</td><td>Each worker runs within its own pod</td><td>Kubernetes Master</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">THE DISTINCTION MOST OFTEN TESTED</span>
+    <p><strong>YARN client vs YARN cluster</strong> differ only in <em>where the driver runs</em>: on the submitting client machine (client mode &mdash; good for interactive shells, but the client must stay alive) versus inside the YARN Application Master on the cluster (cluster mode &mdash; correct for production jobs). Executors and cluster manager behave identically in both.</p>
+  </div>
+
+  <h3>7.6 Distributed data and partitions</h3>
+  <div class="callout key">
+    <span class="lbl">THE CENTRAL MECHANISM</span>
+    <p>Physical data is distributed across storage as <strong>partitions</strong> residing in HDFS or cloud storage. While the data is distributed as partitions across the physical cluster, <strong>Spark treats each partition as a high-level logical data abstraction &mdash; a DataFrame in memory</strong>. Each Spark executor is preferably allocated a task that requires it to read the partition <strong>closest to it in the network</strong>, observing <strong>data locality</strong>.</p>
+    <p>Partitioning enables efficient parallelism: breaking data into chunks lets executors process only data close to them, <strong>minimising network bandwidth</strong>. <strong>Each executor&rsquo;s core is assigned its own data partition to work on.</strong></p>
+  </div>
+
+  <pre class="diagram">
+  THE THREE-WAY CORRESPONDENCE TO MEMORISE
+  ═══════════════════════════════════════════════════
+
+        1 TASK   ⟷   1 CORE   ⟷   1 PARTITION
+
+  An executor with 16 cores can have 16 or more tasks working on
+  16 or more partitions IN PARALLEL.
+
+  Consequences that examiners like:
+  ──────────────────────────────────────────────────────────────
+  • FEWER partitions than cores  →  cores sit IDLE.
+      8 partitions on 64 cores = 56 cores doing nothing.
+  • FAR MORE partitions than cores → scheduling overhead dominates.
+  • HUGELY UNEVEN partitions (data skew) → one task runs for an
+      hour while the other 63 finished in seconds. The STAGE is not
+      complete until its SLOWEST task is.
+  </pre>
+
+  <h3>7.7 The paradigm shift &mdash; single machine vs distributed</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Dimension</th><th>Single machine (pandas, NumPy, R)</th><th>Distributed (Spark)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Scaling direction</strong></td><td><strong>Scale up</strong> &mdash; buy a bigger machine. Bounded by the largest machine that exists.</td><td><strong>Scale out</strong> &mdash; add commodity nodes. Bounded by budget, not hardware.</td></tr>
+      <tr><td><strong>Data location</strong></td><td>One address space; any row can touch any other instantly.</td><td>Partitioned across machines; touching another partition means <strong>network transfer</strong>.</td></tr>
+      <tr><td><strong>Execution</strong></td><td><strong>Eager</strong> &mdash; each statement runs immediately.</td><td><strong>Lazy</strong> &mdash; transformations are recorded as lineage; an <em>action</em> triggers execution (Module&nbsp;08).</td></tr>
+      <tr><td><strong>Mutation</strong></td><td>In-place mutation is normal (<code>df['x'] = ...</code>).</td><td><strong>Immutable</strong>: every transformation returns a <em>new</em> DataFrame.</td></tr>
+      <tr><td><strong>Iteration</strong></td><td><code>for</code> loops over rows are idiomatic (if slow).</td><td>Row loops are an anti-pattern &mdash; express the computation as a whole-dataset operation.</td></tr>
+      <tr><td><strong>Ordering</strong></td><td>Row order is stable and implicit.</td><td><strong>No ordering guarantee</strong> after a shuffle. You must <code>orderBy</code> explicitly.</td></tr>
+      <tr><td><strong>Failure</strong></td><td>The process dies; you re-run everything.</td><td><strong>Fault tolerant</strong>: lineage plus immutability let Spark recompute a lost partition by replaying its transformations.</td></tr>
+      <tr><td><strong>Cost model</strong></td><td>CPU and RAM.</td><td><strong>Network shuffle</strong> usually dominates. Minimising data movement is the core optimisation.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout key">
+    <span class="lbl">HOW FAULT TOLERANCE ACTUALLY WORKS</span>
+    <p>Spark records each transformation in a <strong>lineage</strong>, and DataFrames are <strong>immutable</strong> between transformations. If a node fails, Spark can reproduce the lost partition&rsquo;s state by <strong>simply replaying the recorded lineage</strong> &mdash; it does not need a replica of the data itself. Immutability is what makes replay deterministic; lineage is what makes it possible. This is the same pair that gives RDDs their <em>resiliency</em>.</p>
+  </div>
+
+  <h3>7.8 Who uses Spark, and for what</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Role</th><th>What they do with Spark</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Data scientists</strong></td><td>Cleanse data, explore it to discover patterns, build models to predict or suggest outcomes. Spark SQL and the Spark shell facilitate <strong>interactive and ad hoc exploration</strong>; MLlib provides algorithms via high-level estimators, transformers and featurizers; Spark lets them scale training and evaluation to large datasets.</td></tr>
+      <tr><td><strong>Data engineers</strong></td><td>Build scalable data pipelines: end-to-end transformation of raw data for downstream consumption, storage, reporting or BI tools. Spark <strong>provides a simple way to parallelise computations and hides all the complexity of distribution and fault tolerance</strong>, freeing them to use high-level DataFrame APIs and DSL queries for ETL from multiple sources.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>The five popular use cases:</strong> processing large distributed datasets in parallel; ad hoc or interactive queries to explore and visualise datasets; building, training and evaluating ML models with MLlib; implementing end-to-end pipelines from myriad data streams; analysing graph datasets and social networks.</p>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section class="block" id="s2">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 2</span>
+    <h2>Coding Templates &amp; Problem-Solving Patterns</h2>
+    <span class="sub">Session construction, partition control, deployment, and the single-node&nbsp;&rarr;&nbsp;distributed rewrite pattern.</span>
+  </div>
+
+  <h3>7.9 Template &mdash; building a SparkSession</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark / Scala</span><span>the single unified entry point</span></div>
+<pre><span class="c"># ---- Python -----------------------------------------------------------</span>
+<span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+
+spark = (SparkSession.builder
+         .appName(<span class="s">"LearnSpark"</span>)
+         .config(<span class="s">"spark.sql.shuffle.partitions"</span>, <span class="n">6</span>)   <span class="c"># default is 200</span>
+         .getOrCreate())
+
+<span class="c"># One conduit to everything: JVM runtime parameters, DataFrames and</span>
+<span class="c"># Datasets, data sources, catalog metadata, and Spark SQL queries.</span>
+people    = spark.read.json(<span class="s">"..."</span>)
+resultsDF = spark.sql(<span class="s">"SELECT city, pop, state, zip FROM table_name"</span>)
+
+<span class="c"># In the Spark SHELL the SparkSession is created FOR you and is</span>
+<span class="c"># reachable through the global variable `spark`.</span>
+</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">Scala</span><span>identical shape, minor syntax differences</span></div>
+<pre><span class="k">import</span> org.apache.spark.sql.SparkSession
+
+<span class="k">val</span> spark = SparkSession
+  .builder
+  .appName(<span class="s">"LearnSpark"</span>)
+  .config(<span class="s">"spark.sql.shuffle.partitions"</span>, <span class="n">6</span>)
+  .getOrCreate()
+
+<span class="c">// Parity is well preserved across supported languages: the generated</span>
+<span class="c">// bytecode is identical, so performance is identical too.</span>
+</pre>
+  </div>
+  <div class="callout">
+    <span class="lbl">WHY SparkSession EXISTS</span>
+    <p>In Spark&nbsp;1.x you created individual contexts per workload &mdash; <code>SparkContext</code>, <code>SQLContext</code>, <code>HiveContext</code>, <code>StreamingContext</code> &mdash; introducing extra boilerplate. Spark&nbsp;2.0 made <code>SparkSession</code> the unified conduit that <strong>subsumes</strong> them all, while keeping the individual contexts accessible for backward compatibility, so old 1.x code still works. You create <strong>one SparkSession per JVM</strong>.</p>
+  </div>
+
+  <h3>7.10 Template &mdash; controlling partitions</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>the two textbook snippets, and what to do with them</span></div>
+<pre><span class="c"># ---- Break physical data into 8 partitions on read -------------------</span>
+log_df = spark.read.text(<span class="s">"path_to_large_text_file"</span>).repartition(<span class="n">8</span>)
+print(log_df.rdd.getNumPartitions())          <span class="c"># 8</span>
+
+<span class="c"># ---- Create 10,000 integers over 8 partitions in memory -------------</span>
+df = spark.range(<span class="n">0</span>, <span class="n">10000</span>, <span class="n">1</span>, <span class="n">8</span>)     <span class="c"># start, end, step, numPartitions</span>
+print(df.rdd.getNumPartitions())              <span class="c"># 8</span>
+
+<span class="c"># ---- Diagnose skew: how many rows per partition? ---------------------</span>
+<span class="k">from</span> pyspark.sql.functions <span class="k">import</span> spark_partition_id, count
+(df.groupBy(spark_partition_id().alias(<span class="s">"pid"</span>))
+   .agg(count(<span class="s">"*"</span>).alias(<span class="s">"rows"</span>))
+   .orderBy(<span class="s">"pid"</span>).show())
+<span class="c"># Wildly uneven counts = DATA SKEW. One task will straggle and the</span>
+<span class="c"># whole stage waits for it.</span>
+
+<span class="c"># ---- repartition vs coalesce — know the difference -------------------</span>
+big   = df.repartition(<span class="n">200</span>)            <span class="c"># FULL SHUFFLE, can increase or</span>
+<span class="c">#                                          decrease, produces EVEN sizes</span>
+small = big.coalesce(<span class="n">8</span>)                <span class="c"># NO shuffle, can only DECREASE,</span>
+<span class="c">#                                          may produce UNEVEN sizes</span>
+<span class="c"># After a heavy .filter() that removed 95% of rows, coalesce() is the</span>
+<span class="c"># cheap fix for having 200 nearly-empty partitions.</span>
+
+<span class="c"># ---- Partition by a key for downstream joins -------------------------</span>
+keyed = df.repartition(<span class="n">64</span>, <span class="s">"customer_id"</span>)
+<span class="c"># Co-locates each customer's rows on one partition, so a later</span>
+<span class="c"># groupBy("customer_id") needs no further shuffle.</span>
+</pre>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">RULE OF THUMB FOR PARTITION COUNT</span>
+    <p>Aim for roughly <strong>2&ndash;4 partitions per available core</strong>, with each partition in the 100&ndash;200&nbsp;MB range. The default <code>spark.sql.shuffle.partitions = 200</code> is a fixed number chosen for no particular cluster: far too many for a laptop (200 tiny tasks of scheduling overhead) and often too few for a large cluster. The book&rsquo;s own example sets it to <strong>6</strong> for a small local session.</p>
+  </div>
+
+  <h3>7.11 Template &mdash; the single-node &rarr; distributed rewrite</h3>
+  <p>The most examinable coding skill in this module: take pandas-shaped code and express it as a whole-dataset Spark computation.</p>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">Python</span><span>SINGLE-NODE thinking &mdash; every line is wrong at scale</span></div>
+<pre><span class="k">import</span> pandas <span class="k">as</span> pd
+
+df = pd.read_csv(<span class="s">"sales.csv"</span>)              <span class="c"># ✗ whole file into one machine's RAM</span>
+
+totals = {}
+<span class="k">for</span> _, row <span class="k">in</span> df.iterrows():                <span class="c"># ✗ row-by-row loop on the driver</span>
+    <span class="k">if</span> row[<span class="s">"amount"</span>] &gt; <span class="n">0</span>:                   <span class="c"># ✗ per-row branching</span>
+        key = (row[<span class="s">"region"</span>], row[<span class="s">"category"</span>])
+        totals[key] = totals.get(key, <span class="n">0</span>) + row[<span class="s">"amount"</span>]
+
+df[<span class="s">"margin"</span>] = df[<span class="s">"amount"</span>] - df[<span class="s">"cost"</span>]  <span class="c"># ✗ in-place mutation</span>
+top = sorted(totals.items(), key=<span class="k">lambda</span> kv: -kv[<span class="n">1</span>])[:<span class="n">10</span>]
+</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>DISTRIBUTED thinking &mdash; say WHAT, not HOW</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+
+spark = SparkSession.builder.appName(<span class="s">"SalesRollup"</span>).getOrCreate()
+
+<span class="c"># 1. Data stays DISTRIBUTED as partitions; nothing lands on the driver.</span>
+df = (spark.read.format(<span class="s">"csv"</span>)
+        .option(<span class="s">"header"</span>, <span class="s">"true"</span>)
+        .schema(<span class="s">"region STRING, category STRING, amount DOUBLE, cost DOUBLE"</span>)
+        .load(<span class="s">"sales.csv"</span>))
+
+<span class="c"># 2. The loop becomes a whole-dataset expression. No iteration.</span>
+<span class="c">#    filter() is NARROW: each output partition comes from one input</span>
+<span class="c">#    partition, with no data exchange.</span>
+<span class="c">#    groupBy() is WIDE: it forces a shuffle across the cluster.</span>
+totals = (df
+    .filter(F.col(<span class="s">"amount"</span>) &gt; <span class="n">0</span>)
+    .groupBy(<span class="s">"region"</span>, <span class="s">"category"</span>)
+    .agg(F.sum(<span class="s">"amount"</span>).alias(<span class="s">"total"</span>)))
+
+<span class="c"># 3. IMMUTABILITY: withColumn returns a NEW DataFrame.</span>
+<span class="c">#    The original `df` is untouched — this is what makes lineage</span>
+<span class="c">#    replay (and therefore fault tolerance) deterministic.</span>
+enriched = df.withColumn(<span class="s">"margin"</span>, F.col(<span class="s">"amount"</span>) - F.col(<span class="s">"cost"</span>))
+
+<span class="c"># 4. Collect only the SMALL result. 10 rows, not 40 million.</span>
+top10 = totals.orderBy(F.desc(<span class="s">"total"</span>)).limit(<span class="n">10</span>)
+top10.show()
+
+<span class="c"># You told Spark WHAT to compute. The DAG scheduler and query</span>
+<span class="c"># optimizer decide HOW: which operations to pipeline into one stage,</span>
+<span class="c"># where to place the shuffle, and how to generate compact bytecode.</span>
+</pre>
+  </div>
+
+  <ol class="linebreak">
+    <li><strong><code>iterrows()</code> &rarr; a whole-dataset expression.</strong> Looping forces every row through the driver, discarding all parallelism. Express the intent as columnar operations and let the DAG scheduler parallelise.</li>
+    <li><strong>In-place mutation &rarr; <code>withColumn</code> returning a new DataFrame.</strong> Immutability plus lineage is exactly what lets Spark recompute a lost partition after a node failure.</li>
+    <li><strong>Explicit schema instead of <code>inferSchema</code>.</strong> Inference costs a separate job scanning the file; the schema is also the earliest place type errors surface.</li>
+    <li><strong>Aggregate before collecting.</strong> <code>totals</code> has tens of rows; <code>df</code> has millions. Collecting the wrong one is the classic OOM.</li>
+    <li><strong>Narrow before wide.</strong> <code>filter()</code> before <code>groupBy()</code> shrinks the data <em>before</em> it crosses the network. The Catalyst optimizer often does this for you (predicate pushdown) but writing it in that order costs nothing and always helps.</li>
+  </ol>
+
+  <h3>7.12 Template &mdash; the MapReduce mental model in Spark terms</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>word count &mdash; the same computation, three ways</span></div>
+<pre><span class="c"># ---- (a) Classic MapReduce shape, via the RDD API --------------------</span>
+counts = (spark.sparkContext
+    .textFile(<span class="s">"README.md"</span>)
+    .flatMap(<span class="k">lambda</span> line: line.split(<span class="s">" "</span>))      <span class="c"># MAP phase</span>
+    .map(<span class="k">lambda</span> w: (w, <span class="n">1</span>))                        <span class="c"># MAP phase</span>
+    .reduceByKey(<span class="k">lambda</span> a, b: a + b))             <span class="c"># SHUFFLE + REDUCE</span>
+<span class="c"># Spark keeps intermediate results IN MEMORY between these stages;</span>
+<span class="c"># Hadoop MR would have written them to disk and read them back.</span>
+
+<span class="c"># ---- (b) The same thing with the Structured API ----------------------</span>
+<span class="k">from</span> pyspark.sql.functions <span class="k">import</span> explode, split, col
+
+counts_df = (spark.read.text(<span class="s">"README.md"</span>)
+    .select(explode(split(col(<span class="s">"value"</span>), <span class="s">" "</span>)).alias(<span class="s">"word"</span>))
+    .groupBy(<span class="s">"word"</span>)
+    .count()
+    .orderBy(col(<span class="s">"count"</span>).desc()))
+<span class="c"># Spark can INSPECT this expression, so it can optimise it.</span>
+<span class="c"># The lambdas in (a) are opaque — Spark sees only "a function".</span>
+
+<span class="c"># ---- (c) …and in SQL, with identical performance ---------------------</span>
+spark.read.text(<span class="s">"README.md"</span>).createOrReplaceTempView(<span class="s">"lines"</span>)
+spark.sql(<span class="s">"""</span>
+<span class="s">  SELECT word, count(*) AS n</span>
+<span class="s">  FROM (SELECT explode(split(value, ' ')) AS word FROM lines)</span>
+<span class="s">  GROUP BY word ORDER BY n DESC</span>
+<span class="s">"""</span>).show(<span class="n">10</span>)
+
+<span class="c"># All three compile to the same bytecode executed in the workers' JVMs.</span>
+<span class="c"># Language choice does NOT change performance for the Structured APIs.</span>
+</pre>
+  </div>
+
+  <h3>7.13 Template &mdash; submitting to a cluster</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">bash</span><span>the deployment modes, on the command line</span></div>
+<pre><span class="c"># ---- LOCAL: driver and executors in ONE JVM -------------------------</span>
+spark-submit --master local[*] app.py          <span class="c"># [*] = all cores</span>
+
+<span class="c"># ---- STANDALONE: Spark's built-in cluster manager -------------------</span>
+spark-submit --master spark://head:7077 \
+             --executor-memory 8G --executor-cores 4 app.py
+
+<span class="c"># ---- YARN CLIENT: driver on the SUBMITTING MACHINE ------------------</span>
+<span class="c">#      Good for interactive shells. The client must stay alive.</span>
+spark-submit --master yarn --deploy-mode client app.py
+
+<span class="c"># ---- YARN CLUSTER: driver inside the YARN Application Master --------</span>
+<span class="c">#      Correct for production: the job survives the client disconnecting.</span>
+spark-submit --master yarn --deploy-mode cluster \
+             --num-executors 20 --executor-cores 4 --executor-memory 16G \
+             app.py
+
+<span class="c"># ---- KUBERNETES: driver in a pod, each worker in its own pod --------</span>
+spark-submit --master k8s://https://k8s-api:6443 \
+             --deploy-mode cluster \
+             --conf spark.kubernetes.container.image=myrepo/spark:3.5 app.py
+
+<span class="c"># ---- The Spark UI: jobs, stages, tasks, DAG, SQL queries ------------</span>
+<span class="c">#      http://localhost:4040   (default port; see Module 08)</span>
+</pre>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">SIZING EDGE CASE</span>
+    <p><code>--executor-cores</code> sets how many tasks one executor runs concurrently, and each task takes one partition. Setting it very high starves each task of memory (executor memory is shared across its cores) and increases GC pressure; setting it to 1 wastes the JVM overhead. <strong>4&ndash;5 cores per executor</strong> is the usual sweet spot. The total parallelism is <code>num-executors &times; executor-cores</code>, and your partition count should be a small multiple of that.</p>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section class="block" id="s3">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 3</span>
+    <h2>Active-Recall Flashcards</h2>
+    <span class="sub">22 cards covering history, architecture and the paradigm shift.</span>
+  </div>
+
+  <div class="flash-tools">
+    <button class="ghost" onclick="flipAll(true)">Reveal all</button>
+    <button class="ghost" onclick="flipAll(false)">Hide all</button>
+    <button class="ghost" onclick="shuffleCards()">Shuffle</button>
+  </div>
+
+  <div class="flash-grid" id="flashGrid">
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;GFS · BIGTABLE · MAPREDUCE&lt;/span&gt;GFS = fault-tolerant distributed filesystem on commodity servers. Bigtable = scalable structured storage on GFS. MapReduce = a new parallel programming paradigm.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the three Google systems that founded distributed processing.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;INTERMITTENT READS AND WRITES TO DISK BETWEEN MAP AND REDUCE&lt;/span&gt;This made MR inefficient — or intractable — for ITERATIVE and INTERACTIVE computing jobs.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What made Hadoop MapReduce slow for iterative work?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;HIVE · STORM · IMPALA · GIRAPH · DRILL · MAHOUT&lt;/span&gt;Each had its own APIs and cluster configurations, adding operational complexity and a steep learning curve — the fragmentation Spark&#39;s unification solved.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which bespoke systems grew up around Hadoop, and why was that a problem?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;2009, AT UC BERKELEY&#39;S RAD LAB (LATER AMPLAB, NOW RISELAB)&lt;/span&gt;Donated to the Apache Software Foundation in 2013; Spark 1.0 released May 2014.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">When and where did Spark start?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;10 TO 20 TIMES FASTER&lt;/span&gt;for certain jobs, per the early papers. Today it is many orders of magnitude faster.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">How much faster than Hadoop MR did early Spark papers claim?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A UNIFIED ENGINE FOR LARGE-SCALE DISTRIBUTED DATA PROCESSING&lt;/span&gt;providing in-memory storage for intermediate computations, with composable APIs for ML, SQL, streaming and graphs.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Define Apache Spark in one sentence.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SPEED · EASE OF USE · MODULARITY · EXTENSIBILITY&lt;/span&gt;The four characteristics of Spark&#39;s design philosophy.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name Spark&rsquo;s four design-philosophy characteristics.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;HARDWARE · DAG · TUNGSTEN&lt;/span&gt;(1) exploits cheap multi-core commodity servers with large memory; (2) builds computations as a DAG whose scheduler and optimizer decompose it into parallel tasks; (3) the Tungsten physical engine uses whole-stage code generation.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Three ways Spark pursues SPEED?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SPARK DECOUPLES COMPUTE FROM STORAGE&lt;/span&gt;Unlike Hadoop, which included both. Spark focuses on the fast parallel compute engine and reads from myriad sources — HDFS, Cassandra, HBase, MongoDB, Hive, RDBMSs, Kafka, S3.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What does EXTENSIBILITY mean for Spark, versus Hadoop?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SPARK SQL · MLlib · STRUCTURED STREAMING · GRAPHX&lt;/span&gt;Each is separate from the core fault-tolerant engine: your API calls become a DAG that the core engine executes.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name Spark&rsquo;s four component libraries.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A CONTINUALLY GROWING TABLE, WITH NEW ROWS APPENDED AT THE END&lt;/span&gt;so developers query a stream exactly as they would a static table. The SQL core engine handles fault tolerance and late-data semantics.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">How does Structured Streaming model a stream?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;PAGERANK · CONNECTED COMPONENTS · TRIANGLE COUNTING&lt;/span&gt;The standard graph algorithms GraphX provides.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name three GraphX algorithms.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DRIVER · CLUSTER MANAGER · EXECUTORS&lt;/span&gt;The driver instantiates the SparkSession and orchestrates; the cluster manager allocates resources; executors run tasks on worker nodes.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the three components of Spark&rsquo;s distributed architecture.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;COMMUNICATES WITH THE CLUSTER MANAGER · REQUESTS RESOURCES FOR EXECUTORS · TRANSFORMS OPERATIONS INTO DAG COMPUTATIONS, SCHEDULES THEM, AND DISTRIBUTES THEM AS TASKS&lt;/span&gt;Once resources are allocated it talks directly to the executors.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">List the driver&rsquo;s roles.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SparkContext · SQLContext · HiveContext · SparkConf · StreamingContext&lt;/span&gt;SparkSession (Spark 2.0) subsumed them all as the unified conduit, while keeping them accessible for backward compatibility.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which earlier entry points did SparkSession subsume?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;STANDALONE · YARN · MESOS · KUBERNETES&lt;/span&gt;Four cluster managers. The cluster manager is agnostic to where it runs, as long as it can manage executors and fulfil resource requests.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which four cluster managers does Spark support?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;WHERE THE DRIVER RUNS&lt;/span&gt;Client mode: the driver runs on a client, NOT part of the cluster. Cluster mode: the driver runs with the YARN Application Master. Executors and cluster manager behave identically in both.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">YARN client vs YARN cluster mode &mdash; what differs?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;THE SAME JVM AS THE DRIVER&lt;/span&gt;In local mode the driver runs on a single JVM, like a laptop, and the executor shares it.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">In LOCAL mode, where does the executor run?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;1 TASK = 1 CORE = 1 PARTITION&lt;/span&gt;An executor with 16 cores can have 16 or more tasks working on 16 or more partitions in parallel.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">State the task / core / partition correspondence.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DATA LOCALITY&lt;/span&gt;Each executor is preferably allocated a task requiring it to read the partition CLOSEST to it in the network, so executors process only data near them and network bandwidth is minimised.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What principle governs which partition a task is given?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;LINEAGE + IMMUTABILITY&lt;/span&gt;Spark records each transformation in a lineage and DataFrames are immutable between transformations, so it can reproduce a lost partition&#39;s state by simply REPLAYING the recorded lineage.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What gives Spark fault tolerance?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SCALE UP vs SCALE OUT&lt;/span&gt;Single machine: buy a bigger box, bounded by the largest machine that exists, eager execution, in-place mutation, stable row order. Distributed: add commodity nodes, lazy execution, immutability, no ordering guarantee after a shuffle, and NETWORK SHUFFLE as the dominant cost.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Summarise the single-machine vs distributed paradigm shift.</div></div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section class="block" id="s4">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 4</span>
+    <h2>Interactive Quiz</h2>
+    <span class="sub">16 MCQs on history, architecture and the paradigm shift.</span>
+  </div>
+  <div id="quizHost"></div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section class="block" id="s5">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 5</span>
+    <h2>Past-Paper Practice &amp; Exam Scenarios</h2>
+    <span class="sub">Click a question to reveal a model high-scoring answer.</span>
+  </div>
+
+  <div class="flash-tools" style="margin-bottom:14px;">
+    <button class="ghost" onclick="openAllQA(true)">Open all answers</button>
+    <button class="ghost" onclick="openAllQA(false)">Close all</button>
+  </div>
+
+  <h3>5.1 Short conceptual questions</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Explain why Apache Spark was created, referencing the two specific shortcomings of Hadoop MapReduce.</span>
+      <span class="marks">6 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>Spark was created at UC Berkeley&rsquo;s RAD Lab (later the AMPLab) in 2009 by researchers who had previously worked on Hadoop MapReduce, to address two distinct shortcomings.</p>
+      <h4>1. Performance on iterative and interactive workloads</h4>
+      <p>MapReduce involves an <strong>intermittent iteration of reads and writes to disk</strong> between the map and reduce computations. Every stage boundary round-trips through the distributed filesystem, so an iterative algorithm &mdash; say twenty iterations of gradient descent &mdash; pays twenty full disk read/write cycles. MR was therefore <strong>inefficient, or intractable, for iterative or interactive computing jobs</strong>, even though it suited large-scale general batch processing.</p>
+      <p>Spark&rsquo;s answer was <strong>in-memory storage for intermediate results</strong> between iterative and interactive map and reduce computations. Early papers demonstrated it was <strong>10 to 20 times faster</strong> than Hadoop MapReduce for certain jobs.</p>
+      <h4>2. Workload fragmentation</h4>
+      <p>MR fell short for workloads other than batch &mdash; machine learning, streaming, interactive SQL-like queries. To handle these, engineers developed <strong>bespoke systems</strong>: Apache Hive, Storm, Impala, Giraph, Drill, Mahout. Each had <strong>its own APIs and cluster configurations</strong>, which added to Hadoop&rsquo;s operational complexity and the steep learning curve for developers.</p>
+      <p>Spark&rsquo;s answer was <strong>unification</strong>: a single engine with composable libraries (Spark SQL, Structured Streaming, MLlib, GraphX) so one application can handle all workloads, with no distinct engines and no separate APIs to learn. The ACM recognised exactly this contribution in 2016, awarding the paper describing Spark as a <em>&ldquo;Unified Engine for Big Data Processing&rdquo;</em>.</p>
+      <p><strong>The stated design goals overall:</strong> borrow ideas from Hadoop MR but make the system highly fault tolerant and embarrassingly parallel, support in-memory storage for intermediate results, offer easy and composable APIs in multiple languages, and support other workloads in a unified manner.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Describe Spark&rsquo;s distributed execution architecture, explaining the role of each component and how they communicate.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>A Spark application consists of a <strong>driver program</strong> responsible for orchestrating parallel operations on the cluster. The driver accesses the distributed components &mdash; the executors and the cluster manager &mdash; through a <strong>SparkSession</strong>.</p>
+      <h4>Spark driver</h4>
+      <p>The part of the application that instantiates the <code>SparkSession</code>. It has several roles: it <strong>communicates with the cluster manager</strong>; it <strong>requests resources</strong> (CPU, memory) from the cluster manager for Spark&rsquo;s executors, which are JVMs; and it <strong>transforms all Spark operations into DAG computations</strong>, schedules them, and distributes their execution as <strong>tasks</strong> across the executors. <em>Once the resources are allocated, it communicates directly with the executors</em> &mdash; the cluster manager is not in the data path.</p>
+      <h4>SparkSession</h4>
+      <p>Introduced in Spark&nbsp;2.0 as a <strong>unified conduit to all Spark operations and data</strong>. It subsumed the previous entry points &mdash; <code>SparkContext</code>, <code>SQLContext</code>, <code>HiveContext</code>, <code>SparkConf</code> and <code>StreamingContext</code> &mdash; while the individual contexts remain accessible for backward compatibility. Through it you create JVM runtime parameters, define DataFrames and Datasets, read from data sources, access catalog metadata and issue Spark SQL queries. In a standalone application you create it yourself; in the Spark shell it is created for you and reachable through the global variable <code>spark</code>. You create one per JVM.</p>
+      <h4>Cluster manager</h4>
+      <p>Responsible for <strong>managing and allocating resources</strong> for the cluster of nodes on which the application runs. Spark supports four: the built-in <strong>standalone</strong> cluster manager, <strong>Apache Hadoop YARN</strong>, <strong>Apache Mesos</strong> and <strong>Kubernetes</strong>. The cluster manager is agnostic to where it runs, as long as it can manage executors and fulfil resource requests &mdash; which is what allows Spark to support so many deployment modes.</p>
+      <h4>Spark executor</h4>
+      <p>Runs on each worker node in the cluster. Executors <strong>communicate with the driver program</strong> and are <strong>responsible for executing tasks</strong> on the workers. In most deployment modes, <strong>only a single executor runs per node</strong>. Each executor core is assigned its own data partition to work on, so an executor with 16 cores can run 16 or more tasks in parallel.</p>
+      <h4>How data fits</h4>
+      <p>Physical data is distributed across storage as <strong>partitions</strong> in HDFS or cloud storage, yet Spark treats each partition as a high-level logical abstraction &mdash; a DataFrame in memory. Each executor is <em>preferably</em> allocated a task requiring it to read the partition <strong>closest to it in the network</strong>, observing <strong>data locality</strong> and minimising network bandwidth.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>What does it mean to say Spark is a &ldquo;unified&rdquo; engine, and why does this matter practically?</span>
+      <span class="marks">5 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>Unification means Spark replaces the separate batch-processing, graph, stream and query engines &mdash; Storm, Impala, Dremel, Pregel and so on &mdash; with a <strong>unified stack of components addressing diverse workloads under a single distributed fast engine</strong>. The ACM award-winning paper described Spark precisely as a &ldquo;Unified Engine for Big Data Processing&rdquo;.</p>
+      <p>Concretely, Spark offers four component libraries &mdash; <strong>Spark SQL, MLlib, Structured Streaming and GraphX</strong> &mdash; each separate from Spark&rsquo;s core fault-tolerant engine. You use their APIs to write your application, and Spark converts it into a <strong>DAG executed by the core engine</strong>. Whichever supported language you write in &mdash; Java, R, Scala, SQL or Python &mdash; the code is decomposed into highly compact <strong>bytecode executed in the workers&rsquo; JVMs</strong>.</p>
+      <h4>Why it matters practically</h4>
+      <ul>
+        <li><strong>One application can do it all.</strong> You need no distinct engines for disparate workloads, and no separate APIs to learn.</li>
+        <li><strong>No operational multiplication.</strong> The pre-Spark alternative meant running Hive, Storm, Mahout and more, each with its own API <em>and its own cluster configuration</em> &mdash; the operational complexity and steep learning curve that motivated Spark in the first place.</li>
+        <li><strong>No data movement between engines.</strong> A pipeline that ingests a stream, joins it to a SQL table and scores an ML model stays inside one engine, on one representation, rather than exporting between three systems.</li>
+        <li><strong>Language parity.</strong> Because everything compiles to the same bytecode, choosing Python over Scala does not cost performance in the Structured APIs &mdash; so teams can pick the language they know.</li>
+        <li><strong>Consistent abstractions.</strong> Whether you express a query in Structured Streaming or MLlib, you are transforming DataFrames, so business logic is portable between batch and streaming with only latency differing.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>5.2 Architecture scenarios</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A team runs a 64-core cluster. Their job reads a 40&nbsp;GB file, filters it, and writes the result. It takes 50 minutes, and the Spark UI shows 8 tasks in the read stage, of which 7 finish in 30 seconds and 1 runs for 48 minutes. Diagnose and prescribe.</span>
+      <span class="marks">10 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>Diagnosis 1 &mdash; catastrophic under-parallelism</h4>
+      <p>Eight tasks on a 64-core cluster means <strong>56 cores are idle</strong>. Because <strong>1 task = 1 core = 1 partition</strong>, eight partitions can occupy at most eight cores no matter how large the cluster is. The team is paying for 64 cores and using 12.5% of them.</p>
+      <p><em>Likely cause:</em> the input is a small number of large, non-splittable files &mdash; for example GZIP-compressed files, which cannot be split, so Spark is forced to one partition per file regardless of size.</p>
+      <h4>Diagnosis 2 &mdash; severe data skew</h4>
+      <p>Seven tasks finishing in 30 seconds while one runs for 48 minutes means the partitions are <strong>wildly uneven</strong>. A stage is not complete until its <strong>slowest task</strong> finishes, so the entire 50-minute runtime is effectively one task&rsquo;s runtime. The other 63 cores wait.</p>
+      <h4>Confirming the diagnosis</h4>
+      <div class="code-block">
+        <div class="code-head"><span class="lang">PySpark</span><span>measure before changing anything</span></div>
+<pre><span class="k">from</span> pyspark.sql.functions <span class="k">import</span> spark_partition_id, count
+
+print(df.rdd.getNumPartitions())              <span class="c"># expect 8</span>
+(df.groupBy(spark_partition_id().alias(<span class="s">"pid"</span>))
+   .agg(count(<span class="s">"*"</span>).alias(<span class="s">"rows"</span>))
+   .orderBy(<span class="s">"pid"</span>).show())
+<span class="c"># One partition with orders of magnitude more rows confirms skew.</span>
+</pre>
+      </div>
+      <h4>Prescription</h4>
+      <ol>
+        <li><strong>Fix the input format.</strong> Replace GZIP with a splittable codec (Snappy) or store as Parquet. This is the root-cause fix: splittable input lets Spark choose the partition count instead of inheriting the file count.</li>
+        <li><strong>Repartition after reading.</strong> <code>df.repartition(256)</code> &mdash; a full shuffle, but it produces <strong>even</strong> partitions and immediately engages all 64 cores. Target roughly 2&ndash;4 partitions per core, each around 100&ndash;200&nbsp;MB; for 40&nbsp;GB that is about 200&ndash;400 partitions.</li>
+        <li><strong>Repartition on a well-distributed key</strong> if downstream work groups by one: <code>df.repartition(256, "customer_id")</code>. If the skew comes from one dominant key value, add a salt column and aggregate in two passes.</li>
+        <li><strong>Filter before the shuffle.</strong> <code>filter()</code> is a <em>narrow</em> transformation &mdash; each output partition comes from one input partition with no data exchange &mdash; so pushing it earlier shrinks the data before anything crosses the network.</li>
+        <li><strong>Check <code>spark.sql.shuffle.partitions</code>.</strong> The default of 200 was chosen for no particular cluster; set it to match the parallelism (<code>num-executors &times; executor-cores</code>).</li>
+        <li><strong>Enable Adaptive Query Execution</strong> (Spark 3.x): <code>spark.sql.adaptive.enabled</code> and <code>spark.sql.adaptive.skewJoin.enabled</code> let Spark split skewed partitions at runtime.</li>
+      </ol>
+      <h4>Expected outcome and the principle</h4>
+      <p>With 256 even partitions across 64 cores, the work runs in four waves of evenly-sized tasks. Assuming the work itself is unchanged, runtime should fall from ~50 minutes towards a few minutes.</p>
+      <p><strong>The general principle:</strong> Spark parallelism is bounded by partition count, and stage latency is determined by the <em>slowest</em> task, not the average. Both diagnostics come straight from the task&nbsp;/&nbsp;core&nbsp;/&nbsp;partition correspondence, and the Spark UI (port&nbsp;4040) is where you read them off.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> An analyst&rsquo;s pandas script for a 500&nbsp;MB dataset now must handle 5&nbsp;TB. Explain what breaks, what must change conceptually, and rewrite the core logic in Spark.</span>
+      <span class="marks">12 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>What breaks</h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>pandas assumption</th><th>Why it fails at 5 TB</th></tr></thead>
+        <tbody>
+          <tr><td>The whole dataset fits in one machine&rsquo;s RAM</td><td>5&nbsp;TB exceeds any single machine. <strong>Scaling up</strong> is bounded by the largest machine that exists; the answer is to <strong>scale out</strong>.</td></tr>
+          <tr><td>Any row can touch any other instantly</td><td>Data lives as <strong>partitions</strong> on different machines. Touching another partition means a <strong>network transfer</strong>, which is now the dominant cost.</td></tr>
+          <tr><td>Row-by-row loops are acceptable</td><td>A loop forces every row through the driver, discarding all parallelism. The computation must be expressed as a whole-dataset operation.</td></tr>
+          <tr><td>In-place mutation is normal</td><td>Spark DataFrames are <strong>immutable</strong>; each transformation returns a new DataFrame. This is not a restriction but the mechanism that makes lineage replay deterministic.</td></tr>
+          <tr><td>Each statement executes immediately</td><td>Spark transformations are <strong>lazy</strong>; nothing runs until an action is invoked.</td></tr>
+          <tr><td>Row order is stable</td><td>No ordering guarantee survives a shuffle; ordering must be requested explicitly.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h4>The conceptual shift</h4>
+      <p>Stop instructing the machine <em>how</em> to compute and start declaring <em>what</em> to compute. In Spark you express the operation with high-level DSL operators, and the DAG scheduler and query optimizer decide how to decompose it into stages and tasks executed in parallel across workers. You also gain <strong>fault tolerance for free</strong>: because transformations are recorded in a lineage and DataFrames are immutable, Spark reproduces a lost partition by replaying that lineage &mdash; no manual checkpointing, no re-running the whole job.</p>
+      <h4>Rewrite</h4>
+      <div class="code-block">
+        <div class="code-head"><span class="lang">Python &rarr; PySpark</span><span>before and after</span></div>
+<pre><span class="c"># ================= BEFORE: single-node pandas ====================</span>
+<span class="k">import</span> pandas <span class="k">as</span> pd
+df = pd.read_csv(<span class="s">"sales.csv"</span>)            <span class="c"># ✗ 5 TB into one machine</span>
+totals = {}
+<span class="k">for</span> _, r <span class="k">in</span> df.iterrows():              <span class="c"># ✗ serial loop on one core</span>
+    <span class="k">if</span> r[<span class="s">"amount"</span>] &gt; <span class="n">0</span>:
+        k = (r[<span class="s">"region"</span>], r[<span class="s">"category"</span>])
+        totals[k] = totals.get(k, <span class="n">0</span>) + r[<span class="s">"amount"</span>]
+df[<span class="s">"margin"</span>] = df[<span class="s">"amount"</span>] - df[<span class="s">"cost"</span>]   <span class="c"># ✗ in-place mutation</span>
+top = sorted(totals.items(), key=<span class="k">lambda</span> kv: -kv[<span class="n">1</span>])[:<span class="n">10</span>]
+
+<span class="c"># ================= AFTER: distributed Spark ======================</span>
+<span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+
+spark = (SparkSession.builder.appName(<span class="s">"SalesRollup"</span>)
+         .config(<span class="s">"spark.sql.shuffle.partitions"</span>, <span class="n">512</span>)
+         .getOrCreate())
+
+<span class="c"># Explicit schema: no inference job, and type errors surface early.</span>
+df = (spark.read.format(<span class="s">"parquet"</span>)      <span class="c"># columnar + splittable at 5 TB</span>
+        .load(<span class="s">"s3://bucket/sales/"</span>))
+
+<span class="c"># The loop becomes ONE whole-dataset expression.</span>
+<span class="c">#   filter()  = NARROW  : one input partition -&gt; one output partition,</span>
+<span class="c">#                         no data exchange</span>
+<span class="c">#   groupBy() = WIDE    : forces a shuffle across the cluster</span>
+totals = (df
+    .filter(F.col(<span class="s">"amount"</span>) &gt; <span class="n">0</span>)          <span class="c"># narrow FIRST: shrink early</span>
+    .groupBy(<span class="s">"region"</span>, <span class="s">"category"</span>)
+    .agg(F.sum(<span class="s">"amount"</span>).alias(<span class="s">"total"</span>)))
+
+<span class="c"># Immutability: a NEW DataFrame; `df` is untouched.</span>
+enriched = df.withColumn(<span class="s">"margin"</span>, F.col(<span class="s">"amount"</span>) - F.col(<span class="s">"cost"</span>))
+
+<span class="c"># Collect only the small result — tens of rows, not 5 TB.</span>
+totals.orderBy(F.desc(<span class="s">"total"</span>)).limit(<span class="n">10</span>).show()
+
+<span class="c"># Write back distributed; never funnel output through the driver.</span>
+enriched.write.mode(<span class="s">"overwrite"</span>).parquet(<span class="s">"s3://bucket/enriched/"</span>)
+</pre>
+      </div>
+      <h4>Operational points to state</h4>
+      <ol>
+        <li><strong>Use Parquet, not CSV.</strong> Columnar and splittable, so Spark chooses the partition count and reads only the columns the query needs.</li>
+        <li><strong>Never <code>.toPandas()</code> the full DataFrame.</strong> That recreates the original failure exactly &mdash; everything into one machine&rsquo;s memory.</li>
+        <li><strong>Size partitions to the cluster</strong>, roughly 2&ndash;4 per core at 100&ndash;200&nbsp;MB each. The default <code>spark.sql.shuffle.partitions = 200</code> is not tuned for any particular cluster.</li>
+        <li><strong>Deploy in YARN cluster mode</strong> (or Kubernetes) so the driver runs on the cluster and the job survives the client disconnecting &mdash; client mode requires the submitting machine to stay alive.</li>
+        <li><strong>Read the Spark UI on port 4040</strong> to see jobs, stages and tasks, and confirm partitions are even and all cores are engaged.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="callout exam">
+    <span class="lbl">EXAM STRATEGY FOR THIS MODULE</span>
+    <p>This chapter is examined through <strong>named lists and precise roles</strong>. Lock down: the four design characteristics (speed, ease of use, modularity, extensibility); the four components (Spark SQL, MLlib, Structured Streaming, GraphX); the four cluster managers (standalone, YARN, Mesos, Kubernetes); the three architecture pieces (driver, cluster manager, executor); and the deployment-mode table &mdash; especially <strong>where the driver runs</strong> in each. Then the one relationship that answers most scenario questions: <strong>1 task = 1 core = 1 partition</strong>.</p>
+  </div>
+</section>
+
+<script>
+const QUIZ = [
+  {tag:"Direct Textbook", q:"Which three systems did Google create to handle web-scale data, and which provided the parallel programming paradigm?",
+   o:["HDFS, Hive and Pig; Hive provided the paradigm","GFS, Bigtable and MapReduce; MapReduce provided the paradigm","YARN, Mesos and Kubernetes; YARN provided the paradigm","Spark, Storm and Impala; Storm provided the paradigm"],
+   a:1,
+   e:"GFS was the fault-tolerant distributed filesystem, Bigtable offered scalable structured storage over GFS, and MapReduce introduced the new parallel programming paradigm."},
+
+  {tag:"Purpose", q:"What specifically made Hadoop MapReduce inefficient for iterative and interactive jobs?",
+   o:["It could not run on commodity hardware","The intermittent iteration of reads and writes to disk between map and reduce computations","It supported only the Java language","It had no fault tolerance"],
+   a:1,
+   e:"Every stage boundary round-trips through disk, so an iterative algorithm pays a full read/write cycle per iteration. Spark's answer was in-memory storage for intermediate results."},
+
+  {tag:"Architecture", q:"Besides performance, what second problem with the Hadoop ecosystem motivated Spark?",
+   o:["Hadoop could not store unstructured data","Separate bespoke systems (Hive, Storm, Impala, Giraph, Drill, Mahout) each had their own APIs and cluster configurations, adding operational complexity","HDFS was not fault tolerant","MapReduce could not be written in Scala"],
+   a:1,
+   e:"Workload fragmentation. Spark's unification &mdash; one engine, composable libraries, one set of APIs &mdash; is the direct answer, and what the ACM award recognised."},
+
+  {tag:"Terminology", q:"Which four characteristics define Spark&rsquo;s design philosophy?",
+   o:["Speed, Ease of use, Modularity, Extensibility","Speed, Security, Scalability, Simplicity","Availability, Consistency, Isolation, Durability","Batch, Streaming, Graph, ML"],
+   a:0,
+   e:"Speed, ease of use, modularity and extensibility. The ACID list is a different acronym entirely, and &ldquo;Batch, Streaming, Graph, ML&rdquo; names workloads rather than design characteristics."},
+
+  {tag:"Direct Textbook", q:"Which of these is NOT one of the three ways Spark pursues speed?",
+   o:["Exploiting cheap commodity servers with large memory and multiple cores","Building query computations as a DAG that the scheduler and optimizer decompose into parallel tasks","The Tungsten physical execution engine using whole-stage code generation","Automatically replicating every partition three times across the cluster"],
+   a:3,
+   e:"Three-way replication is an HDFS storage feature, not a Spark speed mechanism. Spark achieves fault tolerance through lineage replay, not replication."},
+
+  {tag:"Comparison", q:"What does &ldquo;extensibility&rdquo; mean in Spark&rsquo;s design philosophy?",
+   o:["Spark can be extended with user-defined functions","Spark decouples compute from storage &mdash; unlike Hadoop, which included both &mdash; and can read from myriad sources","Spark automatically scales the cluster up and down","Spark supports plugins written in any language"],
+   a:1,
+   e:"Spark focuses on the fast parallel compute engine rather than storage, reading from HDFS, Cassandra, HBase, MongoDB, Hive, RDBMSs, Kafka, Kinesis, S3 and more."},
+
+  {tag:"Terminology", q:"Which four component libraries make up Spark&rsquo;s unified stack?",
+   o:["Spark SQL, MLlib, Structured Streaming, GraphX","Spark SQL, Hive, Pig, Mahout","HDFS, YARN, MapReduce, Tez","Catalyst, Tungsten, DAGScheduler, TaskScheduler"],
+   a:0,
+   e:"Each is separate from Spark's core fault-tolerant engine: your API calls become a DAG that the core engine executes. The &ldquo;Catalyst, Tungsten, DAGScheduler, TaskScheduler&rdquo; distractor lists internal engine parts, not workload libraries."},
+
+  {tag:"Direct Textbook", q:"How does Structured Streaming model a stream of data?",
+   o:["As a queue of messages consumed one at a time","As a continually growing table, with new rows appended at the end","As a series of independent RDD snapshots","As a graph of vertices and edges"],
+   a:1,
+   e:"This is the whole point of the model: developers treat a stream as a structured table and issue the same queries they would against a static table, with only latency differing."},
+
+  {tag:"Architecture", q:"What are the roles of the Spark driver?",
+   o:["Storing data partitions and serving them to executors","Communicating with the cluster manager, requesting resources for executors, and transforming operations into DAG computations that it schedules and distributes as tasks","Managing the HDFS NameNode and DataNodes","Compiling Scala source code into bytecode at runtime"],
+   a:1,
+   e:"The driver instantiates the SparkSession and orchestrates. Note that once resources are allocated it communicates <em>directly</em> with the executors &mdash; the cluster manager is not in the data path."},
+
+  {tag:"Terminology", q:"Which earlier entry points did SparkSession subsume in Spark 2.0?",
+   o:["Only SparkContext","SparkContext, SQLContext, HiveContext, SparkConf and StreamingContext","DataFrame and Dataset","The DAGScheduler and TaskScheduler"],
+   a:1,
+   e:"SparkSession became the unified conduit to all Spark operations and data, while the individual contexts remain accessible for backward compatibility, so 1.x code still works."},
+
+  {tag:"Exception", q:"Which of the following is NOT a cluster manager supported by Spark?",
+   o:["The built-in standalone cluster manager","Apache Hadoop YARN","Apache Mesos","Apache Airflow"],
+   a:3,
+   e:"Airflow is a workflow scheduler, not a cluster resource manager. The four supported are standalone, YARN, Mesos and Kubernetes."},
+
+  {tag:"Comparison", q:"What is the difference between YARN client mode and YARN cluster mode?",
+   o:["Client mode has no executors","In client mode the driver runs on a client that is not part of the cluster; in cluster mode the driver runs with the YARN Application Master","Cluster mode does not use a cluster manager","Client mode can only run Python, cluster mode only Scala"],
+   a:1,
+   e:"Only the driver's location differs; executors and the cluster manager behave identically. Client mode suits interactive shells but requires the client to stay alive; cluster mode is correct for production."},
+
+  {tag:"Direct Textbook", q:"In LOCAL mode, where do the driver and executor run?",
+   o:["The driver on a laptop, the executor on a remote cluster","Both on a single JVM &mdash; the executor runs on the same JVM as the driver","Each in its own Kubernetes pod","The driver in the YARN Application Master"],
+   a:1,
+   e:"Local mode runs the driver on a single JVM, like a laptop or single node, with the executor sharing that same JVM and the cluster manager on the same host."},
+
+  {tag:"Architecture", q:"What is the relationship between tasks, cores and partitions?",
+   o:["One task per executor, regardless of cores","Each task maps to a single core and works on a single partition of data","One task per stage, split across all cores","Tasks and partitions are unrelated concepts"],
+   a:1,
+   e:"1 task = 1 core = 1 partition. An executor with 16 cores can have 16 or more tasks working on 16 or more partitions in parallel &mdash; which is why partition count bounds your parallelism."},
+
+  {tag:"Purpose", q:"What is &ldquo;data locality&rdquo; in Spark, and why does it matter?",
+   o:["Storing all data on the driver node for fast access","Each executor is preferably allocated a task requiring it to read the partition closest to it in the network, minimizing network bandwidth","Keeping the whole dataset in one partition","Replicating every partition to every executor"],
+   a:1,
+   e:"Partitioning allows efficient parallelism precisely because executors process only data close to them. Network transfer is the dominant cost in distributed processing, so minimising it is the core optimisation."},
+
+  {tag:"Code Output", q:"An analyst moves a pandas script to Spark but keeps a <code>for</code> loop over rows, calling <code>collect()</code> to obtain them. What happens?",
+   o:["Spark parallelizes the loop automatically","Every row is pulled to the driver, discarding all parallelism and risking an out-of-memory failure","The loop runs once per partition, in parallel","Spark raises a compile-time error"],
+   a:1,
+   e:"<code>collect()</code> brings the whole dataset into the driver's memory and the loop then runs serially on one core. The fix is to express the computation as a whole-dataset operation and let the DAG scheduler parallelise it."},
+];
+</script>
+<footer>
+  <p><strong>DS-3001 Data Analysis and Visualization</strong> &middot; generated study guide &middot; Module 07 · Week 4 · Learning Spark 2nd Ed Ch.1</p>
+  <p>Built from the local syllabus, lecture decks, set texts and past quiz/mid papers in this folder.
+     Always verify against your own course material before the exam.</p>
+  <p><a href="DAV_00_Index.html">&larr; Back to study hub</a></p>
+</footer>
+</div>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr; TOP</button>
+
+<script>
+/* ============ COLLAPSIBLE ANSWER KEYS ============ */
+function toggleQA(el){ el.parentElement.classList.toggle('open'); }
+function openAllQA(open){
+  document.querySelectorAll('.qa').forEach(function(q){ q.classList.toggle('open', open); });
+}
+
+/* ============ FLASHCARDS ============ */
+function flipCard(el){
+  var flipped = el.classList.toggle('flipped');
+  el.querySelector('.face').innerHTML = flipped ? el.dataset.back : el.dataset.front;
+  el.querySelector('.flip-hint').textContent = flipped ? 'BACK' : 'FRONT';
+}
+function flipAll(open){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    var isFlipped = c.classList.contains('flipped');
+    if(isFlipped !== open) flipCard(c);
+  });
+}
+function shuffleCards(){
+  var grid = document.getElementById('flashGrid');
+  if(!grid) return;
+  var kids = Array.prototype.slice.call(grid.children);
+  for(var i=kids.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = kids[i]; kids[i] = kids[j]; kids[j] = t;
+  }
+  kids.forEach(function(k){ grid.appendChild(k); });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    c.dataset.front = c.querySelector('.face').innerHTML;
+    c.querySelector('.flip-hint').textContent = 'FRONT';
+  });
+});
+
+/* ============ QUIZ ENGINE ============ */
+/* QUIZ is defined per page: [{q, o:[...], a:index, e:"explanation", tag:"category"}] */
+var qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:[] };
+
+function qStart(shuffleIt){
+  /* Always randomise OPTION order so position carries no signal,
+     even when the question order itself is kept. */
+  var pool = QUIZ.map(randomiseOptions);
+  if(shuffleIt) shuffleArr(pool);
+  qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:pool };
+  qRender();
+}
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function randomiseOptions(q){
+  var idx = q.o.map(function(_,i){ return i; });
+  shuffleArr(idx);
+  return {
+    q: q.q,
+    tag: q.tag,
+    e: q.e,
+    o: idx.map(function(i){ return q.o[i]; }),
+    a: idx.indexOf(q.a)
+  };
+}
+function qRender(){
+  var host = document.getElementById('quizHost');
+  if(!host) return;
+  if(qState.i >= qState.pool.length){ qResults(); return; }
+  var q = qState.pool[qState.i];
+  var total = qState.pool.length;
+  var pct = Math.round((qState.i/total)*100);
+
+  var opts = q.o.map(function(opt,i){
+    var cls = 'option';
+    if(qState.submitted){
+      cls += ' disabled';
+      if(i===q.a) cls += ' correct';
+      else if(i===qState.picked) cls += ' incorrect';
+    }
+    return '<div class="'+cls+'" onclick="qPick('+i+')">'+
+           '<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+opt+'</span></div>';
+  }).join('');
+
+  var fb = '';
+  if(qState.submitted){
+    var ok = qState.picked===q.a;
+    fb = '<div class="feedback '+(ok?'correct':'incorrect')+'">'+
+         '<span class="verdict">'+(ok?'Correct.':'Not quite — answer is '+String.fromCharCode(65+q.a)+'.')+'</span>'+
+         q.e+'</div>';
+  }
+
+  host.innerHTML =
+    '<div class="quiz-bar">'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%;"></div></div>'+
+      '<span class="q-counter">Q '+(qState.i+1)+' / '+total+' &nbsp;&middot;&nbsp; SCORE '+qState.score+'/'+qState.answered+'</span>'+
+    '</div>'+
+    '<div style="margin-bottom:12px;"><span class="badge t">'+(q.tag||'Concept')+'</span></div>'+
+    '<div class="q-card">'+
+      '<div class="q-text"><span class="qn">'+(qState.i+1)+'.</span>'+q.q+'</div>'+
+      '<div class="options">'+opts+'</div>'+
+      fb+
+      '<div style="display:flex;justify-content:flex-end;margin-top:20px;gap:10px;">'+
+        '<button class="primary" id="qBtn" onclick="'+(qState.submitted?'qNext()':'qSubmit()')+'" '+
+          (qState.picked===null?'disabled':'')+'>'+
+          (qState.submitted ? (qState.i+1<total?'Next question':'See results') : 'Submit answer')+
+        '</button>'+
+      '</div>'+
+    '</div>';
+}
+function qPick(i){ if(qState.submitted) return; qState.picked = i; qRender(); }
+function qSubmit(){
+  if(qState.picked===null || qState.submitted) return;
+  qState.submitted = true;
+  qState.answered++;
+  if(qState.picked === qState.pool[qState.i].a) qState.score++;
+  qRender();
+}
+function qNext(){ qState.i++; qState.picked=null; qState.submitted=false; qRender(); }
+function qResults(){
+  var host = document.getElementById('quizHost');
+  var total = qState.answered;
+  var pct = total ? Math.round((qState.score/total)*100) : 0;
+  var verdict = pct>=85 ? 'Exam-ready on this module. Move to the past-paper section below.'
+              : pct>=60 ? 'Solid base — re-read the flashcards for the items you missed, then retake.'
+              : 'Go back to Section 1 and re-read the core notes before retaking this quiz.';
+  host.innerHTML =
+    '<div class="score-block">'+
+      '<div class="score-circle" style="--pct:'+pct+';"><div class="inner">'+
+        '<span class="pct">'+pct+'%</span><span class="lbl">SCORE</span></div></div>'+
+      '<div class="score-meta"><p><strong>'+qState.score+' / '+total+'</strong> correct</p><p>'+verdict+'</p></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+      '<button class="primary" onclick="qStart(true)">Retake (shuffled)</button>'+
+      '<button class="ghost" onclick="qStart(false)">Retake in order</button>'+
+    '</div>';
+}
+
+/* ============ BACK TO TOP ============ */
+window.addEventListener('scroll', function(){
+  document.getElementById('totop').classList.toggle('show', window.scrollY > 600);
+});
+
+/* ============ INIT ============ */
+if (typeof QUIZ !== 'undefined') qStart(false);
+</script>
+</body>
+</html>

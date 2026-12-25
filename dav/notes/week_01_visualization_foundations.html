@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 01 — Why We Visualize · DAV Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622;
+    --bg-2:#0e1c2b;
+    --surface:#122536;
+    --surface-2:#173049;
+    --line:#24435f;
+    --text:#e9eef2;
+    --text-dim:#8fa4b5;
+    --teal:#4fb8ae;
+    --teal-dim:#2c5c58;
+    --bronze:#b3814b;
+    --silver:#b9c3cb;
+    --gold:#d9a441;
+    --danger:#e0685a;
+    --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 90px;}
+  h1,h2,h3,h4{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+
+  /* Masthead */
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--bg);background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));
+    padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap;
+  }
+  .brand h1{font-size:28px;line-height:1.2;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:4px;max-width:640px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:28px 0;opacity:.55;}
+  .crumbs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px;letter-spacing:.02em;}
+  .crumbs a{color:var(--teal);text-decoration:none;}
+  .crumbs a:hover{text-decoration:underline;}
+
+  /* Table of contents */
+  .toc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:16px 20px;margin-bottom:8px;}
+  .toc h4{font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-weight:500;letter-spacing:.04em;margin-bottom:10px;}
+  .toc ol{margin:0;padding-left:20px;color:var(--text-dim);font-size:14.5px;}
+  .toc li{margin:5px 0;}
+  .toc a{color:var(--text);text-decoration:none;}
+  .toc a:hover{color:var(--teal);}
+
+  /* Section shells */
+  section.block{margin-top:44px;scroll-margin-top:18px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--bg);
+    background:var(--teal);padding:3px 8px;border-radius:3px;font-weight:600;
+  }
+  .sec-head h2{font-size:23px;}
+  .sec-head .sub{color:var(--text-dim);font-size:13.5px;width:100%;margin-top:2px;}
+  .block h3{font-size:19px;margin:30px 0 10px;color:var(--text);}
+  .block h4{font-size:15.5px;margin:20px 0 8px;color:var(--teal);}
+  .block p{font-size:15px;color:#cfdae3;margin:10px 0;}
+  .block ul,.block ol{font-size:15px;color:#cfdae3;padding-left:22px;margin:10px 0;}
+  .block li{margin:6px 0;}
+  .block strong{color:var(--text);}
+  .block em{color:var(--silver);font-style:italic;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:3px;color:#a8e0d8;}
+
+  /* Callouts */
+  .callout{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--surface);
+    border-radius:var(--radius);padding:14px 18px;margin:18px 0;font-size:14.5px;color:#cfdae3;}
+  .callout .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;
+    color:var(--teal);margin-bottom:6px;font-weight:600;}
+  .callout p{margin:6px 0;font-size:14.5px;}
+  .callout.exam{border-left-color:var(--gold);}
+  .callout.exam .lbl{color:var(--gold);}
+  .callout.trap{border-left-color:var(--danger);}
+  .callout.trap .lbl{color:var(--danger);}
+  .callout.key{border-left-color:var(--success);}
+  .callout.key .lbl{color:var(--success);}
+
+  /* Concept cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;border-top:3px solid var(--teal);}
+  .card.bronze{border-top-color:var(--bronze);}
+  .card.silver{border-top-color:var(--silver);}
+  .card.gold{border-top-color:var(--gold);}
+  .card h4{margin:0 0 6px;font-size:16px;color:var(--text);font-family:'Source Serif 4',Georgia,serif;}
+  .card p{margin:0;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:.05em;display:block;margin-bottom:8px;}
+
+  /* Tables */
+  .tbl-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;min-width:460px;}
+  table.breakdown th,table.breakdown td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.breakdown thead th{color:var(--text-dim);font-weight:600;font-size:12px;background:var(--bg-2);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;text-transform:uppercase;}
+  table.breakdown tbody tr:last-child td{border-bottom:none;}
+  table.breakdown tbody tr:nth-child(even){background:rgba(23,48,73,0.35);}
+  table.breakdown td strong{color:var(--text);}
+
+  /* Diagrams */
+  pre.diagram{
+    background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--silver);
+    border-radius:var(--radius);padding:16px 18px;overflow-x:auto;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;color:#b7cbd8;margin:18px 0;
+  }
+  .svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:18px 0;overflow-x:auto;}
+  .svg-wrap svg{display:block;width:100%;height:auto;min-width:430px;}
+  .fig-cap{font-size:12.5px;color:var(--text-dim);margin-top:8px;font-style:italic;}
+
+  /* Code blocks */
+  .code-block{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);}
+  .code-block .code-head{
+    background:var(--surface-2);padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--text-dim);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .code-block .code-head .lang{color:var(--gold);font-weight:600;}
+  .code-block pre{margin:0;padding:15px 18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;
+    font-size:12.8px;line-height:1.62;color:#d6e3ec;}
+  .code-block pre .c{color:#6f8a9c;font-style:italic;}
+  .code-block pre .k{color:#d9a441;}
+  .code-block pre .s{color:#7fd3a4;}
+  .code-block pre .f{color:#6fc9de;}
+  .code-block pre .n{color:#e0968a;}
+  .code-note{font-size:13.5px;color:var(--text-dim);margin:-8px 0 18px;padding-left:12px;border-left:2px solid var(--line);}
+
+  /* Line-by-line breakdown */
+  ol.linebreak{list-style:none;padding-left:0;}
+  ol.linebreak li{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;margin:8px 0;font-size:14px;color:#cfdae3;
+  }
+  ol.linebreak li code{background:var(--bg);}
+
+  /* Flashcards */
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0;}
+  .fcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;min-height:126px;display:flex;flex-direction:column;justify-content:center;
+    transition:border-color .12s ease, transform .12s ease, background .12s ease;position:relative;
+  }
+  .fcard:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+  .fcard .fq{font-size:15px;font-weight:600;line-height:1.45;padding-right:36px;}
+  .fcard .fa{font-size:14px;color:#bfeee4;line-height:1.5;}
+  .fcard .fa .term{color:var(--success);font-family:'IBM Plex Mono',monospace;font-size:12px;display:block;margin-bottom:6px;letter-spacing:.03em;}
+  .fcard .flip-hint{position:absolute;top:10px;right:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.65;}
+  .fcard.flipped{background:var(--surface-2);border-color:var(--teal-dim);}
+  .flash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+
+  /* Quiz */
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px;}
+  .q-text{font-size:16px;line-height:1.5;margin-bottom:16px;font-weight:600;}
+  .q-text .qn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option{
+    display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);font-size:14.5px;color:#cfdae3;
+    transition:border-color .1s ease, background .1s ease;
+  }
+  .option:hover{border-color:var(--teal-dim);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option.disabled{cursor:default;}
+  .feedback{margin-top:16px;padding:13px 16px;border-radius:var(--radius);font-size:14px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:120px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;
+    border:1px solid var(--line);color:var(--text-dim);letter-spacing:.02em;display:inline-block;
+  }
+  .badge.t{border-color:var(--teal-dim);color:var(--teal);}
+  .badge.g{border-color:var(--bronze);color:#e0be8b;}
+  .badge.d{border-color:rgba(224,104,90,.5);color:var(--danger);}
+
+  /* Collapsible answer keys */
+  .qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;}
+  .qa > .qa-q{
+    padding:15px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;
+    font-size:15px;font-weight:600;line-height:1.5;background:var(--surface);
+    transition:background .12s ease;
+  }
+  .qa > .qa-q:hover{background:var(--surface-2);}
+  .qa > .qa-q .chev{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:13px;flex:0 0 auto;transition:transform .15s ease;margin-top:2px;}
+  .qa.open > .qa-q .chev{transform:rotate(90deg);}
+  .qa > .qa-q .marks{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:400;flex:0 0 auto;
+  }
+  .qa-a{display:none;padding:2px 18px 18px;border-top:1px solid var(--line);background:var(--bg-2);}
+  .qa.open .qa-a{display:block;}
+  .qa-a .model{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--success);
+    margin:14px 0 8px;font-weight:600;
+  }
+  .qa-a p,.qa-a li{font-size:14.5px;color:#cfdae3;}
+  .qa-a h4{font-size:15px;margin:16px 0 6px;color:var(--teal);}
+
+  /* Buttons */
+  button.primary{
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;
+    font-weight:700;font-size:14px;padding:10px 18px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    font-size:13px;padding:8px 15px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+
+  /* Score box */
+  .score-block{display:flex;align-items:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+  .score-circle{
+    width:104px;height:104px;border-radius:50%;flex:0 0 104px;
+    background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-circle .inner{width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;}
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.03em;}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;}
+  .score-meta strong{color:var(--text);}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--text-dim);font-size:12.5px;text-align:center;line-height:1.7;}
+  footer a{color:var(--teal);text-decoration:none;}
+
+  .totop{position:fixed;right:18px;bottom:18px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s ease;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);border-radius:var(--radius);
+    padding:8px 13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .totop.show{opacity:1;pointer-events:auto;}
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 80px;}
+    .brand h1{font-size:23px;}
+    .sec-head h2{font-size:20px;}
+    .code-block pre{font-size:12px;}
+  }
+  @media print{
+    body{background:#fff;color:#000;}
+    .qa-a{display:block !important;}
+    .totop{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="DAV_00_Index.html">DAV Study Hub</a> &nbsp;/&nbsp; Module 01 &nbsp;/&nbsp; Week 1</div>
+
+<div class="brand"><span class="mark">MODULE 01</span><h1>Why We Visualize</h1></div>
+<p class="tagline">Anscombe&rsquo;s quartet, misleading charts, and the <strong>Veridical Data Science</strong> foundation &mdash; the PCS framework, the three realms, and the critical-thinking habits that every later module assumes.</p>
+
+<div class="divider"></div>
+
+<div class="toc">
+  <h4>IN THIS MODULE</h4>
+  <ol>
+    <li><a href="#s1">Core conceptual notes</a> &mdash; Anscombe, misleading charts, veridical DS, PCS, three realms, ROCCC, bias</li>
+    <li><a href="#s2">Coding templates</a> &mdash; reproducing Anscombe, summary-vs-plot checks, PCS stability loops</li>
+    <li><a href="#s3">Active-recall flashcards</a> &mdash; 20 cards</li>
+    <li><a href="#s4">Interactive quiz</a> &mdash; 14 MCQs in past-quiz style</li>
+    <li><a href="#s5">Past-paper practice</a> &mdash; model answers + scenarios</li>
+  </ol>
+</div>
+
+<div class="callout exam">
+  <span class="lbl">WHY THIS MODULE IS HIGH-YIELD</span>
+  <p><strong>Quiz 1 (both Section A and Section B) was drawn almost entirely from this material.</strong> The PCS letters were asked in <em>both</em> papers with a different letter each time (A asked for &ldquo;P&rdquo;, B asked for &ldquo;C&rdquo;). The three realms appeared in B Q10. Expect at least one PCS question and one &ldquo;three realms&rdquo; question on any paper covering Week&nbsp;1&ndash;2.</p>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section class="block" id="s1">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 1</span>
+    <h2>Core Conceptual Notes</h2>
+    <span class="sub">Textbook-depth theory. Sources: Lecture 01 deck, Veridical Data Science Ch.&nbsp;1, Storytelling with Data &ndash; Introduction.</span>
+  </div>
+
+  <h3>1.1 Anscombe&rsquo;s Quartet &mdash; the founding argument for visualization</h3>
+  <p>Francis Anscombe (1973) constructed four <em>x&ndash;y</em> datasets of eleven points each that are <strong>statistically identical</strong> on every common summary statistic, yet look completely different when plotted. Your lecture deck reproduces exactly these numbers:</p>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Summary statistic</th><th>Dataset A</th><th>Dataset B</th><th>Dataset C</th><th>Dataset D</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Mean of X</strong></td><td>9</td><td>9</td><td>9</td><td>9</td></tr>
+      <tr><td><strong>Variance of X</strong></td><td>11</td><td>11</td><td>11</td><td>11</td></tr>
+      <tr><td><strong>Mean of Y</strong></td><td>7.50</td><td>7.50</td><td>7.50</td><td>7.50</td></tr>
+      <tr><td><strong>Variance of Y</strong></td><td>4.125</td><td>4.125</td><td>4.125</td><td>4.125</td></tr>
+      <tr><td><strong>Correlation(X,&nbsp;Y)</strong></td><td>0.816</td><td>0.816</td><td>0.816</td><td>0.816</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Plotted, the four datasets are radically different structures:</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 190" role="img" aria-label="Four scatter plots showing Anscombe's quartet: linear, curved, linear with outlier, and vertical with leverage point">
+      <style>
+        .ax{stroke:#24435f;stroke-width:1}
+        .pt{fill:#4fb8ae}
+        .out{fill:#e0685a}
+        .fit{stroke:#d9a441;stroke-width:1.4;stroke-dasharray:4 3}
+        .lb{fill:#8fa4b5;font-family:'IBM Plex Mono',monospace;font-size:9px}
+        .tl{fill:#e9eef2;font-family:'IBM Plex Mono',monospace;font-size:10px}
+      </style>
+      <!-- A: linear -->
+      <g transform="translate(10,14)">
+        <text class="tl" x="0" y="0">A &mdash; linear</text>
+        <line class="ax" x1="8" y1="140" x2="140" y2="140"/><line class="ax" x1="8" y1="26" x2="8" y2="140"/>
+        <line class="fit" x1="14" y1="122" x2="136" y2="44"/>
+        <circle class="pt" cx="30" cy="112" r="3"/><circle class="pt" cx="46" cy="100" r="3"/>
+        <circle class="pt" cx="58" cy="106" r="3"/><circle class="pt" cx="70" cy="86" r="3"/>
+        <circle class="pt" cx="84" cy="80" r="3"/><circle class="pt" cx="96" cy="74" r="3"/>
+        <circle class="pt" cx="110" cy="58" r="3"/><circle class="pt" cx="124" cy="52" r="3"/>
+        <circle class="pt" cx="38" cy="118" r="3"/><circle class="pt" cx="104" cy="66" r="3"/>
+        <circle class="pt" cx="132" cy="46" r="3"/>
+      </g>
+      <!-- B: curved -->
+      <g transform="translate(165,14)">
+        <text class="tl" x="0" y="0">B &mdash; curved</text>
+        <line class="ax" x1="8" y1="140" x2="140" y2="140"/><line class="ax" x1="8" y1="26" x2="8" y2="140"/>
+        <line class="fit" x1="14" y1="122" x2="136" y2="44"/>
+        <circle class="pt" cx="26" cy="126" r="3"/><circle class="pt" cx="38" cy="106" r="3"/>
+        <circle class="pt" cx="50" cy="90" r="3"/><circle class="pt" cx="64" cy="76" r="3"/>
+        <circle class="pt" cx="78" cy="66" r="3"/><circle class="pt" cx="92" cy="62" r="3"/>
+        <circle class="pt" cx="106" cy="64" r="3"/><circle class="pt" cx="118" cy="72" r="3"/>
+        <circle class="pt" cx="128" cy="84" r="3"/><circle class="pt" cx="134" cy="98" r="3"/>
+        <circle class="pt" cx="20" cy="134" r="3"/>
+      </g>
+      <!-- C: linear + outlier -->
+      <g transform="translate(320,14)">
+        <text class="tl" x="0" y="0">C &mdash; outlier</text>
+        <line class="ax" x1="8" y1="140" x2="140" y2="140"/><line class="ax" x1="8" y1="26" x2="8" y2="140"/>
+        <line class="fit" x1="14" y1="122" x2="136" y2="44"/>
+        <circle class="pt" cx="26" cy="124" r="3"/><circle class="pt" cx="38" cy="116" r="3"/>
+        <circle class="pt" cx="50" cy="108" r="3"/><circle class="pt" cx="62" cy="100" r="3"/>
+        <circle class="pt" cx="74" cy="92" r="3"/><circle class="pt" cx="86" cy="84" r="3"/>
+        <circle class="pt" cx="98" cy="76" r="3"/><circle class="pt" cx="110" cy="68" r="3"/>
+        <circle class="pt" cx="122" cy="60" r="3"/><circle class="pt" cx="134" cy="52" r="3"/>
+        <circle class="out" cx="110" cy="32" r="4"/>
+      </g>
+      <!-- D: leverage -->
+      <g transform="translate(475,14)">
+        <text class="tl" x="0" y="0">D &mdash; leverage</text>
+        <line class="ax" x1="8" y1="140" x2="140" y2="140"/><line class="ax" x1="8" y1="26" x2="8" y2="140"/>
+        <line class="fit" x1="14" y1="122" x2="136" y2="44"/>
+        <circle class="pt" cx="36" cy="126" r="3"/><circle class="pt" cx="36" cy="116" r="3"/>
+        <circle class="pt" cx="36" cy="106" r="3"/><circle class="pt" cx="36" cy="98" r="3"/>
+        <circle class="pt" cx="36" cy="90" r="3"/><circle class="pt" cx="36" cy="82" r="3"/>
+        <circle class="pt" cx="36" cy="74" r="3"/><circle class="pt" cx="36" cy="120" r="3"/>
+        <circle class="pt" cx="36" cy="110" r="3"/><circle class="pt" cx="36" cy="100" r="3"/>
+        <circle class="out" cx="130" cy="40" r="4"/>
+      </g>
+    </svg>
+    <p class="fig-cap">Figure 1-1. Identical means, variances and correlation; four different realities. Teal = data points, red = the single point driving the fit, gold dashed = the identical regression line.</p>
+  </div>
+
+  <div class="callout key">
+    <span class="lbl">THE TAKEAWAY TO WRITE IN AN EXAM</span>
+    <p>Summary statistics <strong>compress</strong> data, and compression is lossy. A number can be right and still be misleading. Therefore: <em>always plot the data before you trust a statistic</em>, and never let a correlation coefficient stand in for the shape of a relationship. This is the practical justification for making EDA (Module&nbsp;04) a mandatory stage of the lifecycle rather than an optional one.</p>
+  </div>
+
+  <h3>1.2 How charts mislead &mdash; the four course case studies</h3>
+  <p>The syllabus references four specific readings about misleading visualization. Each illustrates a distinct mechanism, and exam questions tend to ask you to <em>name the mechanism</em>, not recite the story.</p>
+
+  <div class="cards">
+    <div class="card gold">
+      <span class="tag">MECHANISM 1</span>
+      <h4>Truncated / non-zero baseline</h4>
+      <p>The <em>Fox News</em> charting examples (FlowingData, 2012) start a bar axis at a non-zero value, so a small proportional difference occupies most of the chart height. A 4-point change can be made to look like a tripling.</p>
+    </div>
+    <div class="card gold">
+      <span class="tag">MECHANISM 2</span>
+      <h4>Inconsistent / non-linear axis</h4>
+      <p>The UK coronavirus charts (RGS) mixed unequal time intervals and switched scale conventions between panels, so visual slope no longer mapped to real rate of change.</p>
+    </div>
+    <div class="card gold">
+      <span class="tag">MECHANISM 3</span>
+      <h4>Wrong encoding for the question</h4>
+      <p>Using area or 3-D volume to encode a 1-D quantity. Human perception judges length reliably and area poorly, so the reader systematically under-reads the true ratio.</p>
+    </div>
+    <div class="card gold">
+      <span class="tag">MECHANISM 4</span>
+      <h4>Selective framing / cherry-picked window</h4>
+      <p>The COVID-19 data-misrepresentation literature: choosing the date range, subgroup or denominator that produces the desired slope. The numbers are all true; the <em>selection</em> is the lie.</p>
+    </div>
+  </div>
+
+  <h3>1.3 Storytelling with Data &mdash; the communication frame</h3>
+  <p>Cole Nussbaumer Knaflic&rsquo;s introduction sets up the distinction the course then formalises as <strong>exploratory vs explanatory</strong> analysis (Module&nbsp;04):</p>
+  <ul>
+    <li><strong>Exploratory work is for you.</strong> It may be rough, numerous and ugly &mdash; you are hunting for the pearls in the oysters.</li>
+    <li><strong>Explanatory work is for the audience.</strong> You have found the two or three pearls; now you present <em>only</em> those, with context, a clear call to action, and deliberate visual hierarchy.</li>
+    <li>A chart shown to an audience is an <strong>argument</strong>, not a data dump. Every element that does not serve the argument is cognitive load to be removed.</li>
+  </ul>
+
+  <h3>1.4 Veridical Data Science &mdash; what &ldquo;veridical&rdquo; means</h3>
+  <p><em>Veridical</em> means <strong>truthful</strong>: results that genuinely correspond to reality rather than merely being internally consistent or statistically significant. Bin Yu and Rebecca Barter&rsquo;s central claim is that a data science result is only useful if a chain of trust survives from the real world, through the data, through the algorithm, and back out to a real-world decision.</p>
+
+  <h4>The three realms</h4>
+  <p>This is a <strong>named, examinable list</strong> (Quiz 1&ndash;B, Q10).</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 210" role="img" aria-label="Diagram of the three realms: real-world realm connected to data realm by measurement, data realm connected to algorithmic realm by modelling, with a feedback arrow back to the real world">
+      <style>
+        .bx{fill:#122536;stroke:#24435f;stroke-width:1.2;rx:6}
+        .tt{fill:#e9eef2;font-family:'Source Serif 4',Georgia,serif;font-size:14px;font-weight:700}
+        .sb{fill:#8fa4b5;font-family:'Inter',sans-serif;font-size:10.5px}
+        .ar{stroke:#4fb8ae;stroke-width:1.6;fill:none;marker-end:url(#ah)}
+        .ar2{stroke:#d9a441;stroke-width:1.6;fill:none;stroke-dasharray:5 4;marker-end:url(#ah2)}
+        .el{fill:#4fb8ae;font-family:'IBM Plex Mono',monospace;font-size:10px}
+        .el2{fill:#d9a441;font-family:'IBM Plex Mono',monospace;font-size:10px}
+      </style>
+      <defs>
+        <marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#4fb8ae"/></marker>
+        <marker id="ah2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#d9a441"/></marker>
+      </defs>
+      <rect class="bx" x="14" y="52" width="164" height="62" rx="6" style="stroke:#b3814b"/>
+      <text class="tt" x="30" y="78">Real-World Realm</text>
+      <text class="sb" x="30" y="96">the actual phenomenon you care about</text>
+
+      <rect class="bx" x="238" y="52" width="164" height="62" rx="6" style="stroke:#b9c3cb"/>
+      <text class="tt" x="254" y="78">Data Realm</text>
+      <text class="sb" x="254" y="96">rows, columns, recorded values</text>
+
+      <rect class="bx" x="462" y="52" width="164" height="62" rx="6" style="stroke:#d9a441"/>
+      <text class="tt" x="478" y="78">Algorithmic Realm</text>
+      <text class="sb" x="478" y="96">models, estimates, predictions</text>
+
+      <path class="ar" d="M180,83 L234,83"/>
+      <text class="el" x="182" y="46">measurement &amp;</text>
+      <text class="el" x="182" y="34">data collection</text>
+
+      <path class="ar" d="M404,83 L458,83"/>
+      <text class="el" x="406" y="46">modelling &amp;</text>
+      <text class="el" x="406" y="34">computation</text>
+
+      <path class="ar2" d="M544,118 C544,168 220,182 96,130"/>
+      <text class="el2" x="250" y="175">decision / updated domain knowledge &mdash; must be veridical</text>
+    </svg>
+    <p class="fig-cap">Figure 1-2. The bridge from Real-World to Data Realm is <strong>measurement and data collection</strong> &mdash; the exact wording tested in Quiz&nbsp;1-A, Q2.</p>
+  </div>
+
+  <div class="callout trap">
+    <span class="lbl">CLASSIC DISTRACTOR</span>
+    <p>Asked &ldquo;what does the transition from Real-World to Data Realm rely on?&rdquo;, students reach for <em>machine learning algorithms</em> or <em>visualization</em>. Both are wrong: those live in (or after) the Algorithmic Realm. The answer is <strong>measurement and data collection processes</strong>. Algorithms cannot repair a measurement that never captured the phenomenon.</p>
+  </div>
+
+  <h4>The PCS framework</h4>
+  <p>PCS is how veridical data science is <em>operationalised</em> &mdash; the three evidence criteria for trusting a result. Memorise the letters <strong>and</strong> the one-line meaning of each.</p>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Letter</th><th>Principle</th><th>What you must demonstrate</th><th>How you demonstrate it</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>P</strong></td><td><strong>Predictability</strong></td>
+        <td>The result holds on future or external data it will actually be applied to &mdash; not just on the data that produced it.</td>
+        <td>Training / validation / test splits; hold-out sets; collecting genuinely new data that resembles the deployment setting.</td>
+      </tr>
+      <tr>
+        <td><strong>C</strong></td><td><strong>Computability</strong></td>
+        <td>The computation is clear, efficient, scalable and <em>reproducible</em>.</td>
+        <td>Scripted (not manual) pipelines, version control, documented environments, code that runs end-to-end on the raw file.</td>
+      </tr>
+      <tr>
+        <td><strong>S</strong></td><td><strong>Stability</strong></td>
+        <td>Conclusions stay consistent under <em>realistic perturbations</em> to the data, the judgment calls, and the algorithmic choices.</td>
+        <td>Re-run with an alternative cleaning choice, a different imputation, a resampled dataset, a competing model &mdash; and check the conclusion survives.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout trap">
+    <span class="lbl">THE STABILITY TRAP &mdash; APPEARED VERBATIM IN QUIZ 1-A Q9</span>
+    <p>Stability is <strong>not</strong> &ldquo;the model predicts the same output every time&rdquo; (that is determinism) and <strong>not</strong> &ldquo;the pipeline runs without crashing&rdquo; (that is robustness/engineering) and <strong>not</strong> &ldquo;data is never altered&rdquo; (that is immutability). Stability = <em>conclusions remain robust when human judgment calls or data samples change slightly</em>.</p>
+  </div>
+
+  <h3>1.5 Critical thinking &mdash; the three question sets</h3>
+  <p>The Lecture&nbsp;02 deck organises critical thinking into three groups of questions. Learn them as three <em>targets</em>: the domain, the data, and the analysis.</p>
+
+  <pre class="diagram">
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │  CRITICAL THINKING — three targets, asked continuously, not once     │
+  ├──────────────────────────────────────────────────────────────────────┤
+  │                                                                      │
+  │  (1) ABOUT THE DOMAIN PROBLEM                                        │
+  │      • Is the question being framed really the question you care     │
+  │        about?                                                        │
+  │      • Is the question ethical in the first place?                   │
+  │      ── e.g. "Which website features can we change to make           │
+  │         customers less likely to cancel?"     (actionable, narrow)   │
+  │         vs "Why do customers cancel our subscription?"               │
+  │                                               (explanatory, broad)   │
+  │                                                                      │
+  │  (2) ABOUT THE DATA                                                  │
+  │      • Where did the data come from?                                 │
+  │      • Is the source trustworthy?                                    │
+  │      • Is it relevant to the question — and to the future setting    │
+  │        the results will be applied to?                               │
+  │      • What do the values actually correspond to in the real world?  │
+  │                                                                      │
+  │  (3) ABOUT THE ANALYSIS, ALGORITHMS AND RESULTS                      │
+  │      • What do these results mean in the context of reality?         │
+  │      • Do the analysis/algorithms assume things about the data       │
+  │        or domain — and are those assumptions reasonable?             │
+  │      • Do the results answer the primary question?                   │
+  │      • Are the results being communicated accurately?                │
+  │                                                                      │
+  └──────────────────────────────────────────────────────────────────────┘
+  </pre>
+
+  <h4>Two named biases</h4>
+  <div class="cards">
+    <div class="card"><span class="tag">BIAS 1</span><h4>Confirmation bias</h4><p>Failing to critically scrutinise results <strong>because they match what you expected to find</strong>. The danger is asymmetric effort: you audit the surprising result and wave through the expected one.</p></div>
+    <div class="card"><span class="tag">BIAS 2</span><h4>Desirability bias</h4><p>Trying to find the results you think <strong>other people or popular opinion expect</strong> you to find. Driven by external pressure rather than internal expectation.</p></div>
+  </div>
+
+  <h3>1.6 The ROCCC framework &mdash; judging a data source</h3>
+  <p>ROCCC is the checklist applied when you ask &ldquo;is this data trustworthy?&rdquo;. It is a five-letter mnemonic; each letter is a <em>core question</em>.</p>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Letter</th><th>Principle</th><th>Core question</th><th>What it evaluates</th></tr></thead>
+    <tbody>
+      <tr><td><strong>R</strong></td><td>Reliable</td><td>Is the data accurate and error-free?</td><td>Whether the collection process was rigorous, unbiased, and vetted by a trusted organisation.</td></tr>
+      <tr><td><strong>O</strong></td><td>Original</td><td>Can you locate the primary source?</td><td>Whether it comes directly from the entity that gathered it, rather than a second-hand aggregator where errors or context are lost.</td></tr>
+      <tr><td><strong>C</strong></td><td>Comprehensive</td><td>Does it contain all necessary details?</td><td>Whether it provides every critical parameter needed to answer the business question, without major missing values or sampling bias.</td></tr>
+      <tr><td><strong>C</strong></td><td>Current</td><td>Is the data up to date?</td><td>Whether it reflects present conditions &mdash; outdated data loses utility and produces obsolete conclusions.</td></tr>
+      <tr><td><strong>C</strong></td><td>Cited</td><td>Is the source properly documented?</td><td>Whether metadata exists on who collected it, when it was created, and how variables are defined.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout">
+    <span class="lbl">HOW PCS AND ROCCC RELATE</span>
+    <p>They act at different points. <strong>ROCCC judges the input</strong> (is this source fit to use at all?). <strong>PCS judges the output</strong> (is this conclusion trustworthy enough to act on?). A question that says &ldquo;evaluate the <em>dataset</em>&rdquo; wants ROCCC; one that says &ldquo;evaluate the <em>trustworthiness of the result</em>&rdquo; wants PCS.</p>
+  </div>
+
+  <h3>1.7 Chart-selection first principles</h3>
+  <p>Full treatment is in Module&nbsp;04, but the Week&nbsp;1 rule that exams test is simple: <strong>the number and type of variables determine the geom.</strong></p>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>You want to show</th><th>Variables</th><th>Correct geom</th><th>Common wrong answer</th></tr></thead>
+    <tbody>
+      <tr><td>Distribution of one continuous variable</td><td>1 continuous</td><td><strong>Histogram</strong> (or density / boxplot)</td><td>Pie chart, line plot</td></tr>
+      <tr><td>Relationship between two continuous variables</td><td>2 continuous</td><td><strong>Scatter plot</strong></td><td>Bar chart</td></tr>
+      <tr><td>A quantity changing over time</td><td>time + 1 continuous</td><td><strong>Line plot</strong></td><td>Scatter without ordering</td></tr>
+      <tr><td>Comparing a value across categories</td><td>1 categorical + 1 continuous</td><td><strong>Bar chart</strong> (zero baseline)</td><td>Pie chart with many slices</td></tr>
+      <tr><td>Counts of one categorical variable</td><td>1 categorical</td><td><strong>Bar chart</strong></td><td>Pie chart (hard to compare angles)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section class="block" id="s2">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 2</span>
+    <h2>Coding Templates &amp; Problem-Solving Patterns</h2>
+    <span class="sub">Spark-style DataFrame code plus pandas equivalents. These templates are written to be adapted, not memorised verbatim.</span>
+  </div>
+
+  <h3>2.1 Template &mdash; prove the Anscombe point yourself</h3>
+  <p>The single most likely &ldquo;write code&rdquo; task for Week&nbsp;1: compute the summary statistics per group, show they match, then plot to show they do not.</p>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>Anscombe summary statistics by dataset</span></div>
+<pre><span class="c"># ---- 0. Session ----------------------------------------------------</span>
+<span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql.functions <span class="k">import</span> mean, variance, corr, count, round <span class="k">as</span> _round
+
+spark = (SparkSession.builder
+         .appName(<span class="s">"AnscombeQuartet"</span>)
+         .getOrCreate())
+
+<span class="c"># ---- 1. Load with an explicit schema (never inferSchema on big data) -</span>
+schema = <span class="s">"dataset STRING, x DOUBLE, y DOUBLE"</span>
+df = (spark.read
+      .format(<span class="s">"csv"</span>)
+      .option(<span class="s">"header"</span>, <span class="s">"true"</span>)
+      .schema(schema)
+      .load(<span class="s">"data/anscombe.csv"</span>))
+
+<span class="c"># ---- 2. The summary table that looks identical -----------------------</span>
+summary = (df.groupBy(<span class="s">"dataset"</span>)
+             .agg(count(<span class="s">"*"</span>).alias(<span class="s">"n"</span>),
+                  _round(mean(<span class="s">"x"</span>),     2).alias(<span class="s">"mean_x"</span>),
+                  _round(variance(<span class="s">"x"</span>), 2).alias(<span class="s">"var_x"</span>),
+                  _round(mean(<span class="s">"y"</span>),     2).alias(<span class="s">"mean_y"</span>),
+                  _round(variance(<span class="s">"y"</span>), 3).alias(<span class="s">"var_y"</span>),
+                  _round(corr(<span class="s">"x"</span>, <span class="s">"y"</span>), 3).alias(<span class="s">"corr_xy"</span>))
+             .orderBy(<span class="s">"dataset"</span>))
+
+summary.show()
+<span class="c"># +-------+---+------+-----+------+-----+-------+</span>
+<span class="c"># |dataset|  n|mean_x|var_x|mean_y|var_y|corr_xy|</span>
+<span class="c"># +-------+---+------+-----+------+-----+-------+</span>
+<span class="c"># |      A| 11|   9.0| 11.0|   7.5|4.125|  0.816|</span>
+<span class="c"># |      B| 11|   9.0| 11.0|   7.5|4.125|  0.816|</span>
+<span class="c"># |      C| 11|   9.0| 11.0|   7.5|4.125|  0.816|</span>
+<span class="c"># |      D| 11|   9.0| 11.0|   7.5|4.125|  0.816|</span>
+<span class="c"># +-------+---+------+-----+------+-----+-------+</span>
+</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">Python</span><span>the part the statistics hid &mdash; plot it</span></div>
+<pre><span class="c"># Collect ONLY the aggregate/plot-sized result to the driver.</span>
+<span class="c"># 44 rows is safe; never .toPandas() a multi-GB DataFrame.</span>
+pdf = df.toPandas()
+
+<span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt
+<span class="k">import</span> numpy <span class="k">as</span> np
+
+fig, axes = plt.subplots(<span class="n">1</span>, <span class="n">4</span>, figsize=(<span class="n">14</span>, <span class="n">3.2</span>), sharex=<span class="k">True</span>, sharey=<span class="k">True</span>)
+
+<span class="k">for</span> ax, name <span class="k">in</span> zip(axes, sorted(pdf[<span class="s">"dataset"</span>].unique())):
+    sub = pdf[pdf[<span class="s">"dataset"</span>] == name]
+    ax.scatter(sub[<span class="s">"x"</span>], sub[<span class="s">"y"</span>], s=<span class="n">38</span>, zorder=<span class="n">3</span>)
+
+    <span class="c"># identical least-squares line on every panel</span>
+    m, c = np.polyfit(sub[<span class="s">"x"</span>], sub[<span class="s">"y"</span>], <span class="n">1</span>)
+    xs = np.linspace(<span class="n">3</span>, <span class="n">20</span>, <span class="n">50</span>)
+    ax.plot(xs, m * xs + c, linestyle=<span class="s">"--"</span>, linewidth=<span class="n">1.2</span>)
+
+    ax.set_title(<span class="s">f"Dataset {name}  (r = 0.816)"</span>)
+    ax.set_xlabel(<span class="s">"x"</span>)
+
+axes[<span class="n">0</span>].set_ylabel(<span class="s">"y"</span>)
+fig.suptitle(<span class="s">"Same statistics. Four different realities."</span>)
+plt.tight_layout()
+plt.savefig(<span class="s">"anscombe.png"</span>, dpi=<span class="n">150</span>)
+</pre>
+  </div>
+
+  <ol class="linebreak">
+    <li><code>.schema(schema)</code> &mdash; declaring the schema up front stops Spark launching a separate job just to infer types, and surfaces type errors immediately. <strong>Examiners look for this instead of <code>inferSchema</code>.</strong></li>
+    <li><code>variance()</code> in Spark is the <em>sample</em> variance (divides by <code>n&minus;1</code>), matching <code>var_samp</code>. Use <code>var_pop()</code> if the question specifies population variance &mdash; a silent off-by-one source of wrong marks.</li>
+    <li><code>corr("x","y")</code> returns Pearson correlation. It measures <strong>linear</strong> association only, which is exactly why Dataset B (a clean curve) still scores 0.816.</li>
+    <li><code>_round(...)</code> &mdash; <code>round</code> is a Python builtin, so alias the Spark function on import or you silently call the wrong one. Classic edge case.</li>
+    <li><code>.toPandas()</code> pulls everything to the driver. Safe here (44 rows); an OOM crash on real data. Always aggregate or sample <em>before</em> collecting.</li>
+  </ol>
+
+  <h3>2.2 Template &mdash; the &ldquo;never trust one number&rdquo; profile</h3>
+  <p>A reusable block for the first minute with any new numeric column: never report a mean without its spread and its shape.</p>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>one-column integrity profile</span></div>
+<pre><span class="k">from</span> pyspark.sql.functions <span class="k">import</span> col, mean, stddev, min, max, expr, count, sum <span class="k">as</span> _sum
+
+<span class="k">def</span> <span class="f">profile_numeric</span>(df, colname):
+    <span class="s">"""Summary + shape + missingness for one numeric column."""</span>
+    q = df.approxQuantile(colname, [<span class="n">0.25</span>, <span class="n">0.5</span>, <span class="n">0.75</span>], <span class="n">0.0</span>)   <span class="c"># exact when relErr=0</span>
+    stats = df.select(
+        count(col(colname)).alias(<span class="s">"non_null"</span>),
+        _sum(col(colname).isNull().cast(<span class="s">"int"</span>)).alias(<span class="s">"nulls"</span>),
+        mean(colname).alias(<span class="s">"mean"</span>),
+        stddev(colname).alias(<span class="s">"sd"</span>),
+        min(colname).alias(<span class="s">"min"</span>),
+        max(colname).alias(<span class="s">"max"</span>),
+    ).collect()[<span class="n">0</span>]
+
+    iqr = q[<span class="n">2</span>] - q[<span class="n">0</span>]
+    <span class="k">return</span> {
+        <span class="s">"column"</span>: colname,
+        <span class="s">"non_null"</span>: stats[<span class="s">"non_null"</span>], <span class="s">"nulls"</span>: stats[<span class="s">"nulls"</span>],
+        <span class="s">"mean"</span>: stats[<span class="s">"mean"</span>], <span class="s">"sd"</span>: stats[<span class="s">"sd"</span>],
+        <span class="s">"min"</span>: stats[<span class="s">"min"</span>], <span class="s">"max"</span>: stats[<span class="s">"max"</span>],
+        <span class="s">"q1"</span>: q[<span class="n">0</span>], <span class="s">"median"</span>: q[<span class="n">1</span>], <span class="s">"q3"</span>: q[<span class="n">2</span>], <span class="s">"iqr"</span>: iqr,
+        <span class="s">"lower_fence"</span>: q[<span class="n">0</span>] - <span class="n">1.5</span> * iqr,
+        <span class="s">"upper_fence"</span>: q[<span class="n">2</span>] + <span class="n">1.5</span> * iqr,
+        <span class="c"># mean far from median => skew or outliers => DO NOT report mean alone</span>
+        <span class="s">"mean_median_gap"</span>: abs(stats[<span class="s">"mean"</span>] - q[<span class="n">1</span>]),
+    }
+
+<span class="k">for</span> c <span class="k">in</span> [<span class="s">"salary"</span>, <span class="s">"work_experience"</span>, <span class="s">"weight"</span>]:
+    print(profile_numeric(df, c))
+</pre>
+  </div>
+  <p class="code-note">This function is reused in Module&nbsp;03 to answer the IQR-outlier past-paper question. Learn it once here.</p>
+
+  <h3>2.3 Template &mdash; a PCS stability check</h3>
+  <p>&ldquo;Show that your conclusion is stable&rdquo; is a standard long-answer ask. The pattern is always the same: <strong>loop over your judgment calls and confirm the conclusion does not flip.</strong></p>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>stability across cleaning judgment calls</span></div>
+<pre><span class="c"># The judgment call: how do we handle missing salary?</span>
+<span class="c"># PCS says: don't pick one and move on — try all defensible options.</span>
+
+<span class="k">def</span> <span class="f">clean_drop</span>(df):      <span class="k">return</span> df.dropna(subset=[<span class="s">"salary"</span>])
+<span class="k">def</span> <span class="f">clean_median</span>(df):    <span class="k">return</span> df.fillna({<span class="s">"salary"</span>: median_salary})
+<span class="k">def</span> <span class="f">clean_regress</span>(df):   <span class="k">return</span> impute_by_regression(df, <span class="s">"salary"</span>, <span class="s">"hours"</span>)
+
+CLEANING_OPTIONS = {
+    <span class="s">"drop_missing"</span>:      clean_drop,
+    <span class="s">"median_impute"</span>:     clean_median,
+    <span class="s">"regression_impute"</span>: clean_regress,
+}
+
+results = {}
+<span class="k">for</span> name, clean_fn <span class="k">in</span> CLEANING_OPTIONS.items():
+    cleaned   = clean_fn(raw_df)
+    conclusion = (cleaned.groupBy(<span class="s">"gender"</span>)
+                         .agg(mean(<span class="s">"salary"</span>).alias(<span class="s">"avg_salary"</span>))
+                         .collect())
+    results[name] = {r[<span class="s">"gender"</span>]: r[<span class="s">"avg_salary"</span>] <span class="k">for</span> r <span class="k">in</span> conclusion}
+
+<span class="k">for</span> name, res <span class="k">in</span> results.items():
+    print(<span class="s">f"{name:&lt;20} {res}"</span>)
+
+<span class="c"># STABLE   -> the ranking/sign of the effect is the same in all three</span>
+<span class="c"># UNSTABLE -> the conclusion depends on YOUR judgment call, not the data.</span>
+<span class="c">#             You must report this, not hide it.</span>
+</pre>
+  </div>
+
+  <div class="callout exam">
+    <span class="lbl">HOW TO EARN THE MARKS</span>
+    <p>In a written answer, name the three PCS checks explicitly and attach a concrete action to each: <em>&ldquo;Predictability &mdash; I held out the final year as a test set. Computability &mdash; the entire pipeline is a single script run from the raw CSV, version-controlled. Stability &mdash; I re-ran the analysis under three defensible imputation choices and the sign of the effect was unchanged.&rdquo;</em> Naming + evidence scores; naming alone does not.</p>
+  </div>
+
+  <h3>2.4 Edge cases examiners like</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Edge case</th><th>What goes wrong</th><th>Correct handling</th></tr></thead>
+    <tbody>
+      <tr><td>Correlation on a curve</td><td>Pearson <code>r</code> near 0.8 on a perfect parabola &mdash; you conclude &ldquo;strong linear relationship&rdquo;</td><td>Plot it. Consider Spearman for monotone-but-non-linear.</td></tr>
+      <tr><td>Correlation with an outlier</td><td>One leverage point creates or destroys the whole correlation</td><td>Compute <code>r</code> with and without the point; report both.</td></tr>
+      <tr><td>Mean on a skewed column</td><td>Mean sits where no observation is</td><td>Report median + IQR; flag <code>mean_median_gap</code>.</td></tr>
+      <tr><td><code>count(col)</code> vs <code>count("*")</code></td><td><code>count(col)</code> silently <strong>excludes nulls</strong>; your denominator is wrong</td><td>Use <code>count("*")</code> for row count, <code>count(col)</code> deliberately for non-null count.</td></tr>
+      <tr><td>Truncated axis in your own output</td><td>Matplotlib auto-scales bar charts to a non-zero baseline</td><td>Explicitly <code>ax.set_ylim(bottom=0)</code> for bar charts.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section class="block" id="s3">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 3</span>
+    <h2>Active-Recall Flashcards</h2>
+    <span class="sub">Click any card to flip. 20 cards covering every named term in this module.</span>
+  </div>
+
+  <div class="flash-tools">
+    <button class="ghost" onclick="flipAll(true)">Reveal all</button>
+    <button class="ghost" onclick="flipAll(false)">Hide all</button>
+    <button class="ghost" onclick="shuffleCards()">Shuffle</button>
+  </div>
+
+  <div class="flash-grid" id="flashGrid">
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;PREDICTABILITY · COMPUTABILITY · STABILITY&lt;/span&gt;The three criteria for judging whether a data-driven result is trustworthy.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What does PCS stand for?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;PREDICTABILITY&lt;/span&gt;Demonstrating results hold on the actual future or external data they will be applied to — evidenced by training / validation / test splits.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">PCS: what is the &ldquo;P&rdquo;, and how is it evidenced?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;COMPUTABILITY&lt;/span&gt;Computations are clear, efficient, scalable and reproducible.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">PCS: what is the &ldquo;C&rdquo;?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;STABILITY&lt;/span&gt;Conclusions remain fairly consistent under realistic perturbations to the data, the judgment calls, and the algorithmic choices.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">PCS: what is the &ldquo;S&rdquo; &mdash; in the book&rsquo;s exact sense?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;REAL-WORLD · DATA · ALGORITHMIC&lt;/span&gt;All three must be strongly connected for a trustworthy real-world decision.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the three realms of veridical data science.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;MEASUREMENT AND DATA COLLECTION&lt;/span&gt;Not algorithms, not visualization, not hardware.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What bridges the Real-World Realm to the Data Realm?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;TRUTHFUL&lt;/span&gt;Results that reliably map back to real-world phenomena — not merely mathematically complex or maximally accurate.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What does &ldquo;veridical&rdquo; mean, and what is the goal of veridical DS?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;MEAN X=9 · VAR X=11 · MEAN Y=7.50 · VAR Y=4.125 · r=0.816&lt;/span&gt;Identical across all four datasets, which look completely different when plotted.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Give the five shared statistics of Anscombe&rsquo;s quartet.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SUMMARY STATISTICS ARE LOSSY&lt;/span&gt;Identical summaries can hide radically different structures, so you must plot the data before trusting a statistic.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is the single lesson of Anscombe&rsquo;s quartet?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;RELIABLE · ORIGINAL · COMPREHENSIVE · CURRENT · CITED&lt;/span&gt;The five-point checklist for judging a data source.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Expand ROCCC.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ORIGINAL&lt;/span&gt;Can you locate the primary source? Checks the data comes from the entity that gathered it, not a second-hand aggregator where errors or context are lost.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">ROCCC: which letter asks &ldquo;can you locate the primary source?&rdquo;</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;CONFIRMATION BIAS&lt;/span&gt;Failing to critically scrutinise results because they match what you expect to find.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which bias is &ldquo;not scrutinising a result because it matches your expectation&rdquo;?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DESIRABILITY BIAS&lt;/span&gt;Trying to find the results you think other people or popular opinion expect you to find.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which bias is driven by what <em>others</em> expect you to find?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;EXPLORATORY IS FOR YOU; EXPLANATORY IS FOR THE AUDIENCE&lt;/span&gt;Exploratory = rough, numerous, internal, discovery. Explanatory = polished, few, external, communication.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Exploratory vs explanatory analysis &mdash; one-line distinction?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A HISTOGRAM&lt;/span&gt;(or density plot / boxplot). Not a pie chart, scatter plot, or time line plot.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Correct geom for the distribution of a single continuous variable?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;TRUNCATED (NON-ZERO) BASELINE&lt;/span&gt;A small proportional difference fills the chart height, exaggerating the change. Fix: bar charts always start at zero.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the misleading-chart mechanism in the Fox News bar chart example.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ROCCC = INPUT · PCS = OUTPUT&lt;/span&gt;ROCCC judges whether a data source is fit to use; PCS judges whether a conclusion is fit to act on.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">When do you apply ROCCC rather than PCS?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ETHICS AND FRAMING&lt;/span&gt;&ldquo;Is the question being framed really the question you care about, and is this question ethical in the first place?&rdquo;&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">The two critical-thinking questions to ask about the <em>domain problem</em>?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;PEARSON r IS LINEAR-ONLY&lt;/span&gt;It measures linear association, so a perfect curve (Anscombe B) still scores 0.816 and a single leverage point (D) can manufacture it.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Why can a correlation of 0.816 mean nothing?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SPLIT INTO TRAINING / VALIDATION (/ TEST) SETS&lt;/span&gt;Or collect new data resembling the future deployment setting — plan this at the data-collection stage, not afterwards.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">If you cannot collect future data, how do you evaluate predictability?</div></div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section class="block" id="s4">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 4</span>
+    <h2>Interactive Quiz</h2>
+    <span class="sub">14 MCQs written in the exact style of DAV Quiz 1 (A/B). Pick an option, submit, read the explanation.</span>
+  </div>
+
+  <div id="quizHost"></div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section class="block" id="s5">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 5</span>
+    <h2>Past-Paper Practice &amp; Exam Scenarios</h2>
+    <span class="sub">Click a question to reveal a model high-scoring answer. Try writing yours first.</span>
+  </div>
+
+  <div class="flash-tools" style="margin-bottom:14px;">
+    <button class="ghost" onclick="openAllQA(true)">Open all answers</button>
+    <button class="ghost" onclick="openAllQA(false)">Close all</button>
+  </div>
+
+  <h3>5.1 Short conceptual questions</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Define the PCS framework and explain what evidence you would present for each principle in a real project.</span>
+      <span class="marks">5 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>The PCS framework evaluates the <strong>trustworthiness</strong> of data-driven results through three principles.</p>
+      <p><strong>Predictability</strong> requires demonstrating that results hold in the context of the actual future or external data to which they will be applied. <em>Evidence:</em> I would partition the data into training, validation and test sets, or better, plan at the collection stage to gather fresh data resembling the deployment setting, and report performance on data never used in fitting.</p>
+      <p><strong>Computability</strong> requires that computations are clear, efficient, scalable and reproducible. <em>Evidence:</em> the whole analysis runs as a version-controlled script from the raw source file with no manual steps, documented dependencies, and a runtime that scales to the full dataset.</p>
+      <p><strong>Stability</strong> requires that conclusions remain fairly consistent when realistic perturbations are made to the underlying data, the judgment calls, and the algorithmic choices. <em>Evidence:</em> I would re-run the pipeline under several defensible cleaning choices (drop vs median vs regression imputation), several resamples of the data, and a competing model class, and show the sign and ranking of the key effect is unchanged.</p>
+      <p>A result satisfying all three can be called <em>veridical</em> &mdash; truthful, and reliably mapped back to the real-world phenomenon.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>What are the three realms that must be strongly connected for trustworthy real-world decisions, and what connects them?</span>
+      <span class="marks">4 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>The three realms are the <strong>real-world realm</strong>, the <strong>data realm</strong>, and the <strong>algorithmic realm</strong>.</p>
+      <ul>
+        <li>The <strong>real-world realm</strong> contains the actual phenomenon and the decision to be made.</li>
+        <li>The <strong>data realm</strong> contains the recorded observations &mdash; rows, columns, values.</li>
+        <li>The <strong>algorithmic realm</strong> contains the models, estimates and predictions computed from that data.</li>
+      </ul>
+      <p>The transition from real-world to data realm relies primarily on <strong>measurement and data collection processes</strong>: if measurement fails to capture the phenomenon, no algorithm downstream can recover it. The transition from data to algorithmic realm relies on modelling and computation, whose assumptions must be checked against both the data and the real world.</p>
+      <p>Trustworthy conclusions require the chain to hold in <em>both</em> directions &mdash; the result computed in the algorithmic realm must map back to a meaningful statement about the real world.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Distinguish confirmation bias from desirability bias, and state one concrete safeguard against each.</span>
+      <span class="marks">4 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p><strong>Confirmation bias</strong> is failing to critically scrutinise results <em>because they match what you expected to find</em>. Its signature is asymmetric effort: surprising findings get audited, expected ones get waved through. <em>Safeguard:</em> pre-register the analysis plan and the checks you will run <em>before</em> seeing results, and apply the same validation to confirming and disconfirming findings; use a negative control.</p>
+      <p><strong>Desirability bias</strong> is trying to find the results you think <em>other people or popular opinion expect</em> you to find. Its source is external pressure (a client, a supervisor, a prevailing consensus) rather than your own prior. <em>Safeguard:</em> present the analysis to domain experts who do not share the stakeholder&rsquo;s interest, and report the stability analysis showing which conclusions survive alternative reasonable choices &mdash; making it visible if the &ldquo;desired&rdquo; result only appears under one specific set of judgment calls.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Apply the ROCCC framework to evaluate a dataset scraped from a news aggregator site in 2019 listing national unemployment figures, with no methodology page.</span>
+      <span class="marks">5 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p><strong>Reliable &mdash; fails/uncertain.</strong> We cannot establish whether the collection process was rigorous, unbiased, or vetted by a trusted organisation, because the aggregator does not disclose it.</p>
+      <p><strong>Original &mdash; fails.</strong> A news aggregator is by definition a second-hand source. The primary source (the national statistics office) is not linked, so transcription errors and loss of context are undetectable. This is the single most serious failure.</p>
+      <p><strong>Comprehensive &mdash; likely fails.</strong> Headline unemployment figures usually omit the critical parameters needed for analysis: definition of unemployment used, sample frame, seasonal adjustment, regional breakdown.</p>
+      <p><strong>Current &mdash; fails.</strong> 2019 data cannot support conclusions about present labour-market conditions; the intervening period included a structural shock.</p>
+      <p><strong>Cited &mdash; fails.</strong> No methodology page means no metadata on who collected it, when, or how variables are defined.</p>
+      <p><strong>Recommendation:</strong> do not use this source. Go to the primary statistics office release, which satisfies Original and Cited, and gives the variable definitions needed to assess Comprehensiveness. If the aggregator data must be used, it should be treated as an unverified cross-check only, and the limitation stated explicitly in the write-up.</p>
+    </div>
+  </div>
+
+  <h3>5.2 Analytical scenarios</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A colleague reports: &ldquo;Advertising spend and revenue have a correlation of 0.81 across our 11 regions, so advertising drives revenue.&rdquo; Critique this claim using the material from Week&nbsp;1.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>1. The statistic does not establish the shape (Anscombe)</h4>
+      <p>A correlation of 0.81 is exactly the value shared by all four Anscombe datasets, which include a clean line, a perfect curve, a line plus one outlier, and a vertical stack driven by a single leverage point. With only <strong>11 regions</strong> &mdash; the same n as Anscombe &mdash; a single region could be generating the entire correlation. <em>Required action: plot the scatter before any interpretation.</em></p>
+      <h4>2. Pearson r measures linear association only</h4>
+      <p>If the true relationship saturates (diminishing returns to ad spend), r = 0.81 would still appear while the actionable conclusion &mdash; &ldquo;more spend yields less and less&rdquo; &mdash; is invisible.</p>
+      <h4>3. Correlation is not causation &mdash; a real-world realm failure</h4>
+      <p>Region size plausibly confounds both variables: bigger regions get more advertising <em>and</em> produce more revenue. The claim moves from the data realm to a causal real-world claim without justification.</p>
+      <h4>4. PCS assessment</h4>
+      <ul>
+        <li><strong>Predictability:</strong> nothing shows the relationship holds for a future budget change. The data is observational, not a test of the intervention.</li>
+        <li><strong>Computability:</strong> ask whether the figure is reproducible from raw source data or was computed by hand in a spreadsheet.</li>
+        <li><strong>Stability:</strong> recompute r excluding each region in turn (leave-one-out). If dropping one region collapses r, the conclusion is unstable and must not be reported as a finding.</li>
+      </ul>
+      <h4>5. Critical-thinking questions to raise</h4>
+      <p>Is &ldquo;does advertising drive revenue?&rdquo; even the question we care about, or is it &ldquo;what marginal return does the next dollar of spend produce?&rdquo; &mdash; a different and more actionable framing. Is the enthusiasm for this result confirmation bias, given the team already advocates for a larger ad budget?</p>
+      <h4>Recommendation</h4>
+      <p>Plot the data; report r with and without influential points; normalise by region population; and treat the claim as a hypothesis to be tested with a controlled spend variation, not as a finding.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A government dashboard shows daily case counts as a bar chart whose y-axis begins at 4,000, with the x-axis labelled by unequally spaced report dates and a 3-D bar style. Identify every misleading mechanism and give the corrected design.</span>
+      <span class="marks">7 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p><strong>Mechanism 1 &mdash; truncated baseline.</strong> Bars encode quantity by <em>length</em>. Starting the axis at 4,000 means the visible length is no longer proportional to the value, so a 10% rise can look like a 300% rise. <em>Fix:</em> bar charts must start at zero. If the interesting variation is in a narrow band, switch to a line chart (where a non-zero baseline is acceptable because the reader judges slope, not length) and label the axis clearly.</p>
+      <p><strong>Mechanism 2 &mdash; inconsistent axis spacing.</strong> Unequally spaced dates plotted at equal intervals break the mapping between horizontal distance and elapsed time, so visual slope no longer represents rate of change &mdash; the flaw identified in the UK coronavirus chart critique. <em>Fix:</em> use a true continuous time axis with proportional spacing, and show gaps where no data was reported rather than closing them up.</p>
+      <p><strong>Mechanism 3 &mdash; 3-D encoding.</strong> 3-D bars add a perceptual channel (volume/perspective) that carries no data, and the perspective foreshortening makes bars at different depths non-comparable. Humans judge length well and area/volume poorly. <em>Fix:</em> plain 2-D bars.</p>
+      <p><strong>Additional issue &mdash; raw daily counts.</strong> Daily case counts carry strong weekday reporting artefacts. <em>Fix:</em> overlay a 7-day rolling mean, and state the denominator (tests performed) since a rise in cases with a rise in testing is not the same phenomenon.</p>
+      <p><strong>Corrected design:</strong> a 2-D line chart of the 7-day rolling mean on a proportional date axis, zero-baseline if bars are retained, annotated with reporting-change events, and accompanied by the testing denominator.</p>
+    </div>
+  </div>
+
+  <h3>5.3 Hands-on coding problem</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Coding.</strong> You are given <code>regions.csv</code> with columns <code>region, ad_spend, revenue</code>. Write Spark code that (a) computes n, means, standard deviations and the correlation, (b) performs a leave-one-out stability check on the correlation, and (c) reports whether the correlation is stable. Describe the expected output.</span>
+      <span class="marks">10 marks</span></div>
+    <div class="qa-a">
+      <div class="model">REFERENCE SOLUTION</div>
+      <div class="code-block">
+        <div class="code-head"><span class="lang">PySpark</span><span>correlation + leave-one-out stability</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql.functions <span class="k">import</span> col, mean, stddev, corr, count
+
+spark = SparkSession.builder.appName(<span class="s">"AdSpendStability"</span>).getOrCreate()
+
+<span class="c"># (a) --- load with explicit schema and profile ------------------------</span>
+schema = <span class="s">"region STRING, ad_spend DOUBLE, revenue DOUBLE"</span>
+df = (spark.read.format(<span class="s">"csv"</span>)
+        .option(<span class="s">"header"</span>, <span class="s">"true"</span>)
+        .schema(schema)
+        .load(<span class="s">"regions.csv"</span>)
+        .cache())                       <span class="c"># reused in the LOO loop</span>
+
+df.select(
+    count(<span class="s">"*"</span>).alias(<span class="s">"n"</span>),
+    mean(<span class="s">"ad_spend"</span>).alias(<span class="s">"mean_spend"</span>),
+    stddev(<span class="s">"ad_spend"</span>).alias(<span class="s">"sd_spend"</span>),
+    mean(<span class="s">"revenue"</span>).alias(<span class="s">"mean_rev"</span>),
+    stddev(<span class="s">"revenue"</span>).alias(<span class="s">"sd_rev"</span>),
+    corr(<span class="s">"ad_spend"</span>, <span class="s">"revenue"</span>).alias(<span class="s">"r_full"</span>),
+).show()
+
+r_full = df.select(corr(<span class="s">"ad_spend"</span>, <span class="s">"revenue"</span>)).collect()[<span class="n">0</span>][<span class="n">0</span>]
+
+<span class="c"># (b) --- leave-one-out stability check --------------------------------</span>
+regions = [r[<span class="s">"region"</span>] <span class="k">for</span> r <span class="k">in</span> df.select(<span class="s">"region"</span>).distinct().collect()]
+
+loo = []
+<span class="k">for</span> reg <span class="k">in</span> regions:
+    sub = df.filter(col(<span class="s">"region"</span>) != reg)              <span class="c"># narrow transformation</span>
+    r   = sub.select(corr(<span class="s">"ad_spend"</span>, <span class="s">"revenue"</span>)).collect()[<span class="n">0</span>][<span class="n">0</span>]
+    loo.append((reg, r, r - r_full))
+
+loo.sort(key=<span class="k">lambda</span> t: abs(t[<span class="n">2</span>]), reverse=<span class="k">True</span>)
+
+<span class="c"># (c) --- verdict ------------------------------------------------------</span>
+print(<span class="s">f"r (all regions)      = {r_full:.3f}"</span>)
+print(<span class="s">f"{'dropped':&lt;12}{'r':&gt;8}{'delta':&gt;9}"</span>)
+<span class="k">for</span> reg, r, d <span class="k">in</span> loo:
+    print(<span class="s">f"{reg:&lt;12}{r:&gt;8.3f}{d:&gt;+9.3f}"</span>)
+
+worst = loo[<span class="n">0</span>]
+<span class="k">if</span> abs(worst[<span class="n">2</span>]) &gt; <span class="n">0.15</span> <span class="k">or</span> (r_full &gt; <span class="n">0.5</span> <span class="k">and</span> worst[<span class="n">1</span>] &lt; <span class="n">0.5</span>):
+    print(<span class="s">f"UNSTABLE: dropping '{worst[0]}' moves r to {worst[1]:.3f}."</span>)
+    print(<span class="s">"The correlation is driven by a single leverage point (Anscombe D)."</span>)
+<span class="k">else</span>:
+    print(<span class="s">"STABLE: no single region dominates the correlation."</span>)
+
+spark.stop()
+</pre>
+      </div>
+      <h4>Expected output and interpretation</h4>
+      <p>Part (a) prints one row: <code>n = 11</code>, the two means and standard deviations, and <code>r_full &asymp; 0.81</code>.</p>
+      <p>Part (b) prints 11 rows sorted by the size of the shift. In the <em>stable</em> case every <code>delta</code> is small (say within &plusmn;0.05) and the conclusion &ldquo;spend and revenue move together&rdquo; survives every deletion. In the <em>unstable</em> case one row stands out &mdash; for example dropping the capital region moves r from 0.81 to 0.22 &mdash; which is the numerical signature of Anscombe&rsquo;s Dataset&nbsp;D: one high-leverage point manufacturing the whole relationship.</p>
+      <p>Part (c) prints the verdict line. Reporting this stability check <em>is</em> the &ldquo;S&rdquo; of PCS; an answer that computes the correlation but never perturbs the data has not demonstrated stability and should not claim a finding.</p>
+      <h4>Marking notes / edge cases</h4>
+      <ul>
+        <li><code>.cache()</code> before the loop &mdash; without it Spark re-reads the CSV once per region (11 full scans). Examiners award this.</li>
+        <li><code>corr()</code> returns <code>None</code> if a partition has fewer than two non-null pairs; guard with a null check on tiny datasets.</li>
+        <li>Collecting inside a loop triggers 11 separate jobs. Acceptable for n = 11; for large n you would instead build the LOO sums algebraically in a single pass.</li>
+        <li>An answer that only reports <code>r_full</code> earns part (a) marks only &mdash; the stability check is the point of the question.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout exam">
+    <span class="lbl">EXAM STRATEGY FOR THIS MODULE</span>
+    <p>Week&nbsp;1&ndash;2 material is examined through <strong>named lists</strong>: PCS (3), the realms (3), ROCCC (5), the two biases, the three critical-thinking targets. Lists are cheap marks &mdash; get them verbatim. For longer answers, the winning structure is always <em>name the principle &rarr; give the book&rsquo;s definition &rarr; attach one concrete action you would take</em>.</p>
+  </div>
+</section>
+
+<script>
+const QUIZ = [
+  {tag:"Terminology", q:"According to Chapter 1, what does the &ldquo;P&rdquo; in the PCS framework stand for?",
+   o:["Probability","Predictability","Processing","Precision"], a:1,
+   e:"Predictability &mdash; demonstrating that results hold in the context of the actual future or external data to which they will be applied. This exact question appeared as Quiz 1-A, Q1."},
+
+  {tag:"Terminology", q:"The PCS framework evaluates the trustworthiness of data-driven results. What does the &ldquo;C&rdquo; stand for?",
+   o:["Consistency","Correlation","Computability","Causality"], a:2,
+   e:"Computability &mdash; computations are clear, efficient, scalable and reproducible. Note the examiner asked for &ldquo;P&rdquo; in Section A and &ldquo;C&rdquo; in Section B of the same quiz; expect either."},
+
+  {tag:"Tricky Wording", q:"Which of the following best describes the principle of &ldquo;Stability&rdquo; in the PCS framework?",
+   o:["The model must predict exactly the same outcome every single time, regardless of input","The data science pipeline should run without crashing","The conclusions drawn should remain robust even if human judgment calls or data samples change slightly","The data must never be altered once it is collected"],
+   a:2,
+   e:"Stability is about the robustness of <em>conclusions</em> under realistic perturbations to data, judgment calls and algorithmic choices. The distractors are all plausible-sounding near-misses: &ldquo;predicts the same outcome every time&rdquo; is determinism, &ldquo;runs without crashing&rdquo; is engineering robustness, and &ldquo;data never altered&rdquo; is immutability."},
+
+  {tag:"Architecture", q:"In the context of Veridical Data Science, the transition from the &ldquo;Real-World Realm&rdquo; to the &ldquo;Data Realm&rdquo; relies primarily on:",
+   o:["Machine learning algorithms","Data visualization techniques","Measurement and data collection processes","Computational hardware"],
+   a:2,
+   e:"Measurement and data collection are the bridge. If measurement fails to capture the phenomenon, nothing downstream &mdash; no algorithm, no chart, no hardware &mdash; can recover it."},
+
+  {tag:"Direct Textbook", q:"What are the three realms that must be strongly connected to ensure trustworthy real-world decisions?",
+   o:["The real-world realm, the data realm, and the algorithmic realm","The business realm, the academic realm, and the technology realm","The prediction realm, the inference realm, and the description realm","The hardware realm, the software realm, and the deployment realm"],
+   a:0,
+   e:"Real-world &rarr; data &rarr; algorithmic. The other options are invented distractors built from vocabulary that appears elsewhere in the course."},
+
+  {tag:"Purpose", q:"The overarching goal of &ldquo;Veridical&rdquo; Data Science is to ensure that results are:",
+   o:["Truthful and reliably map back to real-world phenomena","As mathematically complex as possible","Solely focused on maximizing predictive accuracy, regardless of interpretability","Generated entirely without human intervention"],
+   a:0,
+   e:"&ldquo;Veridical&rdquo; means truthful. Note that B, C and D are all things the book explicitly argues <em>against</em> &mdash; complexity for its own sake, accuracy without interpretability, and removing human judgment."},
+
+  {tag:"Direct Textbook", q:"Anscombe&rsquo;s quartet consists of four datasets that share which set of properties?",
+   o:["Identical raw values but different column names","Identical mean of X, variance of X, mean of Y, variance of Y and correlation, but different shapes when plotted","Identical medians only, with all other statistics differing","Identical plots but different summary statistics"],
+   a:1,
+   e:"Mean X = 9, Var X = 11, Mean Y = 7.50, Var Y = 4.125, r = 0.816 &mdash; all four identical. The distractor claiming &ldquo;identical plots but different statistics&rdquo; reverses the point of the example, and is the most common wrong answer."},
+
+  {tag:"Purpose", q:"What is the principal lesson that Anscombe&rsquo;s quartet is used to teach?",
+   o:["Correlation always implies causation","Summary statistics compress data lossily, so you must plot the data before trusting a statistic","Larger datasets are always more reliable than small ones","Variance is a better measure of spread than standard deviation"],
+   a:1,
+   e:"The quartet shows that a statistic can be perfectly correct and still completely misleading about the structure of the data. This is the argument for making EDA a mandatory stage."},
+
+  {tag:"Exception", q:"Which of the following is NOT one of the five ROCCC principles for evaluating a data source?",
+   o:["Reliable","Original","Comprehensive","Correlated"],
+   a:3,
+   e:"ROCCC = Reliable, Original, Comprehensive, Current, Cited. &ldquo;Correlated&rdquo; is not a principle &mdash; watch for the NOT/EXCEPT pattern, which appeared in both Quiz 2 papers."},
+
+  {tag:"Comparison", q:"Which ROCCC principle is violated when a dataset is taken from a second-hand aggregator rather than the entity that gathered it?",
+   o:["Reliable","Original","Current","Cited"],
+   a:1,
+   e:"Original asks &ldquo;can you locate the primary source?&rdquo; Aggregators introduce transcription errors and strip context. Reliable is about rigour of collection; Cited is about metadata documentation."},
+
+  {tag:"Terminology", q:"A team enthusiastically accepts an analysis result without scrutiny because it matches what they already believed. This is:",
+   o:["Desirability bias","Confirmation bias","Survivorship bias","Selection bias"],
+   a:1,
+   e:"Confirmation bias &mdash; failing to critically scrutinise results because they match what you expect to find. Desirability bias would be seeking the result <em>others</em> expect you to find."},
+
+  {tag:"Scenario", q:"An analyst quietly adjusts the date window of a chart until the trend matches what the sponsoring department hoped to show. Every plotted number is accurate. Which bias, and which misleading mechanism?",
+   o:["Confirmation bias; truncated baseline","Desirability bias; selective framing / cherry-picked window","Confirmation bias; wrong encoding","Desirability bias; inconsistent axis spacing"],
+   a:1,
+   e:"The motivation is what others expect &mdash; desirability bias. The mechanism is selective framing: the numbers are true, the <em>selection</em> is the lie. This is the mechanism identified in the COVID-19 data-misrepresentation reading."},
+
+  {tag:"Tricky Wording", q:"If you want to visualize the distribution of a single continuous numerical variable, which geom is most appropriate?",
+   o:["A pie chart","A scatter plot","A histogram","A line plot of the data over time"],
+   a:2,
+   e:"A histogram (or density plot). A scatter plot needs two continuous variables; a line plot needs an ordered time axis; a pie chart shows parts of a whole for categories. Appeared as Quiz 1-B, Q8."},
+
+  {tag:"Comparison", q:"What is the main difference between exploratory and explanatory data analysis?",
+   o:["Exploratory uses tables while explanatory uses charts","Exploratory is for the data scientist to discover insights; explanatory is for communicating specific findings to an audience","Exploratory requires machine learning; explanatory only uses simple math","Exploratory is done at the very end of a project, explanatory at the beginning"],
+   a:1,
+   e:"Audience is the distinction: exploratory output is rough, numerous and internal; explanatory output is polished, selective and external. The distractor placing EDA &ldquo;at the very end&rdquo; reverses the ordering &mdash; a common trap."},
+];
+</script>
+<footer>
+  <p><strong>DS-3001 Data Analysis and Visualization</strong> &middot; generated study guide &middot; Module 01 · Week 1 · Veridical Data Science Ch.1</p>
+  <p>Built from the local syllabus, lecture decks, set texts and past quiz/mid papers in this folder.
+     Always verify against your own course material before the exam.</p>
+  <p><a href="DAV_00_Index.html">&larr; Back to study hub</a></p>
+</footer>
+</div>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr; TOP</button>
+
+<script>
+/* ============ COLLAPSIBLE ANSWER KEYS ============ */
+function toggleQA(el){ el.parentElement.classList.toggle('open'); }
+function openAllQA(open){
+  document.querySelectorAll('.qa').forEach(function(q){ q.classList.toggle('open', open); });
+}
+
+/* ============ FLASHCARDS ============ */
+function flipCard(el){
+  var flipped = el.classList.toggle('flipped');
+  el.querySelector('.face').innerHTML = flipped ? el.dataset.back : el.dataset.front;
+  el.querySelector('.flip-hint').textContent = flipped ? 'BACK' : 'FRONT';
+}
+function flipAll(open){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    var isFlipped = c.classList.contains('flipped');
+    if(isFlipped !== open) flipCard(c);
+  });
+}
+function shuffleCards(){
+  var grid = document.getElementById('flashGrid');
+  if(!grid) return;
+  var kids = Array.prototype.slice.call(grid.children);
+  for(var i=kids.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = kids[i]; kids[i] = kids[j]; kids[j] = t;
+  }
+  kids.forEach(function(k){ grid.appendChild(k); });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    c.dataset.front = c.querySelector('.face').innerHTML;
+    c.querySelector('.flip-hint').textContent = 'FRONT';
+  });
+});
+
+/* ============ QUIZ ENGINE ============ */
+/* QUIZ is defined per page: [{q, o:[...], a:index, e:"explanation", tag:"category"}] */
+var qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:[] };
+
+function qStart(shuffleIt){
+  /* Always randomise OPTION order so position carries no signal,
+     even when the question order itself is kept. */
+  var pool = QUIZ.map(randomiseOptions);
+  if(shuffleIt) shuffleArr(pool);
+  qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:pool };
+  qRender();
+}
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function randomiseOptions(q){
+  var idx = q.o.map(function(_,i){ return i; });
+  shuffleArr(idx);
+  return {
+    q: q.q,
+    tag: q.tag,
+    e: q.e,
+    o: idx.map(function(i){ return q.o[i]; }),
+    a: idx.indexOf(q.a)
+  };
+}
+function qRender(){
+  var host = document.getElementById('quizHost');
+  if(!host) return;
+  if(qState.i >= qState.pool.length){ qResults(); return; }
+  var q = qState.pool[qState.i];
+  var total = qState.pool.length;
+  var pct = Math.round((qState.i/total)*100);
+
+  var opts = q.o.map(function(opt,i){
+    var cls = 'option';
+    if(qState.submitted){
+      cls += ' disabled';
+      if(i===q.a) cls += ' correct';
+      else if(i===qState.picked) cls += ' incorrect';
+    }
+    return '<div class="'+cls+'" onclick="qPick('+i+')">'+
+           '<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+opt+'</span></div>';
+  }).join('');
+
+  var fb = '';
+  if(qState.submitted){
+    var ok = qState.picked===q.a;
+    fb = '<div class="feedback '+(ok?'correct':'incorrect')+'">'+
+         '<span class="verdict">'+(ok?'Correct.':'Not quite — answer is '+String.fromCharCode(65+q.a)+'.')+'</span>'+
+         q.e+'</div>';
+  }
+
+  host.innerHTML =
+    '<div class="quiz-bar">'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%;"></div></div>'+
+      '<span class="q-counter">Q '+(qState.i+1)+' / '+total+' &nbsp;&middot;&nbsp; SCORE '+qState.score+'/'+qState.answered+'</span>'+
+    '</div>'+
+    '<div style="margin-bottom:12px;"><span class="badge t">'+(q.tag||'Concept')+'</span></div>'+
+    '<div class="q-card">'+
+      '<div class="q-text"><span class="qn">'+(qState.i+1)+'.</span>'+q.q+'</div>'+
+      '<div class="options">'+opts+'</div>'+
+      fb+
+      '<div style="display:flex;justify-content:flex-end;margin-top:20px;gap:10px;">'+
+        '<button class="primary" id="qBtn" onclick="'+(qState.submitted?'qNext()':'qSubmit()')+'" '+
+          (qState.picked===null?'disabled':'')+'>'+
+          (qState.submitted ? (qState.i+1<total?'Next question':'See results') : 'Submit answer')+
+        '</button>'+
+      '</div>'+
+    '</div>';
+}
+function qPick(i){ if(qState.submitted) return; qState.picked = i; qRender(); }
+function qSubmit(){
+  if(qState.picked===null || qState.submitted) return;
+  qState.submitted = true;
+  qState.answered++;
+  if(qState.picked === qState.pool[qState.i].a) qState.score++;
+  qRender();
+}
+function qNext(){ qState.i++; qState.picked=null; qState.submitted=false; qRender(); }
+function qResults(){
+  var host = document.getElementById('quizHost');
+  var total = qState.answered;
+  var pct = total ? Math.round((qState.score/total)*100) : 0;
+  var verdict = pct>=85 ? 'Exam-ready on this module. Move to the past-paper section below.'
+              : pct>=60 ? 'Solid base — re-read the flashcards for the items you missed, then retake.'
+              : 'Go back to Section 1 and re-read the core notes before retaking this quiz.';
+  host.innerHTML =
+    '<div class="score-block">'+
+      '<div class="score-circle" style="--pct:'+pct+';"><div class="inner">'+
+        '<span class="pct">'+pct+'%</span><span class="lbl">SCORE</span></div></div>'+
+      '<div class="score-meta"><p><strong>'+qState.score+' / '+total+'</strong> correct</p><p>'+verdict+'</p></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+      '<button class="primary" onclick="qStart(true)">Retake (shuffled)</button>'+
+      '<button class="ghost" onclick="qStart(false)">Retake in order</button>'+
+    '</div>';
+}
+
+/* ============ BACK TO TOP ============ */
+window.addEventListener('scroll', function(){
+  document.getElementById('totop').classList.toggle('show', window.scrollY > 600);
+});
+
+/* ============ INIT ============ */
+if (typeof QUIZ !== 'undefined') qStart(false);
+</script>
+</body>
+</html>

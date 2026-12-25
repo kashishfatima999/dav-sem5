@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 04 — Exploratory Data Analysis · DAV Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622;
+    --bg-2:#0e1c2b;
+    --surface:#122536;
+    --surface-2:#173049;
+    --line:#24435f;
+    --text:#e9eef2;
+    --text-dim:#8fa4b5;
+    --teal:#4fb8ae;
+    --teal-dim:#2c5c58;
+    --bronze:#b3814b;
+    --silver:#b9c3cb;
+    --gold:#d9a441;
+    --danger:#e0685a;
+    --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 90px;}
+  h1,h2,h3,h4{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+
+  /* Masthead */
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--bg);background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));
+    padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap;
+  }
+  .brand h1{font-size:28px;line-height:1.2;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:4px;max-width:640px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:28px 0;opacity:.55;}
+  .crumbs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px;letter-spacing:.02em;}
+  .crumbs a{color:var(--teal);text-decoration:none;}
+  .crumbs a:hover{text-decoration:underline;}
+
+  /* Table of contents */
+  .toc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:16px 20px;margin-bottom:8px;}
+  .toc h4{font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-weight:500;letter-spacing:.04em;margin-bottom:10px;}
+  .toc ol{margin:0;padding-left:20px;color:var(--text-dim);font-size:14.5px;}
+  .toc li{margin:5px 0;}
+  .toc a{color:var(--text);text-decoration:none;}
+  .toc a:hover{color:var(--teal);}
+
+  /* Section shells */
+  section.block{margin-top:44px;scroll-margin-top:18px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--bg);
+    background:var(--teal);padding:3px 8px;border-radius:3px;font-weight:600;
+  }
+  .sec-head h2{font-size:23px;}
+  .sec-head .sub{color:var(--text-dim);font-size:13.5px;width:100%;margin-top:2px;}
+  .block h3{font-size:19px;margin:30px 0 10px;color:var(--text);}
+  .block h4{font-size:15.5px;margin:20px 0 8px;color:var(--teal);}
+  .block p{font-size:15px;color:#cfdae3;margin:10px 0;}
+  .block ul,.block ol{font-size:15px;color:#cfdae3;padding-left:22px;margin:10px 0;}
+  .block li{margin:6px 0;}
+  .block strong{color:var(--text);}
+  .block em{color:var(--silver);font-style:italic;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:3px;color:#a8e0d8;}
+
+  /* Callouts */
+  .callout{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--surface);
+    border-radius:var(--radius);padding:14px 18px;margin:18px 0;font-size:14.5px;color:#cfdae3;}
+  .callout .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;
+    color:var(--teal);margin-bottom:6px;font-weight:600;}
+  .callout p{margin:6px 0;font-size:14.5px;}
+  .callout.exam{border-left-color:var(--gold);}
+  .callout.exam .lbl{color:var(--gold);}
+  .callout.trap{border-left-color:var(--danger);}
+  .callout.trap .lbl{color:var(--danger);}
+  .callout.key{border-left-color:var(--success);}
+  .callout.key .lbl{color:var(--success);}
+
+  /* Concept cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;border-top:3px solid var(--teal);}
+  .card.bronze{border-top-color:var(--bronze);}
+  .card.silver{border-top-color:var(--silver);}
+  .card.gold{border-top-color:var(--gold);}
+  .card h4{margin:0 0 6px;font-size:16px;color:var(--text);font-family:'Source Serif 4',Georgia,serif;}
+  .card p{margin:0;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:.05em;display:block;margin-bottom:8px;}
+
+  /* Tables */
+  .tbl-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;min-width:460px;}
+  table.breakdown th,table.breakdown td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.breakdown thead th{color:var(--text-dim);font-weight:600;font-size:12px;background:var(--bg-2);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;text-transform:uppercase;}
+  table.breakdown tbody tr:last-child td{border-bottom:none;}
+  table.breakdown tbody tr:nth-child(even){background:rgba(23,48,73,0.35);}
+  table.breakdown td strong{color:var(--text);}
+
+  /* Diagrams */
+  pre.diagram{
+    background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--silver);
+    border-radius:var(--radius);padding:16px 18px;overflow-x:auto;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;color:#b7cbd8;margin:18px 0;
+  }
+  .svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:18px 0;overflow-x:auto;}
+  .svg-wrap svg{display:block;width:100%;height:auto;min-width:430px;}
+  .fig-cap{font-size:12.5px;color:var(--text-dim);margin-top:8px;font-style:italic;}
+
+  /* Code blocks */
+  .code-block{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);}
+  .code-block .code-head{
+    background:var(--surface-2);padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--text-dim);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .code-block .code-head .lang{color:var(--gold);font-weight:600;}
+  .code-block pre{margin:0;padding:15px 18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;
+    font-size:12.8px;line-height:1.62;color:#d6e3ec;}
+  .code-block pre .c{color:#6f8a9c;font-style:italic;}
+  .code-block pre .k{color:#d9a441;}
+  .code-block pre .s{color:#7fd3a4;}
+  .code-block pre .f{color:#6fc9de;}
+  .code-block pre .n{color:#e0968a;}
+  .code-note{font-size:13.5px;color:var(--text-dim);margin:-8px 0 18px;padding-left:12px;border-left:2px solid var(--line);}
+
+  /* Line-by-line breakdown */
+  ol.linebreak{list-style:none;padding-left:0;}
+  ol.linebreak li{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;margin:8px 0;font-size:14px;color:#cfdae3;
+  }
+  ol.linebreak li code{background:var(--bg);}
+
+  /* Flashcards */
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0;}
+  .fcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;min-height:126px;display:flex;flex-direction:column;justify-content:center;
+    transition:border-color .12s ease, transform .12s ease, background .12s ease;position:relative;
+  }
+  .fcard:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+  .fcard .fq{font-size:15px;font-weight:600;line-height:1.45;padding-right:36px;}
+  .fcard .fa{font-size:14px;color:#bfeee4;line-height:1.5;}
+  .fcard .fa .term{color:var(--success);font-family:'IBM Plex Mono',monospace;font-size:12px;display:block;margin-bottom:6px;letter-spacing:.03em;}
+  .fcard .flip-hint{position:absolute;top:10px;right:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.65;}
+  .fcard.flipped{background:var(--surface-2);border-color:var(--teal-dim);}
+  .flash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+
+  /* Quiz */
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px;}
+  .q-text{font-size:16px;line-height:1.5;margin-bottom:16px;font-weight:600;}
+  .q-text .qn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option{
+    display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);font-size:14.5px;color:#cfdae3;
+    transition:border-color .1s ease, background .1s ease;
+  }
+  .option:hover{border-color:var(--teal-dim);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option.disabled{cursor:default;}
+  .feedback{margin-top:16px;padding:13px 16px;border-radius:var(--radius);font-size:14px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:120px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;
+    border:1px solid var(--line);color:var(--text-dim);letter-spacing:.02em;display:inline-block;
+  }
+  .badge.t{border-color:var(--teal-dim);color:var(--teal);}
+  .badge.g{border-color:var(--bronze);color:#e0be8b;}
+  .badge.d{border-color:rgba(224,104,90,.5);color:var(--danger);}
+
+  /* Collapsible answer keys */
+  .qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;}
+  .qa > .qa-q{
+    padding:15px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;
+    font-size:15px;font-weight:600;line-height:1.5;background:var(--surface);
+    transition:background .12s ease;
+  }
+  .qa > .qa-q:hover{background:var(--surface-2);}
+  .qa > .qa-q .chev{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:13px;flex:0 0 auto;transition:transform .15s ease;margin-top:2px;}
+  .qa.open > .qa-q .chev{transform:rotate(90deg);}
+  .qa > .qa-q .marks{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:400;flex:0 0 auto;
+  }
+  .qa-a{display:none;padding:2px 18px 18px;border-top:1px solid var(--line);background:var(--bg-2);}
+  .qa.open .qa-a{display:block;}
+  .qa-a .model{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--success);
+    margin:14px 0 8px;font-weight:600;
+  }
+  .qa-a p,.qa-a li{font-size:14.5px;color:#cfdae3;}
+  .qa-a h4{font-size:15px;margin:16px 0 6px;color:var(--teal);}
+
+  /* Buttons */
+  button.primary{
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;
+    font-weight:700;font-size:14px;padding:10px 18px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    font-size:13px;padding:8px 15px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+
+  /* Score box */
+  .score-block{display:flex;align-items:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+  .score-circle{
+    width:104px;height:104px;border-radius:50%;flex:0 0 104px;
+    background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-circle .inner{width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;}
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.03em;}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;}
+  .score-meta strong{color:var(--text);}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--text-dim);font-size:12.5px;text-align:center;line-height:1.7;}
+  footer a{color:var(--teal);text-decoration:none;}
+
+  .totop{position:fixed;right:18px;bottom:18px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s ease;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);border-radius:var(--radius);
+    padding:8px 13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .totop.show{opacity:1;pointer-events:auto;}
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 80px;}
+    .brand h1{font-size:23px;}
+    .sec-head h2{font-size:20px;}
+    .code-block pre{font-size:12px;}
+  }
+  @media print{
+    body{background:#fff;color:#000;}
+    .qa-a{display:block !important;}
+    .totop{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="DAV_00_Index.html">DAV Study Hub</a> &nbsp;/&nbsp; Module 04 &nbsp;/&nbsp; Week 2</div>
+
+<div class="brand"><span class="mark">MODULE 04</span><h1>Exploratory Data Analysis</h1></div>
+<p class="tagline">Confirmatory vs exploratory vs explanatory analysis, the question-and-answer workflow, and the chart-selection rules that turn &ldquo;which variables do I have?&rdquo; into &ldquo;which geom do I draw?&rdquo;</p>
+
+<div class="divider"></div>
+
+<div class="toc">
+  <h4>IN THIS MODULE</h4>
+  <ol>
+    <li><a href="#s1">Core conceptual notes</a> &mdash; CDA/EDA/explanatory, the Q&amp;A workflow, geom selection, comparability</li>
+    <li><a href="#s2">Coding templates</a> &mdash; univariate, bivariate, group-by and distribution patterns in Spark + Matplotlib/Seaborn</li>
+    <li><a href="#s3">Active-recall flashcards</a> &mdash; 20 cards</li>
+    <li><a href="#s4">Interactive quiz</a> &mdash; 15 MCQs</li>
+    <li><a href="#s5">Past-paper practice</a> &mdash; model answers, interpretation scenarios, a full EDA coding problem</li>
+  </ol>
+</div>
+
+<div class="callout exam">
+  <span class="lbl">PAST-PAPER SIGNAL</span>
+  <p>Quiz&nbsp;1 asked three EDA questions across its two versions: the <strong>primary goal</strong> of EDA (A&nbsp;Q7), the <strong>recommended starting approach</strong> (A&nbsp;Q8), the <strong>EDA vs explanatory</strong> distinction (B&nbsp;Q7), and <strong>which geom for one continuous variable</strong> (B&nbsp;Q8). That is four of twenty MCQs from one short lecture deck &mdash; the highest question-per-slide density in the course.</p>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section class="block" id="s1">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 1</span>
+    <h2>Core Conceptual Notes</h2>
+    <span class="sub">Sources: Lecture 04 deck &ldquo;Exploratory Data Analysis&rdquo;, Veridical Data Science Ch.&nbsp;5.</span>
+  </div>
+
+  <h3>4.1 Three kinds of data analysis</h3>
+  <p>The deck distinguishes three activities that all involve looking at data but differ in <strong>goal</strong>, <strong>audience</strong> and <strong>epistemic status</strong>. Confusing them is the single most-tested idea in this module.</p>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th></th><th>Confirmatory (CDA)</th><th>Exploratory (EDA)</th><th>Explanatory</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Primary goal</strong></td>
+        <td><strong>Statistical inference</strong> &mdash; learn about an underlying hypothetical population.</td>
+        <td><strong>Find insights</strong> &mdash; uncover patterns, spot anomalies, understand the data in the context of the domain problem, and formulate hypotheses.</td>
+        <td><strong>Tell a story</strong> &mdash; communicate specific, interesting findings discovered during EDA.</td>
+      </tr>
+      <tr>
+        <td><strong>Audience</strong></td>
+        <td>The scientific record / a formal decision.</td>
+        <td><strong>The data scientist themselves</strong> &mdash; internal.</td>
+        <td><strong>An external audience</strong> &mdash; team, executives, publications.</td>
+      </tr>
+      <tr>
+        <td><strong>Output quality</strong></td>
+        <td>Formal: test statistics, confidence intervals, p-values.</td>
+        <td><strong>Often quick and rough.</strong> Many plots, most discarded.</td>
+        <td><strong>Polished, presentation-quality</strong> figures. Few, chosen deliberately.</td>
+      </tr>
+      <tr>
+        <td><strong>Machinery</strong></td>
+        <td>Relies on <strong>probability models</strong> (t-distribution, normal distribution) where the observed data is assumed to be a random sample generated from a hypothetical population. Evaluates hypotheses, estimates unknown parameters, calculates confidence intervals, performs formal hypothesis tests.</td>
+        <td>Preliminary visualizations; summary statistics; a question-and-answer loop guided by domain knowledge.</td>
+        <td>Deliberate visual hierarchy, annotation, context, a call to action.</td>
+      </tr>
+      <tr>
+        <td><strong>Position in DSLC</strong></td>
+        <td>Stage 6 (modelling / inference) &mdash; optional.</td>
+        <td>Stage 4 &mdash; required.</td>
+        <td>Stage 8 (communication) &mdash; required.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout trap">
+    <span class="lbl">THE TRAP: EDA vs EXPLANATORY</span>
+    <p>The distinction is <strong>audience</strong>, not technique. Both use charts; both can use tables. It is <em>not</em> that &ldquo;EDA uses tables and explanatory uses charts&rdquo;, and it is <em>not</em> that &ldquo;EDA requires machine learning&rdquo;. And note the ordering trap: <strong>EDA comes first</strong> (you explore to discover), explanatory comes last (you present what you found). An option claiming EDA happens at the end is always wrong.</p>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 180" role="img" aria-label="Diagram showing many rough exploratory plots funnelling into a small number of polished explanatory figures">
+      <style>
+        .rough{fill:#122536;stroke:#24435f;stroke-width:1}
+        .fin{fill:#173049;stroke:#d9a441;stroke-width:1.4}
+        .lbl{fill:#e9eef2;font-family:'Source Serif 4',Georgia,serif;font-size:13px;font-weight:700}
+        .sml{fill:#8fa4b5;font-family:'Inter',sans-serif;font-size:10px}
+        .fun{stroke:#4fb8ae;stroke-width:1.5;fill:none;marker-end:url(#a4)}
+        .sq{stroke:#4fb8ae;stroke-width:1;fill:none}
+      </style>
+      <defs><marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#4fb8ae"/></marker></defs>
+
+      <text class="lbl" x="10" y="20">EDA &mdash; for you</text>
+      <text class="sml" x="10" y="36">quick, rough, numerous, internal</text>
+      <g>
+        <rect class="rough" x="12" y="48" width="38" height="28" rx="3"/>
+        <rect class="rough" x="58" y="48" width="38" height="28" rx="3"/>
+        <rect class="rough" x="104" y="48" width="38" height="28" rx="3"/>
+        <rect class="rough" x="150" y="48" width="38" height="28" rx="3"/>
+        <rect class="rough" x="12" y="84" width="38" height="28" rx="3"/>
+        <rect class="rough" x="58" y="84" width="38" height="28" rx="3"/>
+        <rect class="rough" x="104" y="84" width="38" height="28" rx="3"/>
+        <rect class="rough" x="150" y="84" width="38" height="28" rx="3"/>
+        <rect class="rough" x="12" y="120" width="38" height="28" rx="3"/>
+        <rect class="rough" x="58" y="120" width="38" height="28" rx="3"/>
+        <rect class="rough" x="104" y="120" width="38" height="28" rx="3"/>
+        <rect class="rough" x="150" y="120" width="38" height="28" rx="3"/>
+      </g>
+
+      <path class="fun" d="M205,98 L275,98"/>
+      <text class="sml" x="200" y="86" style="fill:#4fb8ae">select the</text>
+      <text class="sml" x="200" y="120" style="fill:#4fb8ae">2&ndash;3 pearls</text>
+
+      <text class="lbl" x="300" y="20">Explanatory &mdash; for the audience</text>
+      <text class="sml" x="300" y="36">polished, few, external, annotated</text>
+      <rect class="fin" x="300" y="56" width="140" height="86" rx="4"/>
+      <text class="sml" x="312" y="76" style="fill:#d9a441">Title states the finding</text>
+      <line class="sq" x1="314" y1="128" x2="426" y2="128"/>
+      <line class="sq" x1="314" y1="88" x2="314" y2="128"/>
+      <polyline class="sq" points="320,122 340,112 360,100 380,104 400,88 420,84"/>
+      <text class="sml" x="312" y="140">annotation + call to action</text>
+
+      <rect class="fin" x="456" y="56" width="140" height="86" rx="4"/>
+      <text class="sml" x="468" y="76" style="fill:#d9a441">One clear comparison</text>
+      <line class="sq" x1="470" y1="128" x2="582" y2="128"/>
+      <rect x="480" y="100" width="18" height="28" fill="#4fb8ae" opacity=".8"/>
+      <rect x="506" y="92" width="18" height="36" fill="#4fb8ae" opacity=".8"/>
+      <rect x="532" y="108" width="18" height="20" fill="#4fb8ae" opacity=".55"/>
+      <rect x="558" y="114" width="18" height="14" fill="#4fb8ae" opacity=".55"/>
+      <text class="sml" x="468" y="140">zero baseline, sorted, labelled</text>
+
+      <text class="sml" x="10" y="168">&ldquo;Hunt through the oysters&rdquo; &mdash; most of these are never shown to anyone.</text>
+    </svg>
+    <p class="fig-cap">Figure 4-1. The funnel from exploratory to explanatory. Volume and roughness on the left; selection and polish on the right.</p>
+  </div>
+
+  <h3>4.2 The question-and-answer workflow</h3>
+  <p>This is the deck&rsquo;s prescribed method for <em>starting</em> an EDA, and it is examined directly.</p>
+
+  <pre class="diagram">
+  ┌────────────────────────────────────────────────────────────────┐
+  │  1. ASK A DOMAIN QUESTION                                      │
+  │     Start with specific questions related to the project goal. │
+  │     e.g. "Are global organ donations increasing?"              │
+  │                        │                                       │
+  │                        ▼                                       │
+  │  2. CHOOSE A TECHNIQUE                                         │
+  │     Select a visualization based on the VARIABLES INVOLVED.    │
+  │     e.g. time-series data → line plot                          │
+  │                        │                                       │
+  │                        ▼                                       │
+  │  3. ITERATE AND REFINE                                         │
+  │     Let initial answers prompt NEW questions —                 │
+  │     but always keep the overall project goal in focus,         │
+  │     to avoid getting lost.                                     │
+  │                        │                                       │
+  │                        └──────────► back to 1                  │
+  └────────────────────────────────────────────────────────────────┘
+  </pre>
+
+  <div class="callout trap">
+    <span class="lbl">THE THREE WRONG WAYS TO START AN EDA &mdash; ALL APPEARED AS DISTRACTORS</span>
+    <ul style="margin-bottom:0;">
+      <li><strong>&ldquo;Plot every variable against every other variable.&rdquo;</strong> A brute-force scatter matrix with <em>p</em> variables gives <em>p</em>(<em>p</em>&minus;1)/2 panels, almost all meaningless, and invites you to chase whichever noise looks most interesting.</li>
+      <li><strong>&ldquo;Apply advanced clustering algorithms before creating any visual plots.&rdquo;</strong> Puts an opaque algorithm between you and the data at the exact moment you most need to <em>see</em> it.</li>
+      <li><strong>&ldquo;Remove all missing values and outliers before formulating any questions.&rdquo;</strong> Destroys precisely the evidence EDA exists to surface &mdash; the pattern of missingness and the extreme observations are findings, not noise.</li>
+    </ul>
+    <p style="margin-bottom:0;">The correct answer is always <strong>a question-and-answer workflow guided by domain knowledge</strong>.</p>
+  </div>
+
+  <h3>4.3 Choosing the geom &mdash; the decision rule</h3>
+  <p>&ldquo;Choose a visualization based on the variables involved&rdquo; becomes operational once you classify your variables. Count them and type them, then read off the geom.</p>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Variables</th><th>Question shape</th><th>Primary geom</th><th>Alternatives</th><th>Avoid</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1 continuous</strong></td><td>What is its distribution? Is it skewed? Multi-modal? Outliers?</td><td><strong>Histogram</strong></td><td>Density plot, boxplot, violin</td><td>Pie chart, line plot, scatter</td></tr>
+      <tr><td><strong>1 categorical</strong></td><td>How many in each category?</td><td><strong>Bar chart</strong> (zero baseline)</td><td>Dot plot, lollipop</td><td>Pie chart with many slices</td></tr>
+      <tr><td><strong>2 continuous</strong></td><td>How do they relate?</td><td><strong>Scatter plot</strong></td><td>Hexbin / 2-D density if overplotted</td><td>Bar chart, dual-axis line</td></tr>
+      <tr><td><strong>1 continuous + 1 categorical</strong></td><td>Does the distribution differ by group?</td><td><strong>Boxplot</strong> or faceted histogram</td><td>Violin, strip/jitter, ridgeline</td><td>Bar of means alone (hides spread)</td></tr>
+      <tr><td><strong>1 continuous + time</strong></td><td>How does it change over time?</td><td><strong>Line plot</strong></td><td>Area chart, step plot</td><td>Scatter without ordering; bar chart for long series</td></tr>
+      <tr><td><strong>2 categorical</strong></td><td>How do the categories co-occur?</td><td><strong>Heatmap</strong> of counts</td><td>Grouped/stacked bar, mosaic</td><td>3-D bar</td></tr>
+      <tr><td><strong>Many continuous</strong></td><td>Which pairs are related?</td><td><strong>Correlation heatmap</strong></td><td>Targeted scatter matrix on a shortlist</td><td>Full brute-force pairplot</td></tr>
+      <tr><td><strong>Parts of a whole</strong></td><td>What share does each category hold?</td><td><strong>Stacked bar</strong> (few categories)</td><td>Treemap</td><td>Pie chart beyond 3&ndash;4 slices</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout key">
+    <span class="lbl">THE SINGLE MOST-ASKED VERSION</span>
+    <p>&ldquo;Distribution of a <strong>single continuous</strong> variable&rdquo; &rarr; <strong>histogram</strong>. Not a pie chart (that is parts of a whole for categories), not a scatter plot (that needs two continuous variables), not a line plot over time (that needs a time variable). Appeared verbatim in Quiz&nbsp;1-B, Q8.</p>
+  </div>
+
+  <h3>4.4 What you are actually looking for</h3>
+  <p>EDA has a target list. Working through it systematically is what separates exploration from wandering.</p>
+
+  <div class="cards">
+    <div class="card"><span class="tag">TARGET 1</span><h4>Patterns and trends</h4><p>Direction, shape, seasonality, clustering. The things you came to find.</p></div>
+    <div class="card"><span class="tag">TARGET 2</span><h4>Anomalies</h4><p>Outliers, impossible values, sudden level shifts. Each is either a data error (send back to cleaning) or a real finding.</p></div>
+    <div class="card"><span class="tag">TARGET 3</span><h4>Distribution shape</h4><p>Skew, modality, spread. This decides whether mean or median is the honest summary, and which transformations are needed.</p></div>
+    <div class="card"><span class="tag">TARGET 4</span><h4>Missingness structure</h4><p>Is it random, or concentrated in one group/period? Systematic missingness is a data-realm alignment failure.</p></div>
+    <div class="card"><span class="tag">TARGET 5</span><h4>Relationships</h4><p>Between variables, and between each variable and the outcome. Also: relationships that are <em>absent</em> where theory predicts one.</p></div>
+    <div class="card"><span class="tag">TARGET 6</span><h4>New hypotheses</h4><p>The output of EDA is a sharpened question, which loops back into the workflow.</p></div>
+  </div>
+
+  <h3>4.5 Comparability &mdash; why scales matter in EDA</h3>
+  <p>The deck links EDA forward to preprocessing via <em>comparability</em>: variables on different scales cannot be read against one another. Two consequences for your plots:</p>
+  <ul>
+    <li><strong>Standardise before comparing distributions</strong> of variables measured in different units, or the one with the larger magnitude visually dominates and tells you nothing.</li>
+    <li><strong>Use a common axis across facets.</strong> Faceted histograms with independently-scaled axes make different distributions look identical &mdash; a self-inflicted version of the misleading-chart mechanisms from Module&nbsp;01.</li>
+  </ul>
+
+  <div class="callout trap">
+    <span class="lbl">EDA MISTAKES THAT MIRROR THE MISLEADING-CHART MECHANISMS</span>
+    <p>The same failures from Module&nbsp;01 reappear in your <em>own</em> exploratory plots: a default non-zero bar baseline; free axis scales across facets; overplotting that hides density; binning a histogram so coarsely that bimodality disappears. EDA is for you, so nobody else will catch these &mdash; which makes them more dangerous, not less.</p>
+  </div>
+
+  <h3>4.6 Bin width &mdash; the one histogram parameter that changes the conclusion</h3>
+  <pre class="diagram">
+  TOO FEW BINS                    ABOUT RIGHT                 TOO MANY BINS
+  (over-smoothed)                                             (noisy)
+
+   ████                            ██                          ▌  ▌ ▌
+   ████                            ██  ██                      ▌▌ ▌▌▌ ▌
+   ████ ████                    ██ ██  ██ ██                  ▌▌▌▌▌▌▌▌▌▌
+   ████ ████                    ██ ██  ██ ██ ██               ▌▌▌▌▌▌▌▌▌▌▌
+  ───────────                 ─────────────────             ─────────────────
+  "one hump"                  "TWO distinct groups"          "random spikes"
+
+  The bimodality — often the single most important finding in the
+  column — is INVISIBLE on the left and UNREADABLE on the right.
+
+  Practice: always redraw the histogram at 2–3 bin widths before
+  concluding anything about shape. Bin width is a judgment call,
+  so it is subject to the same stability logic as any other.
+  </pre>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section class="block" id="s2">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 2</span>
+    <h2>Coding Templates &amp; Problem-Solving Patterns</h2>
+    <span class="sub">Spark for the aggregation, Matplotlib/Seaborn for the drawing. The pattern is always: aggregate in Spark, collect small, plot local.</span>
+  </div>
+
+  <div class="callout key">
+    <span class="lbl">THE GOLDEN RULE OF PLOTTING DISTRIBUTED DATA</span>
+    <p>Plotting libraries run on the <strong>driver</strong> and need data in memory. You therefore <strong>aggregate or sample in Spark first</strong>, then <code>.toPandas()</code> the small result. Calling <code>.toPandas()</code> on a multi-gigabyte DataFrame is the classic Spark-EDA crash, and examiners look for whether you avoided it.</p>
+  </div>
+
+  <h3>4.7 Template &mdash; the opening EDA sweep</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>first ten minutes with any dataset</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+
+spark = SparkSession.builder.appName(<span class="s">"EDA"</span>).getOrCreate()
+
+df = (spark.read.format(<span class="s">"csv"</span>)
+        .option(<span class="s">"header"</span>, <span class="s">"true"</span>)
+        .schema(SCHEMA)                 <span class="c"># declared, not inferred</span>
+        .load(<span class="s">"data.csv"</span>)
+        .cache())                       <span class="c"># EDA touches it many times</span>
+
+<span class="c"># --- 1. SHAPE ----------------------------------------------------------</span>
+print(<span class="s">f"rows: {df.count():,}   cols: {len(df.columns)}"</span>)
+df.printSchema()                        <span class="c"># improper variable types?</span>
+
+<span class="c"># --- 2. MISSINGNESS STRUCTURE (a target, not a nuisance) --------------</span>
+n = df.count()
+(df.select([F.round(F.sum(F.col(c).isNull().cast(<span class="s">"int"</span>)) / n * <span class="n">100</span>, <span class="n">1</span>)
+            .alias(c) <span class="k">for</span> c <span class="k">in</span> df.columns])
+   .show(truncate=<span class="k">False</span>))          <span class="c"># % missing per column</span>
+
+<span class="c"># is missingness CONCENTRATED in one group? (systematic missingness)</span>
+(df.groupBy(<span class="s">"region"</span>)
+   .agg(F.count(<span class="s">"*"</span>).alias(<span class="s">"n"</span>),
+        F.round(F.avg(F.col(<span class="s">"salary"</span>).isNull().cast(<span class="s">"int"</span>)) * <span class="n">100</span>, <span class="n">1</span>)
+         .alias(<span class="s">"pct_salary_missing"</span>))
+   .orderBy(F.desc(<span class="s">"pct_salary_missing"</span>)).show())
+
+<span class="c"># --- 3. NUMERIC SUMMARY + SHAPE ---------------------------------------</span>
+num_cols = [f.name <span class="k">for</span> f <span class="k">in</span> df.schema.fields
+            <span class="k">if</span> f.dataType.typeName() <span class="k">in</span> (<span class="s">"integer"</span>, <span class="s">"double"</span>, <span class="s">"long"</span>)]
+df.select(num_cols).describe().show()
+
+<span class="k">for</span> c <span class="k">in</span> num_cols:
+    q1, med, q3 = df.approxQuantile(c, [<span class="n">0.25</span>, <span class="n">0.5</span>, <span class="n">0.75</span>], <span class="n">0.01</span>)
+    mu = df.select(F.avg(c)).collect()[<span class="n">0</span>][<span class="n">0</span>]
+    <span class="c"># mean far from median =&gt; SKEW: report median, consider a log transform</span>
+    print(<span class="s">f"{c:&lt;18} med={med:&gt;10.2f} mean={mu:&gt;10.2f} "</span>
+          <span class="s">f"IQR=[{q1:.2f}, {q3:.2f}] skew_flag={'YES' if abs(mu-med) &gt; (q3-q1) * 0.5 else 'no'}"</span>)
+
+<span class="c"># --- 4. CATEGORICAL CARDINALITY ---------------------------------------</span>
+cat_cols = [f.name <span class="k">for</span> f <span class="k">in</span> df.schema.fields <span class="k">if</span> f.dataType.typeName() == <span class="s">"string"</span>]
+<span class="k">for</span> c <span class="k">in</span> cat_cols:
+    k = df.select(c).distinct().count()
+    print(<span class="s">f"{c:&lt;18} {k} distinct"</span>)
+    <span class="k">if</span> k &lt;= <span class="n">20</span>:                      <span class="c"># inconsistent values live here</span>
+        df.groupBy(c).count().orderBy(F.desc(<span class="s">"count"</span>)).show(<span class="n">20</span>, <span class="k">False</span>)
+</pre>
+  </div>
+
+  <ol class="linebreak">
+    <li><code>.cache()</code> &mdash; EDA re-reads the same DataFrame dozens of times. Without caching you pay a full scan per question.</li>
+    <li><code>approxQuantile(c, [...], 0.01)</code> &mdash; 1% relative error is far cheaper than exact (<code>0.0</code>) and plenty precise for exploration. Use <code>0.0</code> only when the exact quartile is the answer.</li>
+    <li>The <code>skew_flag</code> heuristic: if the mean sits more than half an IQR from the median, the distribution is skewed enough that reporting the mean alone is misleading.</li>
+    <li><strong>Cardinality before value counts</strong> &mdash; <code>groupBy</code> on a high-cardinality column (like an ID) triggers a huge shuffle and prints nothing useful. Check <code>distinct().count()</code> first.</li>
+  </ol>
+
+  <h3>4.8 Template &mdash; one continuous variable (histogram)</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Matplotlib</span><span>bin in Spark, draw locally</span></div>
+<pre><span class="c"># Compute the histogram IN SPARK so no raw rows reach the driver.</span>
+<span class="c"># RDD.histogram returns (bin_edges, counts).</span>
+edges, counts = (df.select(<span class="s">"salary"</span>)
+                   .na.drop()
+                   .rdd.map(<span class="k">lambda</span> r: r[<span class="n">0</span>])
+                   .histogram(<span class="n">30</span>))          <span class="c"># 30 bins</span>
+
+<span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt
+<span class="k">import</span> numpy <span class="k">as</span> np
+
+centers = [(edges[i] + edges[i+<span class="n">1</span>]) / <span class="n">2</span> <span class="k">for</span> i <span class="k">in</span> range(len(edges)-<span class="n">1</span>)]
+width   = edges[<span class="n">1</span>] - edges[<span class="n">0</span>]
+
+fig, ax = plt.subplots(figsize=(<span class="n">7</span>, <span class="n">4</span>))
+ax.bar(centers, counts, width=width * <span class="n">0.95</span>, edgecolor=<span class="s">"none"</span>)
+ax.set_xlabel(<span class="s">"Hourly salary (USD)"</span>)
+ax.set_ylabel(<span class="s">"Number of employees"</span>)
+ax.set_title(<span class="s">"Salary is right-skewed with a long upper tail"</span>)  <span class="c"># title = the FINDING</span>
+ax.set_ylim(bottom=<span class="n">0</span>)                    <span class="c"># zero baseline, always, for bars</span>
+plt.tight_layout(); plt.savefig(<span class="s">"salary_hist.png"</span>, dpi=<span class="n">150</span>)
+
+<span class="c"># STABILITY OF THE VISUAL CONCLUSION: redraw at several bin counts.</span>
+<span class="c"># If "bimodal" appears at 30 bins but not at 15 or 60, it is not a finding.</span>
+fig, axes = plt.subplots(<span class="n">1</span>, <span class="n">3</span>, figsize=(<span class="n">14</span>, <span class="n">3.4</span>), sharey=<span class="k">True</span>)
+<span class="k">for</span> ax, nbins <span class="k">in</span> zip(axes, (<span class="n">10</span>, <span class="n">30</span>, <span class="n">80</span>)):
+    e, c = (df.select(<span class="s">"salary"</span>).na.drop()
+              .rdd.map(<span class="k">lambda</span> r: r[<span class="n">0</span>]).histogram(nbins))
+    ax.bar([(e[i]+e[i+<span class="n">1</span>])/<span class="n">2</span> <span class="k">for</span> i <span class="k">in</span> range(len(e)-<span class="n">1</span>)], c,
+           width=(e[<span class="n">1</span>]-e[<span class="n">0</span>])*<span class="n">0.95</span>)
+    ax.set_title(<span class="s">f"{nbins} bins"</span>)
+</pre>
+  </div>
+  <p class="code-note"><strong>Why not <code>.toPandas()</code> then <code>plt.hist()</code>?</strong> Because that ships every raw row to the driver. <code>rdd.histogram(n)</code> bins in the cluster and returns only <em>n</em> counts &mdash; the difference between 40&nbsp;million rows and 30 integers crossing the wire.</p>
+
+  <h3>4.9 Template &mdash; distribution by group (boxplot)</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Matplotlib</span><span>five-number summary per group, drawn as boxes</span></div>
+<pre><span class="c"># Compute the five-number summary PER GROUP in Spark.</span>
+groups = [r[<span class="s">"department"</span>] <span class="k">for</span> r <span class="k">in</span>
+          df.select(<span class="s">"department"</span>).distinct().collect()]
+
+stats = []
+<span class="k">for</span> g <span class="k">in</span> groups:
+    sub = df.filter(F.col(<span class="s">"department"</span>) == g).select(<span class="s">"salary"</span>).na.drop()
+    q1, med, q3 = sub.approxQuantile(<span class="s">"salary"</span>, [<span class="n">.25</span>, <span class="n">.5</span>, <span class="n">.75</span>], <span class="n">0.01</span>)
+    iqr = q3 - q1
+    lo, hi = q1 - <span class="n">1.5</span>*iqr, q3 + <span class="n">1.5</span>*iqr
+    <span class="c"># whiskers = most extreme values still INSIDE the fences</span>
+    w = sub.filter((F.col(<span class="s">"salary"</span>) &gt;= lo) &amp; (F.col(<span class="s">"salary"</span>) &lt;= hi)) \
+           .select(F.min(<span class="s">"salary"</span>), F.max(<span class="s">"salary"</span>)).collect()[<span class="n">0</span>]
+    stats.append(dict(label=g, med=med, q1=q1, q3=q3,
+                      whislo=w[<span class="n">0</span>], whishi=w[<span class="n">1</span>], fliers=[]))
+
+fig, ax = plt.subplots(figsize=(<span class="n">8</span>, <span class="n">4.5</span>))
+ax.bxp(stats, showfliers=<span class="k">False</span>)       <span class="c"># bxp() takes PRE-COMPUTED stats</span>
+ax.set_ylabel(<span class="s">"Hourly salary (USD)"</span>)
+ax.set_title(<span class="s">"Salary spread differs more than salary level across departments"</span>)
+plt.xticks(rotation=<span class="n">30</span>, ha=<span class="s">"right"</span>); plt.tight_layout()
+</pre>
+  </div>
+  <p class="code-note"><code>ax.bxp()</code> (not <code>ax.boxplot()</code>) accepts pre-computed summaries, which is exactly what you have after aggregating in Spark. This is the idiomatic Spark-to-Matplotlib boxplot.</p>
+
+  <h3>4.10 Template &mdash; two continuous variables (scatter with sampling)</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Seaborn</span><span>sample, then scatter</span></div>
+<pre><span class="c"># A scatter of 40 million points is both un-plottable and unreadable.</span>
+<span class="c"># Sample to a few thousand — the SHAPE of the relationship survives.</span>
+sample = (df.select(<span class="s">"hours_per_day"</span>, <span class="s">"salary"</span>, <span class="s">"department"</span>)
+            .na.drop()
+            .sample(withReplacement=<span class="k">False</span>, fraction=<span class="n">0.01</span>, seed=<span class="n">42</span>)
+            .limit(<span class="n">5000</span>)
+            .toPandas())                 <span class="c"># small: safe to collect</span>
+
+<span class="k">import</span> seaborn <span class="k">as</span> sns
+fig, ax = plt.subplots(figsize=(<span class="n">7</span>, <span class="n">5</span>))
+sns.scatterplot(data=sample, x=<span class="s">"hours_per_day"</span>, y=<span class="s">"salary"</span>,
+                hue=<span class="s">"department"</span>, alpha=<span class="n">0.45</span>, s=<span class="n">28</span>, ax=ax)
+sns.regplot(data=sample, x=<span class="s">"hours_per_day"</span>, y=<span class="s">"salary"</span>,
+            scatter=<span class="k">False</span>, ax=ax, line_kws=dict(linestyle=<span class="s">"--"</span>))
+ax.set_title(<span class="s">"Hours worked explains little of the salary variation"</span>)
+plt.tight_layout()
+
+<span class="c"># If even the sample overplots, switch geom rather than shrinking points:</span>
+<span class="c">#   sns.histplot(sample, x=..., y=..., bins=40, cbar=True)   # 2-D density</span>
+<span class="c">#   plt.hexbin(sample.x, sample.y, gridsize=40)              # hexbin</span>
+
+<span class="c"># The correlation itself must come from the FULL data, not the sample:</span>
+r = df.stat.corr(<span class="s">"hours_per_day"</span>, <span class="s">"salary"</span>)
+print(<span class="s">f"Pearson r (full data) = {r:.3f}"</span>)
+</pre>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">SAMPLING EDGE CASE</span>
+    <p><code>sample(fraction=0.01)</code> is <strong>approximate</strong> &mdash; it does not return exactly 1% of rows, it includes each row with probability 0.01. On a small DataFrame it can return zero rows. Chain <code>.limit(n)</code> for a bound, and never compute a reported statistic from the sample &mdash; sample for the <em>picture</em>, aggregate on the <em>full data</em> for the <em>number</em>.</p>
+  </div>
+
+  <h3>4.11 Template &mdash; time series (line plot)</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Matplotlib</span><span>aggregate to the time grain, then plot</span></div>
+<pre><span class="c"># Aggregate to the grain you will plot — one point per period.</span>
+monthly = (df
+    .withColumn(<span class="s">"month"</span>, F.date_trunc(<span class="s">"month"</span>, F.col(<span class="s">"event_date"</span>)))
+    .groupBy(<span class="s">"month"</span>)
+    .agg(F.count(<span class="s">"*"</span>).alias(<span class="s">"n"</span>),
+         F.avg(<span class="s">"value"</span>).alias(<span class="s">"avg_value"</span>))
+    .orderBy(<span class="s">"month"</span>)                 <span class="c"># ORDER MATTERS for a line plot</span>
+    .toPandas())                      <span class="c"># ~ tens of rows: safe</span>
+
+<span class="c"># rolling mean smooths weekday/reporting artefacts (Module 01, mechanism 4)</span>
+monthly[<span class="s">"rolling_3"</span>] = monthly[<span class="s">"avg_value"</span>].rolling(<span class="n">3</span>, center=<span class="k">True</span>).mean()
+
+fig, ax = plt.subplots(figsize=(<span class="n">9</span>, <span class="n">4</span>))
+ax.plot(monthly[<span class="s">"month"</span>], monthly[<span class="s">"avg_value"</span>], alpha=<span class="n">0.4</span>, label=<span class="s">"monthly"</span>)
+ax.plot(monthly[<span class="s">"month"</span>], monthly[<span class="s">"rolling_3"</span>], linewidth=<span class="n">2</span>, label=<span class="s">"3-month mean"</span>)
+ax.set_ylabel(<span class="s">"Average value"</span>)
+ax.legend(frameon=<span class="k">False</span>)
+ax.set_title(<span class="s">"Values rose through 2024 then plateaued"</span>)
+<span class="c"># A non-zero baseline is ACCEPTABLE on a line plot (slope is what is read)</span>
+<span class="c"># but NEVER on a bar chart (length is what is read).</span>
+plt.tight_layout()
+</pre>
+  </div>
+
+  <h3>4.12 Template &mdash; categorical relationships (heatmap)</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark + Seaborn</span><span>crosstab and correlation heatmaps</span></div>
+<pre><span class="c"># --- two categoricals: a contingency table ---------------------------</span>
+ct = df.stat.crosstab(<span class="s">"department"</span>, <span class="s">"seniority"</span>).toPandas()
+ct = ct.set_index(ct.columns[<span class="n">0</span>])
+
+fig, ax = plt.subplots(figsize=(<span class="n">7</span>, <span class="n">4.5</span>))
+sns.heatmap(ct, annot=<span class="k">True</span>, fmt=<span class="s">"d"</span>, cbar_kws=dict(label=<span class="s">"count"</span>), ax=ax)
+ax.set_title(<span class="s">"Senior staff are concentrated in two departments"</span>)
+
+<span class="c"># --- many continuous: a correlation heatmap --------------------------</span>
+<span class="c"># Build the matrix in Spark (p&sup2;/2 scalars), not by collecting rows.</span>
+num = [<span class="s">"age"</span>, <span class="s">"hours_per_day"</span>, <span class="s">"work_exp_months"</span>, <span class="s">"salary"</span>, <span class="s">"weight_kg"</span>]
+corr = {a: {b: df.stat.corr(a, b) <span class="k">for</span> b <span class="k">in</span> num} <span class="k">for</span> a <span class="k">in</span> num}
+
+<span class="k">import</span> pandas <span class="k">as</span> pd
+cm = pd.DataFrame(corr)
+
+fig, ax = plt.subplots(figsize=(<span class="n">6</span>, <span class="n">5</span>))
+sns.heatmap(cm, annot=<span class="k">True</span>, fmt=<span class="s">".2f"</span>, vmin=-<span class="n">1</span>, vmax=<span class="n">1</span>, center=<span class="n">0</span>,
+            cmap=<span class="s">"coolwarm"</span>, square=<span class="k">True</span>, ax=ax)
+ax.set_title(<span class="s">"Pairwise Pearson correlation"</span>)
+
+<span class="c"># CAUTION (Anscombe): a correlation heatmap is a grid of single numbers.</span>
+<span class="c"># Any cell you intend to ACT on must be confirmed with a scatter plot.</span>
+</pre>
+  </div>
+  <p class="code-note"><code>vmin=-1, vmax=1, center=0</code> with a diverging colormap is mandatory for correlation heatmaps &mdash; otherwise the colour scale auto-fits and a matrix of weak correlations is rendered in dramatic reds and blues, manufacturing a pattern from noise.</p>
+
+  <h3>4.13 The EDA anti-pattern checklist</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Anti-pattern</th><th>Why it fails</th><th>Do instead</th></tr></thead>
+    <tbody>
+      <tr><td><code>.toPandas()</code> on the full DataFrame</td><td>Driver OOM; the job dies</td><td>Aggregate or sample in Spark, then collect</td></tr>
+      <tr><td>Brute-force pairplot of every variable</td><td><em>p</em>(<em>p</em>&minus;1)/2 panels of mostly noise; invites cherry-picking</td><td>Start from a domain question; use a correlation heatmap to shortlist</td></tr>
+      <tr><td>Clustering before any plot</td><td>Puts an opaque algorithm between you and the data</td><td>Plot first; cluster later if the question warrants it</td></tr>
+      <tr><td>Dropping missing values and outliers first</td><td>Destroys the evidence EDA exists to surface</td><td>Quantify and map missingness and extremes as findings</td></tr>
+      <tr><td>One bin width, one conclusion</td><td>Bimodality is a bin-width artefact in both directions</td><td>Redraw at 2&ndash;3 widths before claiming a shape</td></tr>
+      <tr><td>Free axis scales across facets</td><td>Different distributions render identically</td><td><code>sharex=True, sharey=True</code></td></tr>
+      <tr><td>Reporting a number computed from the plotting sample</td><td>The sample was for the picture, not the statistic</td><td>Aggregate the full data for any reported figure</td></tr>
+      <tr><td>Chart title that names the variables</td><td>Wastes the most-read text on the page</td><td>Title states the <em>finding</em>: &ldquo;Salary is right-skewed&hellip;&rdquo;</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section class="block" id="s3">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 3</span>
+    <h2>Active-Recall Flashcards</h2>
+    <span class="sub">20 cards covering the three analysis types, the workflow, and every geom rule.</span>
+  </div>
+
+  <div class="flash-tools">
+    <button class="ghost" onclick="flipAll(true)">Reveal all</button>
+    <button class="ghost" onclick="flipAll(false)">Hide all</button>
+    <button class="ghost" onclick="shuffleCards()">Shuffle</button>
+  </div>
+
+  <div class="flash-grid" id="flashGrid">
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DISCOVER PATTERNS, SPOT ANOMALIES, FORMULATE HYPOTHESES&lt;/span&gt;And understand the data in the context of the domain problem. NOT to present polished conclusions or prove a hypothesis right.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is the primary goal of EDA?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A QUESTION-AND-ANSWER WORKFLOW GUIDED BY DOMAIN KNOWLEDGE&lt;/span&gt;Not: plotting every variable against every other; not clustering first; not removing missing values and outliers first.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is the recommended approach for <em>starting</em> an EDA?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ASK A DOMAIN QUESTION → CHOOSE A TECHNIQUE → ITERATE AND REFINE&lt;/span&gt;Letting answers prompt new questions, while keeping the overall project goal in focus to avoid getting lost.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the three steps of the question-and-answer workflow.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;AUDIENCE&lt;/span&gt;EDA is for the data scientist to discover insights; explanatory analysis is for communicating specific findings to an external audience.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What actually distinguishes EDA from explanatory analysis?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;STATISTICAL INFERENCE&lt;/span&gt;Evaluating hypotheses, estimating unknown parameters, calculating confidence intervals and performing formal hypothesis tests.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is the primary goal of Confirmatory Data Analysis?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;PROBABILITY MODELS&lt;/span&gt;e.g. the t-distribution or normal distribution, where observed data is assumed to be a random sample from a hypothetical population.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What does CDA rely on that EDA does not?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A HISTOGRAM&lt;/span&gt;(or density plot / boxplot). Not a pie chart, not a scatter plot, not a line plot over time.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Geom for the distribution of one continuous variable?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A SCATTER PLOT&lt;/span&gt;Switch to hexbin or a 2-D density plot when points overplot.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Geom for the relationship between two continuous variables?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A LINE PLOT&lt;/span&gt;The deck&#39;s own example: &quot;Are global organ donations increasing?&quot; → time-series data → line plot.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Geom for a quantity changing over time?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A BOXPLOT (OR FACETED HISTOGRAM)&lt;/span&gt;A bar chart of group means alone hides the spread — which is often the real finding.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Geom for one continuous variable split by a categorical group?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;AGGREGATE OR SAMPLE IN SPARK, THEN COLLECT THE SMALL RESULT&lt;/span&gt;Plotting libraries run on the driver. .toPandas() on a full large DataFrame causes a driver OOM.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Golden rule for plotting distributed data?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;rdd.histogram(n)&lt;/span&gt;It bins in the cluster and returns only n counts — 30 integers cross the wire instead of 40 million rows.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">How do you histogram a huge Spark column without collecting it?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;IT CAN CREATE OR DESTROY BIMODALITY&lt;/span&gt;Too few bins over-smooths a real two-group structure away; too many turns noise into spikes. Redraw at 2–3 widths before claiming a shape.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Why is histogram bin width a judgment call?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;YES ON A LINE PLOT, NEVER ON A BAR CHART&lt;/span&gt;Bars encode quantity by LENGTH (so truncation lies); lines are read by SLOPE (so a non-zero baseline is acceptable if labelled).&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Is a non-zero y-axis baseline ever acceptable?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A FINDING, NOT A NUISANCE&lt;/span&gt;Missingness concentrated in one group or period signals systematic missingness — a data-realm alignment failure that invalidates naive inference.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">In EDA, how should you treat the pattern of missing values?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;THE MEAN IS FAR FROM THE MEDIAN&lt;/span&gt;A gap larger than about half an IQR signals skew or outliers — report the median, and consider a log transform.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Quick numeric test that a distribution is skewed?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SET vmin=-1, vmax=1, center=0 WITH A DIVERGING COLORMAP&lt;/span&gt;Otherwise the colour scale auto-fits and a matrix of weak correlations is rendered in dramatic colours, manufacturing a pattern.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Mandatory setting for a correlation heatmap?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SAMPLE FOR THE PICTURE, FULL DATA FOR THE NUMBER&lt;/span&gt;A sampled scatter shows the shape of a relationship; any correlation you report must be computed on the full dataset.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">When is it acceptable to plot a sample rather than all the data?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;THE FINDING, NOT THE VARIABLE NAMES&lt;/span&gt;&quot;Salary is right-skewed with a long upper tail&quot; beats &quot;Histogram of salary&quot; — the title is the most-read text on the chart.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What should a chart title say?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;COMPARABILITY&lt;/span&gt;Variables on different scales cannot be read against each other: standardise before comparing distributions, and share axes across facets.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Why does the deck link EDA forward to standardisation?</div></div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section class="block" id="s4">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 4</span>
+    <h2>Interactive Quiz</h2>
+    <span class="sub">15 MCQs, including geom selection and code-behaviour prediction.</span>
+  </div>
+  <div id="quizHost"></div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section class="block" id="s5">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 5</span>
+    <h2>Past-Paper Practice &amp; Exam Scenarios</h2>
+    <span class="sub">Click a question to reveal a model high-scoring answer.</span>
+  </div>
+
+  <div class="flash-tools" style="margin-bottom:14px;">
+    <button class="ghost" onclick="openAllQA(true)">Open all answers</button>
+    <button class="ghost" onclick="openAllQA(false)">Close all</button>
+  </div>
+
+  <h3>5.1 Short conceptual questions</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Distinguish confirmatory, exploratory and explanatory data analysis by goal, audience and output.</span>
+      <span class="marks">6 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p><strong>Confirmatory Data Analysis (CDA)</strong> relies on probability models &mdash; such as the t-distribution or normal distribution &mdash; where the observed data is assumed to be a random sample generated from a hypothetical population. Its goal is <em>statistical inference</em>: learning about that underlying population by evaluating hypotheses, estimating unknown parameters, calculating confidence intervals and performing formal hypothesis tests. Its output is formal and its audience is the scientific or decision record.</p>
+      <p><strong>Exploratory Data Analysis (EDA)</strong> means creating preliminary visualizations to uncover patterns and trends. Its goal is <em>to find insights and understand the data in the context of the domain problem</em>. It is often quick and rough, used <strong>internally by the data scientist</strong>, and produces many plots of which most are discarded.</p>
+      <p><strong>Explanatory analysis</strong> means producing polished, presentation-quality figures to communicate specific findings to an <strong>external audience</strong> &mdash; team, executives, publications. Its goal is <em>to tell a story or highlight specific, interesting patterns discovered during EDA</em>.</p>
+      <p><strong>The ordering matters:</strong> EDA comes first and feeds explanatory analysis; CDA is a separate, optional modelling activity. A key risk of confusing EDA with CDA is that hypotheses generated by exploring the data cannot then be validly tested on the same data &mdash; that is the difference between generating a hypothesis and confirming one.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Describe the question-and-answer workflow for EDA, and explain why each of three common alternative starting points is worse.</span>
+      <span class="marks">6 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>The workflow has three steps that loop:</p>
+      <ol>
+        <li><strong>Ask a domain question</strong> &mdash; start with specific questions related to the project goal, e.g. &ldquo;Are global organ donations increasing?&rdquo;</li>
+        <li><strong>Choose a technique</strong> &mdash; select a visualization based on the variables involved; time-series data implies a line plot, one continuous variable implies a histogram, and so on.</li>
+        <li><strong>Iterate and refine</strong> &mdash; let the initial answers prompt new questions, but <em>always keep the overall project goal in focus to avoid getting lost</em>.</li>
+      </ol>
+      <p><strong>Why the alternatives are worse:</strong></p>
+      <ul>
+        <li><strong>Plotting every variable against every other variable.</strong> With <em>p</em> variables this is <em>p</em>(<em>p</em>&minus;1)/2 panels, almost all uninformative. Worse, it inverts the method: instead of the domain question selecting the plot, whichever plot happens to look striking selects the &ldquo;finding&rdquo; &mdash; an invitation to confirmation bias and multiple-comparison artefacts.</li>
+        <li><strong>Applying advanced clustering before creating any plots.</strong> This interposes an opaque algorithm at the exact moment you most need direct contact with the data. Clustering also imposes structure: it will return groups whether or not any exist.</li>
+        <li><strong>Removing all missing values and outliers before formulating questions.</strong> This destroys the evidence EDA exists to surface. The <em>pattern</em> of missingness may reveal systematic missingness (a data-realm alignment failure), and an extreme value may be either a data error worth fixing or the single most informative observation in the dataset. You cannot know which before you have looked.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>For each of the following, state the appropriate geom and justify it: (a) ages of 5,000 survey respondents; (b) monthly revenue over three years; (c) height versus weight for 200 athletes; (d) headcount across eight departments; (e) salary distributions compared across four regions.</span>
+      <span class="marks">5 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <ul>
+        <li><strong>(a) Ages of 5,000 respondents &rarr; histogram.</strong> One continuous variable, and the question is about its distribution: shape, skew, modality, outliers. A density plot or boxplot are acceptable alternatives; a pie chart is meaningless for a continuous variable.</li>
+        <li><strong>(b) Monthly revenue over three years &rarr; line plot.</strong> A continuous variable indexed by time. The line connects consecutive periods so slope reads directly as rate of change. Ensure the time axis is proportionally spaced; consider overlaying a rolling mean to damp seasonal noise.</li>
+        <li><strong>(c) Height versus weight for 200 athletes &rarr; scatter plot.</strong> Two continuous variables, and the question is about their relationship. 200 points will not overplot, so no hexbin is needed. A fitted line may be overlaid, but the scatter must remain visible &mdash; the Anscombe lesson.</li>
+        <li><strong>(d) Headcount across eight departments &rarr; bar chart with a zero baseline,</strong> sorted by value. One categorical and one count variable. A pie chart with eight slices would force the reader to compare angles, which is perceptually unreliable.</li>
+        <li><strong>(e) Salary across four regions &rarr; boxplots side by side</strong> (or a faceted histogram with a shared axis). One continuous variable split by a categorical group, and the question is explicitly about <em>distributions</em>, not averages. A bar chart of mean salary would hide spread, skew and outliers &mdash; and salary is typically right-skewed, so means would mislead.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>5.2 Interpretation scenarios</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A histogram of customer order values shows a tall spike at exactly 0, a broad hump around 45, and a thin tail reaching 12,000. The mean is 310 and the median is 48. Interpret this and state what you would do next.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>1. The mean/median gap diagnoses the shape</h4>
+      <p>Mean 310 against median 48 &mdash; more than six times larger &mdash; is a textbook signature of strong right skew with a long upper tail. <strong>The mean is not a usable summary here:</strong> reporting &ldquo;average order value is 310&rdquo; describes almost no actual customer. The median (48) plus the IQR is the honest summary.</p>
+      <h4>2. The spike at exactly zero is a data-quality finding, not a distribution feature</h4>
+      <p>A mass at exactly 0 in a continuous variable almost always means one of: cancelled or refunded orders recorded as 0; a sentinel value standing in for missing; or free/promotional items. These are <strong>three different populations</strong>. This is an anomaly discovered in EDA that must be sent back to <strong>cleaning</strong> &mdash; the iterative loop of the DSLC. Until resolved, every statistic on this column mixes incompatible things.</p>
+      <h4>3. The tail to 12,000 needs classification, not deletion</h4>
+      <p>Apply the IQR rule to identify formal outliers, then ask the domain question: are these wholesale accounts, data-entry errors (a misplaced decimal point), or genuine high-value customers? A wholesale segment mixed into a retail dataset is a <em>population</em> problem, not an outlier problem, and the fix is to split the analysis, not to trim the tail.</p>
+      <h4>4. The distribution is probably a mixture</h4>
+      <p>A spike, a hump and a tail suggests at least two and possibly three sub-populations. This is a <em>new question</em> produced by the answer to the first &mdash; exactly the iterate-and-refine step of the workflow.</p>
+      <h4>What I would do next</h4>
+      <ol>
+        <li>Redraw the histogram at two or three bin widths to confirm the hump is real and not a binning artefact.</li>
+        <li>Plot on a <strong>log scale</strong>; a right-skewed money variable is usually far more legible logged, and this also tests whether the tail is a smooth continuation or a separate cluster.</li>
+        <li>Cross-tabulate the zero-value orders against order status, customer type and date to identify what they actually are.</li>
+        <li>Facet the histogram by customer type to test the mixture hypothesis directly.</li>
+        <li>Report median and IQR, never the bare mean; if a mean is required, report it alongside the median and state the skew.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A colleague&rsquo;s EDA notebook runs a 24&times;24 pairplot over every numeric column, then reports the three highest correlations as the project&rsquo;s key findings. Critique this and propose a better procedure.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>1. It inverts the question-and-answer workflow</h4>
+      <p>The workflow requires the <strong>domain question to select the visualization</strong>. Here the visualization selects the finding: whichever pair happened to score highest becomes the conclusion, regardless of whether anyone cares about that pair or whether a mechanism could plausibly connect them.</p>
+      <h4>2. It is a multiple-comparisons machine</h4>
+      <p>24 numeric columns give 24&times;23/2 = <strong>276 pairwise correlations</strong>. Taking the maximum of 276 estimates guarantees a high value even when every true correlation is zero. Reporting the top three is selecting on noise &mdash; the extreme of the ordered statistics, not evidence.</p>
+      <h4>3. The correlations themselves may be meaningless (Anscombe)</h4>
+      <p>A correlation coefficient is a single number that can be produced by a straight line, a curve, or one leverage point. At 24&times;24, no panel is large enough to see the shape. The whole output is exactly what Anscombe&rsquo;s quartet warns against: statistics divorced from the picture.</p>
+      <h4>4. It skips the prerequisite checks</h4>
+      <p>No missingness map, no distribution shapes, no outlier detection. Correlations computed on skewed columns with untreated extreme values are dominated by those extremes. The columns may also include IDs, dates-as-numbers or one-hot indicators for which Pearson correlation is not meaningful at all.</p>
+      <h4>5. Confirmation and desirability bias have free rein</h4>
+      <p>With 276 candidates, some will align with whatever the team already believes or hopes. There is no pre-registered question to discipline the selection.</p>
+      <h4>A better procedure</h4>
+      <ol>
+        <li><strong>Start from domain questions.</strong> Write down three to five specific questions tied to the project goal before plotting anything.</li>
+        <li><strong>Profile first.</strong> Missingness per column; distribution and skew per numeric column; cardinality per categorical column. Fix or flag what this reveals.</li>
+        <li><strong>Use a correlation <em>heatmap</em> as a shortlist, not a conclusion</strong> &mdash; with <code>vmin=-1, vmax=1, center=0</code> so weak correlations look weak.</li>
+        <li><strong>Confirm every candidate with a scatter plot</strong> before it is called a finding, checking for curvature and leverage points.</li>
+        <li><strong>Test stability</strong> &mdash; recompute with influential points removed, and on a held-out subset. A correlation that does not survive is not a finding.</li>
+        <li><strong>Report honestly:</strong> state how many pairs were examined. &ldquo;The strongest of 276 correlations was 0.62&rdquo; is a very different claim from &ldquo;we hypothesised a relationship and found r = 0.62&rdquo;.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>5.3 Hands-on coding problem</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Coding.</strong> You are given a large <code>orders.csv</code> (<code>order_id, customer_type, region, order_date, order_value</code>) with tens of millions of rows. Write a Spark EDA script that (a) profiles missingness and shape, (b) produces a histogram of <code>order_value</code> without collecting raw rows, (c) compares the distribution across <code>region</code>, and (d) plots the monthly trend. Explain the expected output and justify each design choice.</span>
+      <span class="marks">14 marks</span></div>
+    <div class="qa-a">
+      <div class="model">REFERENCE SOLUTION</div>
+      <div class="code-block">
+        <div class="code-head"><span class="lang">PySpark + Matplotlib</span><span>eda_orders.py</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+<span class="k">import</span> matplotlib
+matplotlib.use(<span class="s">"Agg"</span>)                     <span class="c"># headless: no display on a cluster</span>
+<span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt
+
+spark = (SparkSession.builder.appName(<span class="s">"OrdersEDA"</span>)
+         .config(<span class="s">"spark.sql.shuffle.partitions"</span>, <span class="n">64</span>).getOrCreate())
+
+SCHEMA = (<span class="s">"order_id STRING, customer_type STRING, region STRING, "</span>
+          <span class="s">"order_date DATE, order_value DOUBLE"</span>)
+
+df = (spark.read.format(<span class="s">"csv"</span>).option(<span class="s">"header"</span>, <span class="s">"true"</span>)
+        .schema(SCHEMA).load(<span class="s">"orders.csv"</span>)
+        .cache())                            <span class="c"># EDA re-reads constantly</span>
+
+<span class="c"># ===== (a) PROFILE ====================================================</span>
+n = df.count()
+print(<span class="s">f"rows = {n:,}"</span>)
+
+(df.select([F.round(F.sum(F.col(c).isNull().cast(<span class="s">"int"</span>))/n*<span class="n">100</span>, <span class="n">2</span>).alias(c)
+            <span class="k">for</span> c <span class="k">in</span> df.columns])
+   .show(truncate=<span class="k">False</span>))                   <span class="c"># % missing per column</span>
+
+<span class="c"># is missingness SYSTEMATIC by region? (data-realm alignment check)</span>
+(df.groupBy(<span class="s">"region"</span>)
+   .agg(F.count(<span class="s">"*"</span>).alias(<span class="s">"n"</span>),
+        F.round(F.avg(F.col(<span class="s">"order_value"</span>).isNull().cast(<span class="s">"int"</span>))*<span class="n">100</span>,<span class="n">2</span>)
+         .alias(<span class="s">"pct_missing"</span>))
+   .orderBy(F.desc(<span class="s">"pct_missing"</span>)).show())
+
+<span class="c"># shape: mean vs median decides which summary is honest</span>
+q1, med, q3 = df.approxQuantile(<span class="s">"order_value"</span>, [<span class="n">.25</span>, <span class="n">.5</span>, <span class="n">.75</span>], <span class="n">0.01</span>)
+mu = df.select(F.avg(<span class="s">"order_value"</span>)).collect()[<span class="n">0</span>][<span class="n">0</span>]
+print(<span class="s">f"median={med:.2f} mean={mu:.2f} IQR=[{q1:.2f}, {q3:.2f}]"</span>)
+print(<span class="s">"RIGHT-SKEWED: report the median"</span> <span class="k">if</span> mu &gt; med * <span class="n">1.5</span> <span class="k">else</span> <span class="s">"roughly symmetric"</span>)
+
+<span class="c"># anomaly check: a mass at exactly zero?</span>
+print(<span class="s">f"exact zeros: {df.filter(F.col('order_value') == 0).count():,}"</span>)
+
+<span class="c"># ===== (b) HISTOGRAM without collecting raw rows ======================</span>
+values = df.select(<span class="s">"order_value"</span>).na.drop().rdd.map(<span class="k">lambda</span> r: r[<span class="n">0</span>])
+
+fig, axes = plt.subplots(<span class="n">1</span>, <span class="n">3</span>, figsize=(<span class="n">15</span>, <span class="n">3.6</span>))
+<span class="k">for</span> ax, nbins <span class="k">in</span> zip(axes, (<span class="n">15</span>, <span class="n">40</span>, <span class="n">100</span>)):    <span class="c"># bin-width stability</span>
+    edges, counts = values.histogram(nbins)
+    ctr = [(edges[i]+edges[i+<span class="n">1</span>])/<span class="n">2</span> <span class="k">for</span> i <span class="k">in</span> range(len(edges)-<span class="n">1</span>)]
+    ax.bar(ctr, counts, width=(edges[<span class="n">1</span>]-edges[<span class="n">0</span>])*<span class="n">0.95</span>)
+    ax.set_yscale(<span class="s">"log"</span>)                   <span class="c"># long tail: log the COUNT axis</span>
+    ax.set_title(<span class="s">f"{nbins} bins"</span>); ax.set_xlabel(<span class="s">"order value"</span>)
+axes[<span class="n">0</span>].set_ylabel(<span class="s">"count (log)"</span>)
+fig.suptitle(<span class="s">"Order value is strongly right-skewed at every bin width"</span>)
+plt.tight_layout(); plt.savefig(<span class="s">"hist_value.png"</span>, dpi=<span class="n">150</span>)
+
+<span class="c"># ===== (c) DISTRIBUTION BY REGION (boxplot from Spark summaries) ======</span>
+regions = [r[<span class="n">0</span>] <span class="k">for</span> r <span class="k">in</span> df.select(<span class="s">"region"</span>).distinct().collect()]
+box = []
+<span class="k">for</span> g <span class="k">in</span> sorted(regions):
+    sub = df.filter(F.col(<span class="s">"region"</span>) == g).select(<span class="s">"order_value"</span>).na.drop()
+    a, m, b = sub.approxQuantile(<span class="s">"order_value"</span>, [<span class="n">.25</span>, <span class="n">.5</span>, <span class="n">.75</span>], <span class="n">0.01</span>)
+    iqr = b - a
+    w = (sub.filter((F.col(<span class="s">"order_value"</span>) &gt;= a - <span class="n">1.5</span>*iqr) &amp;
+                    (F.col(<span class="s">"order_value"</span>) &lt;= b + <span class="n">1.5</span>*iqr))
+            .select(F.min(<span class="s">"order_value"</span>), F.max(<span class="s">"order_value"</span>)).collect()[<span class="n">0</span>])
+    box.append(dict(label=g, q1=a, med=m, q3=b,
+                    whislo=w[<span class="n">0</span>], whishi=w[<span class="n">1</span>], fliers=[]))
+
+fig, ax = plt.subplots(figsize=(<span class="n">8</span>, <span class="n">4.5</span>))
+ax.bxp(box, showfliers=<span class="k">False</span>)
+ax.set_yscale(<span class="s">"log"</span>)                        <span class="c"># skewed: log makes boxes readable</span>
+ax.set_ylabel(<span class="s">"order value (log scale)"</span>)
+ax.set_title(<span class="s">"Median order value is similar; spread differs sharply by region"</span>)
+plt.tight_layout(); plt.savefig(<span class="s">"box_region.png"</span>, dpi=<span class="n">150</span>)
+
+<span class="c"># ===== (d) MONTHLY TREND =============================================</span>
+monthly = (df.withColumn(<span class="s">"month"</span>, F.date_trunc(<span class="s">"month"</span>, <span class="s">"order_date"</span>))
+             .groupBy(<span class="s">"month"</span>)
+             .agg(F.count(<span class="s">"*"</span>).alias(<span class="s">"orders"</span>),
+                  F.expr(<span class="s">"percentile_approx(order_value, 0.5)"</span>).alias(<span class="s">"median_value"</span>))
+             .orderBy(<span class="s">"month"</span>)             <span class="c"># MUST order before plotting a line</span>
+             .toPandas())                    <span class="c"># ~36 rows: safe to collect</span>
+
+fig, ax1 = plt.subplots(figsize=(<span class="n">9</span>, <span class="n">4</span>))
+ax1.plot(monthly[<span class="s">"month"</span>], monthly[<span class="s">"median_value"</span>], linewidth=<span class="n">2</span>)
+ax1.set_ylabel(<span class="s">"median order value"</span>)
+ax1.set_title(<span class="s">"Median order value fell through 2024 while volume grew"</span>)
+ax2 = ax1.twinx()
+ax2.bar(monthly[<span class="s">"month"</span>], monthly[<span class="s">"orders"</span>], alpha=<span class="n">0.25</span>, width=<span class="n">20</span>)
+ax2.set_ylabel(<span class="s">"order count"</span>); ax2.set_ylim(bottom=<span class="n">0</span>)   <span class="c"># bars: zero baseline</span>
+plt.tight_layout(); plt.savefig(<span class="s">"trend_monthly.png"</span>, dpi=<span class="n">150</span>)
+
+spark.stop()
+</pre>
+      </div>
+
+      <h4>Expected output</h4>
+      <ul>
+        <li><strong>(a)</strong> Row count; a one-row table of percentage-missing per column; a per-region missingness table (if one region shows 40% missing while others show 1%, that is <em>systematic</em> missingness and a finding in its own right); the median/mean/IQR line with a skew verdict; and a count of exact zeros.</li>
+        <li><strong>(b)</strong> Three histograms at 15, 40 and 100 bins. Expect the same right-skewed shape at every width &mdash; that consistency is what licenses the conclusion. The log count axis is what makes the long tail visible at all.</li>
+        <li><strong>(c)</strong> Side-by-side boxplots on a log scale. The typical real finding is that medians are close while <em>spread</em> differs greatly &mdash; a difference a bar chart of means would have hidden entirely.</li>
+        <li><strong>(d)</strong> A line of median monthly value over faint volume bars, with the title stating the finding rather than naming the variables.</li>
+      </ul>
+
+      <h4>Design choices to justify explicitly (each is worth a mark)</h4>
+      <ol>
+        <li><strong>Explicit schema.</strong> Avoids a separate inference job on a huge file, and surfaces type errors immediately.</li>
+        <li><strong><code>.cache()</code>.</strong> EDA re-reads the same DataFrame for every question; without it each one costs a full scan.</li>
+        <li><strong><code>rdd.histogram(n)</code> rather than <code>.toPandas()</code> + <code>plt.hist()</code>.</strong> Binning happens in the cluster; only <em>n</em> counts reach the driver. Collecting tens of millions of raw rows would OOM the driver &mdash; the central Spark-EDA design point.</li>
+        <li><strong>Three bin widths.</strong> Bin width is a judgment call; a shape that appears at only one width is an artefact, not a finding.</li>
+        <li><strong>Log axes.</strong> With a long right tail, a linear count axis renders everything after the first bin as invisible; a log scale is the standard remedy for skewed money variables.</li>
+        <li><strong><code>ax.bxp()</code> with pre-computed summaries.</strong> <code>ax.boxplot()</code> would require the raw values on the driver; <code>bxp()</code> takes the five-number summaries Spark already computed.</li>
+        <li><strong><code>approxQuantile(..., 0.01)</code>.</strong> 1% relative error is far cheaper than exact and ample for exploration &mdash; exactness matters for a reported quartile, not for a plot.</li>
+        <li><strong><code>.orderBy("month")</code> before plotting.</strong> A line plot connects points in array order; an unordered result produces a scribble. Spark makes no ordering guarantee after a <code>groupBy</code>.</li>
+        <li><strong><code>matplotlib.use("Agg")</code>.</strong> Cluster executors and driver nodes have no display; without this the script fails on import.</li>
+        <li><strong><code>ax2.set_ylim(bottom=0)</code> on the bars.</strong> Bars are read by length, so a truncated baseline misleads &mdash; the Module&nbsp;01 mechanism applied to your own output.</li>
+      </ol>
+      <h4>Edge cases worth naming</h4>
+      <ul>
+        <li><code>rdd.histogram()</code> raises on an all-null or empty column &mdash; hence <code>.na.drop()</code> first.</li>
+        <li>A region with very few rows gives unstable quantiles; report <em>n</em> per box and suppress boxes below a minimum count.</li>
+        <li><code>date_trunc</code> on a null <code>order_date</code> yields null, producing a spurious &ldquo;null&rdquo; month bucket &mdash; filter or report it deliberately.</li>
+        <li>A dual-axis chart is itself a mild misleading-chart risk: the apparent crossing point of the two series is an artefact of the chosen scales. Label both axes clearly, or use two stacked panels instead.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout exam">
+    <span class="lbl">EXAM STRATEGY FOR THIS MODULE</span>
+    <p>EDA questions are short and definitional: goal, audience, workflow, geom. Answer with the book&rsquo;s vocabulary (&ldquo;quick, rough, used internally by the data scientist&rdquo;; &ldquo;polished, presentation-quality figures for an external audience&rdquo;). For &ldquo;which chart&rdquo; questions, state the rule you applied &mdash; <em>&ldquo;one continuous variable, question is about distribution, therefore histogram&rdquo;</em> &mdash; because the justification is usually worth as much as the answer.</p>
+  </div>
+</section>
+
+<script>
+const QUIZ = [
+  {tag:"Purpose", q:"Based on Chapter 5, what is the primary goal of Exploratory Data Analysis (EDA)?",
+   o:["To present a final, polished conclusion to stakeholders","To discover underlying patterns, spot anomalies, and formulate hypotheses","To train predictive machine learning models","To prove that the initial hypothesis was correct"],
+   a:1,
+   e:"EDA is for discovery and understanding the data in the context of the domain problem. &ldquo;Present a polished conclusion to stakeholders&rdquo; is explanatory analysis; &ldquo;prove the hypothesis was correct&rdquo; is confirmation bias dressed as a goal."},
+
+  {tag:"Direct Textbook", q:"What is the recommended approach for <em>starting</em> an Exploratory Data Analysis?",
+   o:["Applying advanced clustering algorithms before creating any visual plots","Removing all missing values and outliers before formulating any questions","Plotting every single variable against every other variable in the dataset","Following a question-and-answer workflow guided by domain knowledge"],
+   a:3,
+   e:"The domain question selects the visualization, not the other way round. Each of the three distractors is a real anti-pattern: clustering hides the data, pre-cleaning destroys the evidence, and brute-force pairplots invite cherry-picking."},
+
+  {tag:"Comparison", q:"What is the main difference between Exploratory Data Analysis and Explanatory Analysis?",
+   o:["EDA uses tables, while Explanatory Analysis uses charts","EDA is for the data scientist to discover insights; Explanatory Analysis is for communicating specific findings to an audience","EDA requires machine learning; Explanatory Analysis only uses simple math","EDA is done at the very end of the project, while Explanatory Analysis is done at the beginning"],
+   a:1,
+   e:"Audience is the distinction. Note the ordering trap in the distractor that puts EDA last: EDA comes first, explanatory analysis last."},
+
+  {tag:"Tricky Wording", q:"If you want to visualize the distribution of a single continuous numerical variable, which geometric object is most appropriate?",
+   o:["A pie chart","A scatter plot","A histogram","A line plot of the data over time"],
+   a:2,
+   e:"A histogram (or density plot/boxplot). A scatter needs two continuous variables, a line plot needs a time axis, and a pie chart shows parts of a whole for categories."},
+
+  {tag:"Terminology", q:"Confirmatory Data Analysis relies primarily on:",
+   o:["Rough preliminary visualizations","Probability models such as the t-distribution or normal distribution, treating the data as a random sample from a hypothetical population","Presentation-quality annotated figures","Clustering and dimensionality reduction"],
+   a:1,
+   e:"CDA&rsquo;s machinery is probabilistic: hypothesis tests, parameter estimates and confidence intervals, all resting on an assumed data-generating process."},
+
+  {tag:"Architecture", q:"Which geom best answers &ldquo;does the salary distribution differ across four regions?&rdquo;",
+   o:["A bar chart of mean salary per region","Side-by-side boxplots, or histograms faceted by region with a shared axis","A pie chart of total salary per region","A scatter plot of salary against region"],
+   a:1,
+   e:"The question asks about <em>distributions</em>, so the geom must show spread, skew and outliers. A bar of means (A) hides all three &mdash; and salary is typically right-skewed, so the means themselves mislead."},
+
+  {tag:"Scenario", q:"A column has mean 310 and median 48. What does this tell you?",
+   o:["The data is roughly symmetric","The data is strongly right-skewed with a long upper tail; the median is the honest summary","There must be missing values","The standard deviation must be zero"],
+   a:1,
+   e:"A mean far above the median means a long right tail pulling the mean up. Report the median and IQR, and consider a log transform before plotting."},
+
+  {tag:"Code Output", q:"Why is <code>df.toPandas()</code> followed by <code>plt.hist()</code> a poor way to histogram a 40-million-row Spark column?",
+   o:["Pandas cannot compute histograms","It ships every raw row to the driver, which will run out of memory; <code>rdd.histogram(n)</code> bins in the cluster and returns only n counts","Matplotlib cannot read pandas DataFrames","The result would be sorted incorrectly"],
+   a:1,
+   e:"Plotting libraries run on the driver, so you must aggregate first. <code>rdd.histogram(30)</code> sends 30 integers across the wire instead of 40 million values."},
+
+  {tag:"Exception", q:"Which of the following is NOT a reason to avoid a brute-force pairplot of all variables?",
+   o:["It produces p(p&minus;1)/2 panels, most of which are uninformative","It lets whichever plot looks striking select the finding, inverting the workflow","It creates a multiple-comparisons problem where the maximum correlation is high by chance","Seaborn cannot render more than ten panels at once"],
+   a:3,
+   e:"The tool limitation is invented; the other three are the real objections. Watch for the NOT/EXCEPT construction, used in both past quiz papers."},
+
+  {tag:"Scenario", q:"A histogram shows two clear humps at 30 bins, but one smooth hump at 10 bins and random spikes at 100. What should you conclude?",
+   o:["The data is definitely bimodal","The data is definitely unimodal","Bin width is a judgment call: redraw at several widths and only claim a shape that is stable across them","Histograms are unsuitable for this data"],
+   a:2,
+   e:"Bin width can create or destroy apparent bimodality in both directions. A shape that appears at only one width is an artefact. This is the stability principle applied to a visual conclusion."},
+
+  {tag:"Comparison", q:"When is a non-zero y-axis baseline acceptable?",
+   o:["Never, on any chart type","On a line plot, where the reader judges slope &mdash; but never on a bar chart, where the reader judges length","Only on bar charts","Whenever the axis is labelled"],
+   a:1,
+   e:"Bars encode quantity by length, so truncating the axis breaks the proportional mapping &mdash; the Fox News mechanism. Lines are read by slope, so a labelled non-zero baseline is acceptable."},
+
+  {tag:"Code Output", q:"In Spark, what happens if you build a line plot from a <code>groupBy(\"month\").agg(...)</code> result without calling <code>.orderBy(\"month\")</code>?",
+   o:["Spark orders group-by results automatically, so nothing","The points are connected in whatever order the partitions returned them, producing a scribble rather than a trend","The plot silently drops unordered rows","An exception is raised at plot time"],
+   a:1,
+   e:"Spark makes no ordering guarantee after a shuffle, and a line plot joins points in array order. Ordering before collecting is mandatory for any time series."},
+
+  {tag:"Purpose", q:"During EDA you find that 40% of one column is missing, but only for a single region. How should this be treated?",
+   o:["Drop those rows and continue, since 40% is too much to impute","As a finding: this is systematic missingness, a data-realm alignment failure that invalidates naive inference and must be reported","Impute with the column mean, since the mean is unbiased","Ignore it, since missing values are a cleaning concern rather than an EDA one"],
+   a:1,
+   e:"Missingness concentrated in one group is informative. Silently dropping or mean-imputing hides a structural problem, and any model built on the column will partly be learning &lsquo;which region is this&rsquo;."},
+
+  {tag:"Code Output", q:"Why must a correlation heatmap set <code>vmin=-1, vmax=1, center=0</code>?",
+   o:["To make the plot render faster","Otherwise the colour scale auto-fits to the observed range, rendering a matrix of weak correlations in dramatic colours and manufacturing a pattern","Because seaborn requires these arguments","To force the matrix to be square"],
+   a:1,
+   e:"An auto-fitted scale makes r = 0.08 look as saturated as r = 0.95. Fixing the scale to the full theoretical range keeps weak correlations looking weak."},
+
+  {tag:"Relationship", q:"You sample 5,000 rows to draw a scatter plot, then report the sample&rsquo;s correlation as the project&rsquo;s finding. What is wrong?",
+   o:["Nothing &mdash; a 5,000-row sample is large enough","Sampling is for the picture, not the number: any reported statistic must be computed on the full data with an aggregation","Scatter plots cannot be sampled","The sample should have been taken with replacement"],
+   a:1,
+   e:"A sample preserves the visible shape of a relationship, which is all a scatter needs. A reported statistic should use every row &mdash; and in Spark that is a cheap one-line aggregation, so there is no reason not to."},
+];
+</script>
+<footer>
+  <p><strong>DS-3001 Data Analysis and Visualization</strong> &middot; generated study guide &middot; Module 04 · Week 2 · Veridical Data Science Ch.5</p>
+  <p>Built from the local syllabus, lecture decks, set texts and past quiz/mid papers in this folder.
+     Always verify against your own course material before the exam.</p>
+  <p><a href="DAV_00_Index.html">&larr; Back to study hub</a></p>
+</footer>
+</div>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr; TOP</button>
+
+<script>
+/* ============ COLLAPSIBLE ANSWER KEYS ============ */
+function toggleQA(el){ el.parentElement.classList.toggle('open'); }
+function openAllQA(open){
+  document.querySelectorAll('.qa').forEach(function(q){ q.classList.toggle('open', open); });
+}
+
+/* ============ FLASHCARDS ============ */
+function flipCard(el){
+  var flipped = el.classList.toggle('flipped');
+  el.querySelector('.face').innerHTML = flipped ? el.dataset.back : el.dataset.front;
+  el.querySelector('.flip-hint').textContent = flipped ? 'BACK' : 'FRONT';
+}
+function flipAll(open){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    var isFlipped = c.classList.contains('flipped');
+    if(isFlipped !== open) flipCard(c);
+  });
+}
+function shuffleCards(){
+  var grid = document.getElementById('flashGrid');
+  if(!grid) return;
+  var kids = Array.prototype.slice.call(grid.children);
+  for(var i=kids.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = kids[i]; kids[i] = kids[j]; kids[j] = t;
+  }
+  kids.forEach(function(k){ grid.appendChild(k); });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    c.dataset.front = c.querySelector('.face').innerHTML;
+    c.querySelector('.flip-hint').textContent = 'FRONT';
+  });
+});
+
+/* ============ QUIZ ENGINE ============ */
+/* QUIZ is defined per page: [{q, o:[...], a:index, e:"explanation", tag:"category"}] */
+var qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:[] };
+
+function qStart(shuffleIt){
+  /* Always randomise OPTION order so position carries no signal,
+     even when the question order itself is kept. */
+  var pool = QUIZ.map(randomiseOptions);
+  if(shuffleIt) shuffleArr(pool);
+  qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:pool };
+  qRender();
+}
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function randomiseOptions(q){
+  var idx = q.o.map(function(_,i){ return i; });
+  shuffleArr(idx);
+  return {
+    q: q.q,
+    tag: q.tag,
+    e: q.e,
+    o: idx.map(function(i){ return q.o[i]; }),
+    a: idx.indexOf(q.a)
+  };
+}
+function qRender(){
+  var host = document.getElementById('quizHost');
+  if(!host) return;
+  if(qState.i >= qState.pool.length){ qResults(); return; }
+  var q = qState.pool[qState.i];
+  var total = qState.pool.length;
+  var pct = Math.round((qState.i/total)*100);
+
+  var opts = q.o.map(function(opt,i){
+    var cls = 'option';
+    if(qState.submitted){
+      cls += ' disabled';
+      if(i===q.a) cls += ' correct';
+      else if(i===qState.picked) cls += ' incorrect';
+    }
+    return '<div class="'+cls+'" onclick="qPick('+i+')">'+
+           '<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+opt+'</span></div>';
+  }).join('');
+
+  var fb = '';
+  if(qState.submitted){
+    var ok = qState.picked===q.a;
+    fb = '<div class="feedback '+(ok?'correct':'incorrect')+'">'+
+         '<span class="verdict">'+(ok?'Correct.':'Not quite — answer is '+String.fromCharCode(65+q.a)+'.')+'</span>'+
+         q.e+'</div>';
+  }
+
+  host.innerHTML =
+    '<div class="quiz-bar">'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%;"></div></div>'+
+      '<span class="q-counter">Q '+(qState.i+1)+' / '+total+' &nbsp;&middot;&nbsp; SCORE '+qState.score+'/'+qState.answered+'</span>'+
+    '</div>'+
+    '<div style="margin-bottom:12px;"><span class="badge t">'+(q.tag||'Concept')+'</span></div>'+
+    '<div class="q-card">'+
+      '<div class="q-text"><span class="qn">'+(qState.i+1)+'.</span>'+q.q+'</div>'+
+      '<div class="options">'+opts+'</div>'+
+      fb+
+      '<div style="display:flex;justify-content:flex-end;margin-top:20px;gap:10px;">'+
+        '<button class="primary" id="qBtn" onclick="'+(qState.submitted?'qNext()':'qSubmit()')+'" '+
+          (qState.picked===null?'disabled':'')+'>'+
+          (qState.submitted ? (qState.i+1<total?'Next question':'See results') : 'Submit answer')+
+        '</button>'+
+      '</div>'+
+    '</div>';
+}
+function qPick(i){ if(qState.submitted) return; qState.picked = i; qRender(); }
+function qSubmit(){
+  if(qState.picked===null || qState.submitted) return;
+  qState.submitted = true;
+  qState.answered++;
+  if(qState.picked === qState.pool[qState.i].a) qState.score++;
+  qRender();
+}
+function qNext(){ qState.i++; qState.picked=null; qState.submitted=false; qRender(); }
+function qResults(){
+  var host = document.getElementById('quizHost');
+  var total = qState.answered;
+  var pct = total ? Math.round((qState.score/total)*100) : 0;
+  var verdict = pct>=85 ? 'Exam-ready on this module. Move to the past-paper section below.'
+              : pct>=60 ? 'Solid base — re-read the flashcards for the items you missed, then retake.'
+              : 'Go back to Section 1 and re-read the core notes before retaking this quiz.';
+  host.innerHTML =
+    '<div class="score-block">'+
+      '<div class="score-circle" style="--pct:'+pct+';"><div class="inner">'+
+        '<span class="pct">'+pct+'%</span><span class="lbl">SCORE</span></div></div>'+
+      '<div class="score-meta"><p><strong>'+qState.score+' / '+total+'</strong> correct</p><p>'+verdict+'</p></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+      '<button class="primary" onclick="qStart(true)">Retake (shuffled)</button>'+
+      '<button class="ghost" onclick="qStart(false)">Retake in order</button>'+
+    '</div>';
+}
+
+/* ============ BACK TO TOP ============ */
+window.addEventListener('scroll', function(){
+  document.getElementById('totop').classList.toggle('show', window.scrollY > 600);
+});
+
+/* ============ INIT ============ */
+if (typeof QUIZ !== 'undefined') qStart(false);
+</script>
+</body>
+</html>

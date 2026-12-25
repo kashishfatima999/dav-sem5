@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 08 — Spark Structured APIs · DAV Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622;
+    --bg-2:#0e1c2b;
+    --surface:#122536;
+    --surface-2:#173049;
+    --line:#24435f;
+    --text:#e9eef2;
+    --text-dim:#8fa4b5;
+    --teal:#4fb8ae;
+    --teal-dim:#2c5c58;
+    --bronze:#b3814b;
+    --silver:#b9c3cb;
+    --gold:#d9a441;
+    --danger:#e0685a;
+    --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 90px;}
+  h1,h2,h3,h4{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+
+  /* Masthead */
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--bg);background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));
+    padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap;
+  }
+  .brand h1{font-size:28px;line-height:1.2;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:4px;max-width:640px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:28px 0;opacity:.55;}
+  .crumbs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px;letter-spacing:.02em;}
+  .crumbs a{color:var(--teal);text-decoration:none;}
+  .crumbs a:hover{text-decoration:underline;}
+
+  /* Table of contents */
+  .toc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:16px 20px;margin-bottom:8px;}
+  .toc h4{font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-weight:500;letter-spacing:.04em;margin-bottom:10px;}
+  .toc ol{margin:0;padding-left:20px;color:var(--text-dim);font-size:14.5px;}
+  .toc li{margin:5px 0;}
+  .toc a{color:var(--text);text-decoration:none;}
+  .toc a:hover{color:var(--teal);}
+
+  /* Section shells */
+  section.block{margin-top:44px;scroll-margin-top:18px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--bg);
+    background:var(--teal);padding:3px 8px;border-radius:3px;font-weight:600;
+  }
+  .sec-head h2{font-size:23px;}
+  .sec-head .sub{color:var(--text-dim);font-size:13.5px;width:100%;margin-top:2px;}
+  .block h3{font-size:19px;margin:30px 0 10px;color:var(--text);}
+  .block h4{font-size:15.5px;margin:20px 0 8px;color:var(--teal);}
+  .block p{font-size:15px;color:#cfdae3;margin:10px 0;}
+  .block ul,.block ol{font-size:15px;color:#cfdae3;padding-left:22px;margin:10px 0;}
+  .block li{margin:6px 0;}
+  .block strong{color:var(--text);}
+  .block em{color:var(--silver);font-style:italic;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:3px;color:#a8e0d8;}
+
+  /* Callouts */
+  .callout{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--surface);
+    border-radius:var(--radius);padding:14px 18px;margin:18px 0;font-size:14.5px;color:#cfdae3;}
+  .callout .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;
+    color:var(--teal);margin-bottom:6px;font-weight:600;}
+  .callout p{margin:6px 0;font-size:14.5px;}
+  .callout.exam{border-left-color:var(--gold);}
+  .callout.exam .lbl{color:var(--gold);}
+  .callout.trap{border-left-color:var(--danger);}
+  .callout.trap .lbl{color:var(--danger);}
+  .callout.key{border-left-color:var(--success);}
+  .callout.key .lbl{color:var(--success);}
+
+  /* Concept cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;border-top:3px solid var(--teal);}
+  .card.bronze{border-top-color:var(--bronze);}
+  .card.silver{border-top-color:var(--silver);}
+  .card.gold{border-top-color:var(--gold);}
+  .card h4{margin:0 0 6px;font-size:16px;color:var(--text);font-family:'Source Serif 4',Georgia,serif;}
+  .card p{margin:0;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:.05em;display:block;margin-bottom:8px;}
+
+  /* Tables */
+  .tbl-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;min-width:460px;}
+  table.breakdown th,table.breakdown td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.breakdown thead th{color:var(--text-dim);font-weight:600;font-size:12px;background:var(--bg-2);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;text-transform:uppercase;}
+  table.breakdown tbody tr:last-child td{border-bottom:none;}
+  table.breakdown tbody tr:nth-child(even){background:rgba(23,48,73,0.35);}
+  table.breakdown td strong{color:var(--text);}
+
+  /* Diagrams */
+  pre.diagram{
+    background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--silver);
+    border-radius:var(--radius);padding:16px 18px;overflow-x:auto;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;color:#b7cbd8;margin:18px 0;
+  }
+  .svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:18px 0;overflow-x:auto;}
+  .svg-wrap svg{display:block;width:100%;height:auto;min-width:430px;}
+  .fig-cap{font-size:12.5px;color:var(--text-dim);margin-top:8px;font-style:italic;}
+
+  /* Code blocks */
+  .code-block{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);}
+  .code-block .code-head{
+    background:var(--surface-2);padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--text-dim);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .code-block .code-head .lang{color:var(--gold);font-weight:600;}
+  .code-block pre{margin:0;padding:15px 18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;
+    font-size:12.8px;line-height:1.62;color:#d6e3ec;}
+  .code-block pre .c{color:#6f8a9c;font-style:italic;}
+  .code-block pre .k{color:#d9a441;}
+  .code-block pre .s{color:#7fd3a4;}
+  .code-block pre .f{color:#6fc9de;}
+  .code-block pre .n{color:#e0968a;}
+  .code-note{font-size:13.5px;color:var(--text-dim);margin:-8px 0 18px;padding-left:12px;border-left:2px solid var(--line);}
+
+  /* Line-by-line breakdown */
+  ol.linebreak{list-style:none;padding-left:0;}
+  ol.linebreak li{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;margin:8px 0;font-size:14px;color:#cfdae3;
+  }
+  ol.linebreak li code{background:var(--bg);}
+
+  /* Flashcards */
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0;}
+  .fcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;min-height:126px;display:flex;flex-direction:column;justify-content:center;
+    transition:border-color .12s ease, transform .12s ease, background .12s ease;position:relative;
+  }
+  .fcard:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+  .fcard .fq{font-size:15px;font-weight:600;line-height:1.45;padding-right:36px;}
+  .fcard .fa{font-size:14px;color:#bfeee4;line-height:1.5;}
+  .fcard .fa .term{color:var(--success);font-family:'IBM Plex Mono',monospace;font-size:12px;display:block;margin-bottom:6px;letter-spacing:.03em;}
+  .fcard .flip-hint{position:absolute;top:10px;right:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.65;}
+  .fcard.flipped{background:var(--surface-2);border-color:var(--teal-dim);}
+  .flash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+
+  /* Quiz */
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px;}
+  .q-text{font-size:16px;line-height:1.5;margin-bottom:16px;font-weight:600;}
+  .q-text .qn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option{
+    display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);font-size:14.5px;color:#cfdae3;
+    transition:border-color .1s ease, background .1s ease;
+  }
+  .option:hover{border-color:var(--teal-dim);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option.disabled{cursor:default;}
+  .feedback{margin-top:16px;padding:13px 16px;border-radius:var(--radius);font-size:14px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:120px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;
+    border:1px solid var(--line);color:var(--text-dim);letter-spacing:.02em;display:inline-block;
+  }
+  .badge.t{border-color:var(--teal-dim);color:var(--teal);}
+  .badge.g{border-color:var(--bronze);color:#e0be8b;}
+  .badge.d{border-color:rgba(224,104,90,.5);color:var(--danger);}
+
+  /* Collapsible answer keys */
+  .qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;}
+  .qa > .qa-q{
+    padding:15px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;
+    font-size:15px;font-weight:600;line-height:1.5;background:var(--surface);
+    transition:background .12s ease;
+  }
+  .qa > .qa-q:hover{background:var(--surface-2);}
+  .qa > .qa-q .chev{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:13px;flex:0 0 auto;transition:transform .15s ease;margin-top:2px;}
+  .qa.open > .qa-q .chev{transform:rotate(90deg);}
+  .qa > .qa-q .marks{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:400;flex:0 0 auto;
+  }
+  .qa-a{display:none;padding:2px 18px 18px;border-top:1px solid var(--line);background:var(--bg-2);}
+  .qa.open .qa-a{display:block;}
+  .qa-a .model{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--success);
+    margin:14px 0 8px;font-weight:600;
+  }
+  .qa-a p,.qa-a li{font-size:14.5px;color:#cfdae3;}
+  .qa-a h4{font-size:15px;margin:16px 0 6px;color:var(--teal);}
+
+  /* Buttons */
+  button.primary{
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;
+    font-weight:700;font-size:14px;padding:10px 18px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    font-size:13px;padding:8px 15px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+
+  /* Score box */
+  .score-block{display:flex;align-items:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+  .score-circle{
+    width:104px;height:104px;border-radius:50%;flex:0 0 104px;
+    background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-circle .inner{width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;}
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.03em;}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;}
+  .score-meta strong{color:var(--text);}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--text-dim);font-size:12.5px;text-align:center;line-height:1.7;}
+  footer a{color:var(--teal);text-decoration:none;}
+
+  .totop{position:fixed;right:18px;bottom:18px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s ease;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);border-radius:var(--radius);
+    padding:8px 13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .totop.show{opacity:1;pointer-events:auto;}
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 80px;}
+    .brand h1{font-size:23px;}
+    .sec-head h2{font-size:20px;}
+    .code-block pre{font-size:12px;}
+  }
+  @media print{
+    body{background:#fff;color:#000;}
+    .qa-a{display:block !important;}
+    .totop{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="DAV_00_Index.html">DAV Study Hub</a> &nbsp;/&nbsp; Module 08 &nbsp;/&nbsp; Week 5</div>
+
+<div class="brand"><span class="mark">MODULE 08</span><h1>Spark&rsquo;s Structured APIs</h1></div>
+<p class="tagline">RDDs and why structure was added, transformations vs actions, lazy evaluation, narrow vs wide dependencies, jobs / stages / tasks, schemas, DataFrames vs Datasets, the Catalyst optimizer &mdash; and the pitfalls to avoid.</p>
+
+<div class="divider"></div>
+
+<div class="toc">
+  <h4>IN THIS MODULE</h4>
+  <ol>
+    <li><a href="#s1">Core conceptual notes</a> &mdash; RDD anatomy, structuring Spark, lazy evaluation, jobs/stages/tasks, Catalyst</li>
+    <li><a href="#s2">Coding templates</a> &mdash; schemas, DataFrame operations, reading plans, avoiding the pitfalls</li>
+    <li><a href="#s3">Active-recall flashcards</a> &mdash; 24 cards</li>
+    <li><a href="#s4">Interactive quiz</a> &mdash; 18 MCQs incl. code-output prediction</li>
+    <li><a href="#s5">Past-paper practice</a> &mdash; model answers + a full optimisation scenario</li>
+  </ol>
+</div>
+
+<div class="callout exam">
+  <span class="lbl">WHY THIS MODULE MATTERS NOW</span>
+  <p>Week&nbsp;5 is the newest material on the syllabus and covers exactly the topics it names: <em>the role of RDDs, the role of high-level APIs, lazy evaluation and optimisation, Spark jobs/stages/tasks, breaking away from single-node programming, and pitfalls to avoid while programming Spark</em>. Six named topics, all from Learning Spark Chapters&nbsp;2&ndash;3. Section&nbsp;5 addresses each directly.</p>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section class="block" id="s1">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 1</span>
+    <h2>Core Conceptual Notes</h2>
+    <span class="sub">Source: Learning Spark 2nd Edition, Chapters 2 and 3.</span>
+  </div>
+
+  <h3>8.1 What is underneath an RDD?</h3>
+  <p>The <strong>RDD is the most basic abstraction in Spark</strong>. Three vital characteristics define it, and all three are integral to the programming model upon which every higher-level abstraction is constructed.</p>
+
+  <div class="cards">
+    <div class="card bronze"><span class="tag">CHARACTERISTIC 1</span><h4>Dependencies</h4><p>A list instructing Spark <strong>how an RDD is constructed with its inputs</strong>. When results must be reproduced, Spark can recreate the RDD from these dependencies and replicate operations on it. <strong>This is what gives RDDs their resiliency.</strong></p></div>
+    <div class="card bronze"><span class="tag">CHARACTERISTIC 2</span><h4>Partitions (with locality)</h4><p>Give Spark the ability to <strong>split the work to parallelise computation</strong> across executors. Where locality information exists &mdash; e.g. reading from HDFS &mdash; Spark sends work to executors close to the data, so less data crosses the network.</p></div>
+    <div class="card bronze"><span class="tag">CHARACTERISTIC 3</span><h4>Compute function</h4><p><code>Partition =&gt; Iterator[T]</code> &mdash; produces the data that will be stored in the RDD. Memory-efficient, streamable execution of logic.</p></div>
+  </div>
+
+  <h4>The problem with the RDD model &mdash; opacity</h4>
+  <div class="callout trap">
+    <span class="lbl">WHY STRUCTURE HAD TO BE ADDED</span>
+    <p><strong>The compute function is opaque to Spark.</strong> Whether you are performing a join, filter, select or aggregation, <strong>Spark only sees it as a lambda expression</strong>. It cannot inspect the computation, so it has <strong>no way to optimise the expression</strong> &mdash; it has no comprehension of your intention.</p>
+    <p>Two further consequences: the <code>Iterator[T]</code> data type is <strong>also opaque for Python RDDs</strong> (Spark only knows it is a generic Python object), and Spark has <strong>no knowledge of the specific data type <code>T</code></strong>. To Spark it is an opaque object, so all it can do is <strong>serialize the object as a series of bytes, without using any data compression techniques</strong>.</p>
+    <p>This opacity <strong>hampers Spark&rsquo;s ability to rearrange your computation into an efficient query plan.</strong></p>
+  </div>
+
+  <h3>8.2 Structuring Spark &mdash; the three schemes</h3>
+  <p>Spark&nbsp;2.x introduced key schemes for adding structure:</p>
+  <ol>
+    <li><strong>Express computations using common patterns found in data analysis</strong> &mdash; high-level operations such as filtering, selecting, counting, aggregating, averaging and grouping. This provides clarity and simplicity.</li>
+    <li><strong>Narrow that specificity with a set of common operators in a DSL</strong>, available as APIs in Scala, Java, Python, R and SQL. These let you tell Spark <em>what</em> you wish to compute, so it can construct an efficient query plan for execution.</li>
+    <li><strong>Arrange data in a tabular format</strong>, like a SQL table or spreadsheet, with supported structured data types.</li>
+  </ol>
+
+  <h4>The four merits of structure</h4>
+  <p>Beyond performance and space efficiency: <strong>expressivity, simplicity, composability and uniformity.</strong> The book demonstrates all four with one comparison &mdash; aggregate ages by name and compute an average:</p>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark &mdash; low-level RDD</span><span>&ldquo;cryptic and hard to read&rdquo;</span></div>
+<pre><span class="c"># Create an RDD of tuples (name, age)</span>
+dataRDD = sc.parallelize([(<span class="s">"Brooke"</span>, <span class="n">20</span>), (<span class="s">"Denny"</span>, <span class="n">31</span>), (<span class="s">"Jules"</span>, <span class="n">30</span>),
+                          (<span class="s">"TD"</span>, <span class="n">35</span>), (<span class="s">"Brooke"</span>, <span class="n">25</span>)])
+
+agesRDD = (dataRDD
+    .map(<span class="k">lambda</span> x: (x[<span class="n">0</span>], (x[<span class="n">1</span>], <span class="n">1</span>)))
+    .reduceByKey(<span class="k">lambda</span> x, y: (x[<span class="n">0</span>] + y[<span class="n">0</span>], x[<span class="n">1</span>] + y[<span class="n">1</span>]))
+    .map(<span class="k">lambda</span> x: (x[<span class="n">0</span>], x[<span class="n">1</span>][<span class="n">0</span>] / x[<span class="n">1</span>][<span class="n">1</span>])))
+
+<span class="c"># This tells Spark HOW to compute the query, with a string of lambdas.</span>
+<span class="c"># It is completely OPAQUE to Spark: it does not communicate intention.</span>
+<span class="c"># The equivalent Scala code would also look VERY DIFFERENT.</span>
+</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark &mdash; high-level DataFrame</span><span>expressive, simple, composable, uniform</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql.functions <span class="k">import</span> avg
+
+spark = SparkSession.builder.appName(<span class="s">"AuthorsAges"</span>).getOrCreate()
+
+data_df = spark.createDataFrame(
+    [(<span class="s">"Brooke"</span>, <span class="n">20</span>), (<span class="s">"Denny"</span>, <span class="n">31</span>), (<span class="s">"Jules"</span>, <span class="n">30</span>),
+     (<span class="s">"TD"</span>, <span class="n">35</span>), (<span class="s">"Brooke"</span>, <span class="n">25</span>)], [<span class="s">"name"</span>, <span class="s">"age"</span>])
+
+avg_df = data_df.groupBy(<span class="s">"name"</span>).agg(avg(<span class="s">"age"</span>))
+avg_df.show()
+
+<span class="c"># +------+--------+</span>
+<span class="c"># |  name|avg(age)|</span>
+<span class="c"># +------+--------+</span>
+<span class="c"># |Brooke|    22.5|</span>
+<span class="c"># | Jules|    30.0|</span>
+<span class="c"># |    TD|    35.0|</span>
+<span class="c"># | Denny|    31.0|</span>
+<span class="c"># +------+--------+</span>
+
+<span class="c"># Spark can INSPECT and PARSE this query and understand the intention:</span>
+<span class="c"># group people by name, aggregate their ages, compute the average.</span>
+<span class="c"># Therefore it can OPTIMISE or rearrange the operations.</span>
+<span class="c"># The Scala version is NEARLY IDENTICAL — that is UNIFORMITY.</span>
+</pre>
+  </div>
+  <div class="callout">
+    <span class="lbl">THE IMPORTANT CAVEAT</span>
+    <p>Using only high-level DSL operators does <strong>not</strong> confine you: you can <strong>switch back to the unstructured low-level RDD API at any time</strong>, though the book notes it hardly ever finds a need to do so.</p>
+  </div>
+
+  <h3>8.3 Transformations, actions and lazy evaluation</h3>
+  <div class="callout key">
+    <span class="lbl">THE DEFINITIONS</span>
+    <p><strong>Transformations</strong> transform a Spark DataFrame into a <strong>new</strong> DataFrame <em>without altering the original data</em> &mdash; this gives it the property of <strong>immutability</strong>. <code>select()</code> or <code>filter()</code> do not change the original DataFrame; they return the transformed result as a new one.</p>
+    <p><strong>All transformations are evaluated lazily.</strong> Results are not computed immediately but are <strong>recorded or remembered as a lineage</strong>. A recorded lineage lets Spark, later in its execution plan, <strong>rearrange certain transformations, coalesce them, or optimise them into stages</strong> for more efficient execution.</p>
+    <p><strong>Lazy evaluation</strong> is Spark&rsquo;s strategy for <strong>delaying execution until an action is invoked</strong> or data is &ldquo;touched&rdquo; (read from or written to disk). <strong>An action triggers the lazy evaluation of all the recorded transformations.</strong></p>
+  </div>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Transformations (lazy)</th><th>Actions (eager)</th></tr></thead>
+    <tbody>
+      <tr><td><code>orderBy()</code></td><td><code>show()</code></td></tr>
+      <tr><td><code>groupBy()</code></td><td><code>take()</code></td></tr>
+      <tr><td><code>filter()</code></td><td><code>count()</code></td></tr>
+      <tr><td><code>select()</code></td><td><code>collect()</code></td></tr>
+      <tr><td><code>join()</code></td><td><code>save()</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <pre class="diagram">
+  LAZY TRANSFORMATIONS, EAGER ACTIONS
+  ═════════════════════════════════════════════════════════════
+
+      T1        T2        T3        T4              A
+   ────────► ────────► ────────► ────────►      ═══════►
+    DF0  →  DF1   →   DF2   →   DF3   →  DF4      RESULT
+
+   ◄────── nothing has executed yet ──────►    ◄── NOW it runs
+
+  Each transformation T produces a NEW DataFrame and is only
+  RECORDED as lineage. The action A triggers evaluation of the
+  whole recorded chain.
+
+  WORKED EXAMPLE — two transformations, one action:
+
+      strings  = spark.read.text("../README.md")            # transformation
+      filtered = strings.filter(strings.value.contains("Spark"))  # transformation
+      filtered.count()                                      # ACTION → 20
+
+  NOTHING happens until filtered.count() is executed.
+
+  WHY THIS IS GOOD
+  ────────────────────────────────────────────────────────────
+  1. OPTIMISATION — Spark can peek into the chained transformations
+     and rearrange, coalesce or pipeline them into stages.
+  2. FAULT TOLERANCE — lineage + immutability let Spark reproduce
+     its original state by simply REPLAYING the recorded lineage.
+  </pre>
+
+  <h3>8.4 Narrow versus wide transformations</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th></th><th>Narrow dependency</th><th>Wide dependency</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Definition</strong></td><td>A single output partition can be computed from a <strong>single input partition</strong>.</td><td>Data <strong>from other partitions is read in, combined, and written to disk</strong>.</td></tr>
+      <tr><td><strong>Data movement</strong></td><td><strong>No exchange of data</strong> across the cluster.</td><td>Forces a <strong>shuffle</strong> / exchange across the cluster.</td></tr>
+      <tr><td><strong>Examples</strong></td><td><code>filter()</code>, <code>contains()</code>, <code>select()</code>, <code>withColumn()</code>, <code>map()</code></td><td><code>groupBy()</code>, <code>orderBy()</code>, <code>join()</code>, <code>distinct()</code>, <code>repartition()</code></td></tr>
+      <tr><td><strong>Stage boundary?</strong></td><td>No &mdash; narrow operations are pipelined into one stage.</td><td><strong>Yes</strong> &mdash; a shuffle is what delimits one stage from the next.</td></tr>
+      <tr><td><strong>Cost</strong></td><td>Cheap.</td><td>Expensive &mdash; network plus disk.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Lazy evaluation is what makes this classification useful: because Spark can inspect the whole query, it can <strong>join or pipeline some operations and assign them to a stage</strong>, or <strong>break them into stages by determining which operations require a shuffle or exchange of data across clusters</strong>.</p>
+
+  <div class="callout key">
+    <span class="lbl">THE PRACTICAL RULE</span>
+    <p><strong>Do narrow work before wide work.</strong> Filtering before grouping means less data crosses the network. Catalyst frequently does this for you (predicate pushdown), but writing it in that order costs nothing and always helps.</p>
+  </div>
+
+  <h3>8.5 Jobs, stages and tasks</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Term</th><th>Definition</th><th>Created by</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Application</strong></td><td>A user program built on Spark using its APIs, consisting of a driver program and executors on the cluster.</td><td>You.</td></tr>
+      <tr><td><strong>SparkSession</strong></td><td>An object providing a point of entry to interact with underlying Spark functionality. Created for you in the shell; created by you in an application.</td><td>The driver.</td></tr>
+      <tr><td><strong>Job</strong></td><td>A <strong>parallel computation consisting of multiple tasks</strong> that gets <strong>spawned in response to a Spark action</strong> &mdash; e.g. <code>save()</code>, <code>collect()</code>.</td><td>An <strong>action</strong>.</td></tr>
+      <tr><td><strong>Stage</strong></td><td>Each job gets divided into <strong>smaller sets of tasks called stages</strong> that depend on each other. Stages are created based on what operations can be performed <strong>serially or in parallel</strong>, and are often delineated on <strong>operator computation boundaries where they dictate data transfer among executors</strong>.</td><td>A <strong>shuffle boundary</strong> (a wide transformation).</td></tr>
+      <tr><td><strong>Task</strong></td><td>A <strong>single unit of work or execution</strong> sent to a Spark executor. <strong>Each task maps to a single core and works on a single partition of data.</strong></td><td>One per <strong>partition</strong>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <pre class="diagram">
+  THE DECOMPOSITION HIERARCHY
+  ═══════════════════════════════════════════════════════════════
+
+  APPLICATION
+      │  the driver converts it into one or more…
+      ▼
+  JOB  ── one per ACTION ──►  transformed into a DAG
+      │                        (Spark's execution plan; each DAG
+      │                         node could be one or more stages)
+      ▼
+  STAGE ── boundaries at SHUFFLES ──►  narrow ops PIPELINED inside
+      │
+      ▼
+  TASK  ── one per PARTITION ──►  1 task = 1 core = 1 partition
+                                   federated across executors
+
+  An executor with 16 cores can run 16+ tasks on 16+ partitions
+  in parallel, "making the execution of Spark's tasks exceedingly
+  parallel".
+
+  WORKED EXAMPLE
+  ───────────────────────────────────────────────────────────────
+      df.read.csv(...)          ← transformation (narrow)
+        .filter(...)            ← transformation (narrow)  ┐ STAGE 0
+        .select(...)            ← transformation (narrow)  ┘ pipelined
+        .groupBy("k").count()   ← WIDE: shuffle ══════════ stage boundary
+        .orderBy("count")       ← WIDE: shuffle ══════════ stage boundary
+        .show()                 ← ACTION → spawns 1 JOB
+
+      Result: 1 job, 3 stages, and (partitions per stage) tasks.
+  </pre>
+
+  <h3>8.6 The Spark UI</h3>
+  <p>A graphical interface for inspecting or monitoring applications in their stages of decomposition &mdash; <strong>jobs, stages and tasks</strong>. The driver launches a web UI running <strong>by default on port 4040</strong>; in local mode, <code>http://localhost:4040</code>. It shows:</p>
+  <ul>
+    <li>A list of scheduler <strong>stages and tasks</strong></li>
+    <li>A summary of <strong>RDD sizes and memory usage</strong></li>
+    <li>Information about the <strong>environment</strong></li>
+    <li>Information about the <strong>running executors</strong></li>
+    <li><strong>All the Spark SQL queries</strong></li>
+  </ul>
+  <p>Clicking <strong>&ldquo;DAG Visualization&rdquo;</strong> shows the execution graph for a job.</p>
+
+  <h3>8.7 The DataFrame API, schemas and rows</h3>
+  <p>Inspired by pandas DataFrames in structure, format and a few specific operations, <strong>Spark DataFrames are like distributed in-memory tables with named columns and schemas</strong>, where each column has a specific data type. <strong>DataFrames are immutable and Spark keeps a lineage of all transformations</strong>; you can add or change column names and data types, creating new DataFrames while the previous versions are preserved.</p>
+
+  <h4>A schema defines column names and associated data types</h4>
+  <div class="callout key">
+    <span class="lbl">THE THREE BENEFITS OF DEFINING A SCHEMA UP FRONT</span>
+    <ol style="margin-bottom:0;">
+      <li>You <strong>relieve Spark from the onus of inferring data types</strong>.</li>
+      <li>You <strong>prevent Spark from creating a separate job just to read a large portion of your file to ascertain the schema</strong>, which for a large data file can be expensive and time-consuming.</li>
+      <li>You can <strong>detect errors early</strong> if data does not match the schema.</li>
+    </ol>
+    <p style="margin-bottom:0;">The book&rsquo;s advice: <em>always define your schema up front whenever you want to read a large file from a data source.</em></p>
+  </div>
+
+  <h4>Two ways to define a schema</h4>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>programmatically, or with a DDL string</span></div>
+<pre><span class="c"># ---- (1) PROGRAMMATICALLY, with the DataFrame API ------------------</span>
+<span class="k">from</span> pyspark.sql.types <span class="k">import</span> *
+
+schema = StructType([
+    StructField(<span class="s">"author"</span>, StringType(),  <span class="k">False</span>),   <span class="c"># nullable = False</span>
+    StructField(<span class="s">"title"</span>,  StringType(),  <span class="k">False</span>),
+    StructField(<span class="s">"pages"</span>,  IntegerType(), <span class="k">False</span>),
+])
+
+<span class="c"># ---- (2) With a DDL STRING — "much simpler and easier to read" ----</span>
+schema = <span class="s">"author STRING, title STRING, pages INT"</span>
+
+<span class="c"># ---- A richer DDL example, with a nested array ---------------------</span>
+schema = (<span class="s">"`Id` INT, `First` STRING, `Last` STRING, `Url` STRING, "</span>
+          <span class="s">"`Published` STRING, `Hits` INT, `Campaigns` ARRAY&lt;STRING&gt;"</span>)
+
+blogs_df = spark.createDataFrame(data, schema)
+blogs_df.show()
+print(blogs_df.printSchema())
+</pre>
+  </div>
+  <p>Spark&rsquo;s basic data types are subtypes of <code>DataTypes</code> (except <code>DecimalType</code>): <code>ByteType</code>, <code>ShortType</code>, <code>IntegerType</code>, <code>LongType</code>, <code>FloatType</code>, <code>DoubleType</code>, <code>StringType</code>, <code>BooleanType</code>, <code>DecimalType</code>, plus structured types <code>BinaryType</code>, <code>TimestampType</code>, <code>DateType</code>, <code>ArrayType</code>, <code>MapType</code>, <code>StructType</code>, <code>StructField</code>.</p>
+
+  <h4>Rows</h4>
+  <p>A row is a <strong>generic <code>Row</code> object</strong> containing one or more columns, which may be of the same or different types. Because <code>Row</code> is an object and an <strong>ordered collection of fields</strong>, you can instantiate one in any supported language and <strong>access its fields by index starting at 0</strong>. Rows can be used to create DataFrames for quick interactivity and exploration &mdash; though in practice you usually read DataFrames from a file, and for large files defining a schema is quicker and more efficient.</p>
+
+  <h3>8.8 DataFrames versus Datasets &mdash; when to use which</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>If you want&hellip;</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>To tell Spark <strong>what</strong> to do, not <em>how</em> to do it</td><td>DataFrames or Datasets</td></tr>
+      <tr><td>Rich semantics, high-level abstractions and DSL operators</td><td>DataFrames or Datasets</td></tr>
+      <tr><td><strong>Strict compile-time type safety</strong>, and you do not mind creating multiple case classes for a specific <code>Dataset[T]</code></td><td><strong>Datasets</strong></td></tr>
+      <tr><td>High-level expressions, filters, maps, aggregations, averages/sums, SQL queries, columnar access, or relational operators on semi-structured data</td><td>DataFrames or Datasets</td></tr>
+      <tr><td>Relational transformations similar to SQL-like queries</td><td><strong>DataFrames</strong></td></tr>
+      <tr><td>To benefit from Tungsten&rsquo;s efficient serialization with <strong>Encoders</strong></td><td><strong>Datasets</strong></td></tr>
+      <tr><td>Unification, code optimisation and simplification of APIs across Spark components</td><td><strong>DataFrames</strong></td></tr>
+      <tr><td>To be an <strong>R user</strong></td><td><strong>DataFrames</strong></td></tr>
+      <tr><td>To be a <strong>Python user</strong></td><td><strong>DataFrames</strong>, dropping down to RDDs if you need more control</td></tr>
+      <tr><td><strong>Space and speed efficiency</strong></td><td><strong>DataFrames</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">WHY PYTHON AND R HAVE NO DATASETS</span>
+    <p>Datasets give <strong>compile-time type safety</strong>, which requires a statically typed language. Python and R are dynamically typed, so <code>Dataset[T]</code> is <strong>Scala and Java only</strong>. A Python user gets the same optimiser and the same performance through DataFrames &mdash; just without compile-time type checking. A question stating &ldquo;a Python developer wants compile-time type safety&rdquo; is describing something impossible.</p>
+  </div>
+
+  <h4>When to use RDDs</h4>
+  <p>RDDs are <strong>not deprecated</strong> and the API will continue to be supported, although all future development in Spark 2.x/3.0 carries a DataFrame interface and semantics. Use RDDs when you:</p>
+  <ul>
+    <li>Are using a <strong>third-party package written using RDDs</strong>;</li>
+    <li>Can <strong>forgo the code optimisation, efficient space utilisation and performance benefits</strong> of DataFrames and Datasets;</li>
+    <li>Want to <strong>precisely instruct Spark how to do a query</strong>.</li>
+  </ul>
+  <p>You can move between DataFrames/Datasets and RDDs with <code>df.rdd</code> &mdash; but <strong>this has a cost and should be avoided unless necessary</strong>. DataFrames and Datasets are built on top of RDDs and get decomposed to compact RDD code during whole-stage code generation.</p>
+
+  <h3>8.9 Spark SQL and the Catalyst optimizer</h3>
+  <p>The Spark SQL engine underpins the Structured APIs. It: unifies Spark components and permits abstraction to DataFrames/Datasets in Java, Scala, Python and R; connects to the Hive metastore and tables; reads and writes structured data with a schema from JSON, CSV, Text, Avro, Parquet, ORC; offers an interactive SQL shell; provides a JDBC/ODBC bridge to external tools; and <strong>generates optimized query plans and compact code for the JVM</strong>. At its core are the <strong>Catalyst optimizer</strong> and <strong>Project Tungsten</strong>.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 680 190" role="img" aria-label="Catalyst optimizer four phases: analysis, logical optimization, physical planning, code generation">
+      <style>
+        .ph{fill:#122536;stroke:#24435f;stroke-width:1.4;rx:6}
+        .pt{fill:#e9eef2;font-family:'Source Serif 4',Georgia,serif;font-size:13px;font-weight:700}
+        .pn{fill:#d9a441;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600}
+        .pb{fill:#8fa4b5;font-family:'Inter',sans-serif;font-size:9.5px}
+        .pa{stroke:#4fb8ae;stroke-width:1.6;fill:none;marker-end:url(#a9)}
+      </style>
+      <defs><marker id="a9" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#4fb8ae"/></marker></defs>
+
+      <text class="pb" x="8" y="20">SQL query or DataFrame query</text>
+      <path class="pa" d="M8,30 L8,62 L26,62"/>
+
+      <rect class="ph" x="30" y="40" width="144" height="86" style="stroke:#b3814b"/>
+      <text class="pn" x="42" y="60">PHASE 1</text>
+      <text class="pt" x="42" y="80">Analysis</text>
+      <text class="pb" x="42" y="98">Generates an AST;</text>
+      <text class="pb" x="42" y="112">resolves columns and</text>
+      <text class="pb" x="42" y="124">tables via the Catalog</text>
+
+      <path class="pa" d="M178,83 L196,83"/>
+
+      <rect class="ph" x="200" y="40" width="144" height="86" style="stroke:#b9c3cb"/>
+      <text class="pn" x="212" y="60">PHASE 2</text>
+      <text class="pt" x="212" y="80">Logical optimization</text>
+      <text class="pb" x="212" y="98">Rule-based plans +</text>
+      <text class="pb" x="212" y="112">cost-based optimizer;</text>
+      <text class="pb" x="212" y="124">pushdown, pruning</text>
+
+      <path class="pa" d="M348,83 L366,83"/>
+
+      <rect class="ph" x="370" y="40" width="144" height="86" style="stroke:#d9a441"/>
+      <text class="pn" x="382" y="60">PHASE 3</text>
+      <text class="pt" x="382" y="80">Physical planning</text>
+      <text class="pb" x="382" y="98">Generates an optimal</text>
+      <text class="pb" x="382" y="112">physical plan using</text>
+      <text class="pb" x="382" y="124">Spark&rsquo;s operators</text>
+
+      <path class="pa" d="M518,83 L536,83"/>
+
+      <rect class="ph" x="540" y="40" width="132" height="86" style="stroke:#4fb8ae"/>
+      <text class="pn" x="552" y="60">PHASE 4</text>
+      <text class="pt" x="552" y="80">Code generation</text>
+      <text class="pb" x="552" y="98">Efficient Java bytecode;</text>
+      <text class="pb" x="552" y="112">Tungsten whole-stage</text>
+      <text class="pb" x="552" y="124">code generation</text>
+
+      <text class="pb" x="30" y="152">Every supported language takes the SAME journey and produces the SAME bytecode &mdash; so Python and Scala perform identically here.</text>
+      <text class="pb" x="30" y="170">Inspect the phases with <tspan style="fill:#a8e0d8;font-family:'IBM Plex Mono',monospace">df.explain(True)</tspan> in Python, or <tspan style="fill:#a8e0d8;font-family:'IBM Plex Mono',monospace">df.queryExecution.logical / .optimizedPlan</tspan> in Scala.</text>
+    </svg>
+    <p class="fig-cap">Figure 8-1. The Catalyst optimizer&rsquo;s four transformational phases &mdash; &ldquo;a Spark computation&rsquo;s four-phase journey&rdquo;.</p>
+  </div>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Phase</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Analysis</strong></td><td>Generates an <strong>abstract syntax tree (AST)</strong> for the SQL or DataFrame query. Columns and table names are resolved by consulting an internal <strong>Catalog</strong> &mdash; a programmatic interface holding names of columns, data types, functions, tables, databases. Once resolved, the query proceeds.</td></tr>
+      <tr><td><strong>2. Logical optimization</strong></td><td>Two internal stages. Applying a <strong>rule-based optimization</strong> approach, Catalyst first constructs a set of multiple plans, then uses its <strong>cost-based optimizer (CBO)</strong> to assign costs to each. The plans are laid out as <strong>operator trees</strong>, and may include <strong>constant folding, predicate pushdown, projection pruning and Boolean expression simplification</strong>. This logical plan is the input to the physical plan.</td></tr>
+      <tr><td><strong>3. Physical planning</strong></td><td>Generates an <strong>optimal physical plan</strong> for the selected logical plan, using physical operators matching those available in the Spark execution engine.</td></tr>
+      <tr><td><strong>4. Code generation</strong></td><td>Generates <strong>efficient Java bytecode</strong> to run on each machine &mdash; Spark <em>acts as a compiler</em>. <strong>Project Tungsten</strong> facilitates <strong>whole-stage code generation</strong>: a physical query optimization phase that <strong>collapses the whole query into a single function</strong>, getting rid of virtual function calls and employing CPU registers for intermediate data. This significantly improves CPU efficiency and performance.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout key">
+    <span class="lbl">THE CONSEQUENCE WORTH STATING IN AN EXAM</span>
+    <p>Because every language goes through the same four phases, <strong>regardless of the language you use, your computation undergoes the same journey and the resulting bytecode is likely the same</strong>. A Python DataFrame query and the equivalent SQL query end up with a similar query plan and identical bytecode &mdash; so <strong>there is no performance penalty for using Python with the Structured APIs</strong>. (Python RDDs and Python UDFs are a different matter &mdash; see the pitfalls below.)</p>
+  </div>
+
+  <h3>8.10 Pitfalls to avoid when programming Spark</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Pitfall</th><th>Why it hurts</th><th>Do instead</th></tr></thead>
+    <tbody>
+      <tr><td><strong><code>collect()</code> on a large DataFrame</strong></td><td>Pulls every row into the driver&rsquo;s memory &rarr; driver OOM.</td><td>Aggregate first; use <code>take(n)</code>, <code>show(n)</code>, or write to storage.</td></tr>
+      <tr><td><strong>Using the RDD API for structured work</strong></td><td>The compute function is opaque, so Catalyst cannot optimise it, and objects are serialized as raw bytes without compression.</td><td>Use DataFrames/Datasets so Spark can see your intention.</td></tr>
+      <tr><td><strong>Python UDFs</strong></td><td>Data must be serialized out of the JVM into a Python process and back, and Catalyst treats the UDF as a black box it cannot optimise.</td><td>Use built-in <code>pyspark.sql.functions</code>; if a UDF is unavoidable, prefer a pandas (vectorized) UDF.</td></tr>
+      <tr><td><strong><code>inferSchema</code> on large files</strong></td><td>Costs a <strong>separate job</strong> scanning a large portion of the file, and hides type errors until later.</td><td>Define the schema up front &mdash; the three stated benefits.</td></tr>
+      <tr><td><strong>Shuffling more than you must</strong></td><td>Wide transformations read from other partitions, combine, and <strong>write to disk</strong> &mdash; network plus disk cost.</td><td>Filter and project (narrow) <em>before</em> grouping and joining (wide).</td></tr>
+      <tr><td><strong>Leaving <code>spark.sql.shuffle.partitions</code> at 200</strong></td><td>A fixed default suited to no particular cluster: far too many for a laptop, often too few for a large cluster.</td><td>Set it to roughly 2&ndash;4&times; total cores; the book uses <strong>6</strong> for a small local session.</td></tr>
+      <tr><td><strong>Not caching a reused DataFrame</strong></td><td>Lazy evaluation means each action <strong>recomputes the whole lineage</strong> from source.</td><td><code>.cache()</code> or <code>.persist()</code> a DataFrame used by several actions &mdash; then <code>.unpersist()</code>.</td></tr>
+      <tr><td><strong>Caching everything</strong></td><td>Evicts useful blocks and wastes executor memory that tasks need.</td><td>Cache only what is genuinely reused across multiple actions.</td></tr>
+      <tr><td><strong>Data skew</strong></td><td>A stage finishes only when its <strong>slowest</strong> task does; one giant partition serialises the whole job.</td><td>Repartition on a well-distributed key; salt a dominant key; enable Adaptive Query Execution.</td></tr>
+      <tr><td><strong>Assuming row order</strong></td><td>No ordering survives a shuffle.</td><td><code>orderBy()</code> explicitly whenever order matters.</td></tr>
+      <tr><td><strong>Dropping to <code>df.rdd</code> casually</strong></td><td>&ldquo;This does have a cost and should be avoided unless necessary.&rdquo;</td><td>Stay in the Structured APIs.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section class="block" id="s2">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 2</span>
+    <h2>Coding Templates &amp; Problem-Solving Patterns</h2>
+    <span class="sub">Schemas, DataFrame operations, reading query plans, and the fixes for each pitfall.</span>
+  </div>
+
+  <h3>8.11 Template &mdash; the canonical structured job</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>the shape every exam answer should take</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql.functions <span class="k">import</span> col, count, desc, avg, sum <span class="k">as</span> _sum
+
+<span class="c"># ---- 1. SESSION ------------------------------------------------------</span>
+spark = (SparkSession.builder
+         .appName(<span class="s">"MnMCount"</span>)
+         .config(<span class="s">"spark.sql.shuffle.partitions"</span>, <span class="n">6</span>)   <span class="c"># default 200</span>
+         .getOrCreate())
+
+<span class="c"># ---- 2. READ with an explicit schema ---------------------------------</span>
+<span class="c">#   Relieves Spark of inference, avoids a separate schema-scan job,</span>
+<span class="c">#   and detects errors early.</span>
+mnm_df = (spark.read.format(<span class="s">"csv"</span>)
+            .option(<span class="s">"header"</span>, <span class="s">"true"</span>)
+            .schema(<span class="s">"State STRING, Color STRING, Count INT"</span>)   <span class="c"># DDL string</span>
+            .load(<span class="s">"data/mnm_dataset.csv"</span>))
+
+<span class="c"># ---- 3. TRANSFORMATIONS: all lazy, nothing runs yet ------------------</span>
+count_mnm_df = (mnm_df
+    .select(<span class="s">"State"</span>, <span class="s">"Color"</span>, <span class="s">"Count"</span>)        <span class="c"># NARROW</span>
+    .groupBy(<span class="s">"State"</span>, <span class="s">"Color"</span>)                <span class="c"># WIDE  -&gt; shuffle</span>
+    .agg(count(<span class="s">"Count"</span>).alias(<span class="s">"Total"</span>))
+    .orderBy(<span class="s">"Total"</span>, ascending=<span class="k">False</span>))       <span class="c"># WIDE  -&gt; shuffle</span>
+
+<span class="c"># ---- 4. ACTION: NOW the job is spawned -------------------------------</span>
+count_mnm_df.show(<span class="n">60</span>)
+print(<span class="s">f"Total Rows = {count_mnm_df.count()}"</span>)   <span class="c"># a SECOND job!</span>
+
+<span class="c"># ---- 5. Narrow BEFORE wide: filter early -----------------------------</span>
+ca_df = (mnm_df
+    .select(<span class="s">"State"</span>, <span class="s">"Color"</span>, <span class="s">"Count"</span>)
+    .where(col(<span class="s">"State"</span>) == <span class="s">"CA"</span>)             <span class="c"># NARROW, shrinks data</span>
+    .groupBy(<span class="s">"State"</span>, <span class="s">"Color"</span>)                <span class="c"># WIDE, on less data</span>
+    .agg(count(<span class="s">"Count"</span>).alias(<span class="s">"Total"</span>))
+    .orderBy(desc(<span class="s">"Total"</span>)))
+ca_df.show(<span class="n">10</span>)
+
+spark.stop()
+</pre>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">THE HIDDEN SECOND JOB</span>
+    <p><code>show()</code> and <code>count()</code> are <strong>two separate actions</strong>, so they spawn <strong>two jobs</strong>, and without caching the entire lineage &mdash; read, select, group, order &mdash; is <strong>recomputed from the source file</strong> for each. On a large input this doubles the runtime for nothing. Add <code>.cache()</code> before the first action when a DataFrame feeds several actions.</p>
+  </div>
+
+  <h3>8.12 Template &mdash; reading the query plan</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>df.explain(True) and how to read it</span></div>
+<pre>count_mnm_df.explain(<span class="k">True</span>)
+
+<span class="c"># == Parsed Logical Plan ==          ← what you WROTE (unresolved, ')</span>
+<span class="c"># 'Sort ['Total DESC NULLS LAST], true</span>
+<span class="c"># +- Aggregate [State#10, Color#11], [State#10, Color#11, count(...)]</span>
+<span class="c">#    +- Project [State#10, Color#11, Count#12]</span>
+<span class="c">#       +- Relation[State#10,Color#11,Count#12] csv</span>
+<span class="c">#</span>
+<span class="c"># == Analyzed Logical Plan ==        ← PHASE 1: names + TYPES resolved</span>
+<span class="c"># State: string, Color: string, Total: bigint</span>
+<span class="c"># Sort [Total#24L DESC NULLS LAST], true</span>
+<span class="c"># +- Aggregate ...</span>
+<span class="c">#</span>
+<span class="c"># == Optimized Logical Plan ==       ← PHASE 2: note the Project is GONE</span>
+<span class="c"># Sort [Total#24L DESC NULLS LAST], true</span>
+<span class="c"># +- Aggregate [State#10, Color#11], [...]</span>
+<span class="c">#    +- Relation[State#10,Color#11,Count#12] csv</span>
+<span class="c">#</span>
+<span class="c"># == Physical Plan ==                ← PHASE 3 (+ 4 via the * markers)</span>
+<span class="c"># *(3) Sort [Total#24L DESC NULLS LAST], true, 0</span>
+<span class="c"># +- Exchange rangepartitioning(Total#24L DESC NULLS LAST, 200)</span>
+<span class="c">#    +- *(2) HashAggregate(keys=[State#10, Color#11], ...)</span>
+<span class="c">#       +- Exchange hashpartitioning(State#10, Color#11, 200)</span>
+<span class="c">#          +- *(1) HashAggregate(keys=[...], functions=[partial_count(...)])</span>
+<span class="c">#             +- *(1) FileScan csv [State#10,Color#11,Count#12] ...</span>
+<span class="c">#                PushedFilters: [], ReadSchema: struct&lt;...&gt;</span>
+
+<span class="c"># HOW TO READ IT — plans are read BOTTOM-UP.</span>
+<span class="c">#  Exchange          = a SHUFFLE  =&gt; a STAGE BOUNDARY.</span>
+<span class="c">#                      Two Exchanges here =&gt; 3 stages.</span>
+<span class="c">#  *(n)              = whole-stage code generation applied to stage n</span>
+<span class="c">#                      (Tungsten collapsed it into one function).</span>
+<span class="c">#                      An operator WITHOUT * was not code-generated.</span>
+<span class="c">#  partial_count     = MAP-SIDE partial aggregation before the shuffle —</span>
+<span class="c">#                      Catalyst shrinking the data that must cross the</span>
+<span class="c">#                      network. This is the optimiser earning its keep.</span>
+<span class="c">#  PushedFilters     = predicates pushed down into the SCAN itself.</span>
+<span class="c">#                      Empty here because there is no filter.</span>
+<span class="c">#  ReadSchema        = projection pruning: only these columns are read.</span>
+
+<span class="c"># In Scala you can also inspect individual stages:</span>
+<span class="c">#   df.queryExecution.logical</span>
+<span class="c">#   df.queryExecution.optimizedPlan</span>
+</pre>
+  </div>
+  <div class="callout key">
+    <span class="lbl">HOW TO COUNT STAGES FROM A PLAN &mdash; A LIKELY EXAM TASK</span>
+    <p><strong>Number of stages = number of <code>Exchange</code> operators + 1.</strong> Each <code>Exchange</code> is a shuffle, and a shuffle is what delimits one stage from the next. In the plan above: two <code>Exchange</code> operators &rarr; <strong>three stages</strong>, which matches the <code>*(1)</code>, <code>*(2)</code>, <code>*(3)</code> markers.</p>
+  </div>
+
+  <h3>8.13 Template &mdash; predicting jobs, stages and tasks</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>work it out before you run it</span></div>
+<pre>df = spark.read.parquet(<span class="s">"s3://data/sales/"</span>)   <span class="c"># 120 files -&gt; 120 partitions</span>
+
+result = (df
+    .filter(col(<span class="s">"amount"</span>) &gt; <span class="n">0</span>)        <span class="c"># NARROW ┐</span>
+    .select(<span class="s">"region"</span>, <span class="s">"amount"</span>)        <span class="c"># NARROW ├ all pipelined</span>
+    .withColumn(<span class="s">"amt2"</span>, col(<span class="s">"amount"</span>) * <span class="n">2</span>)  <span class="c"># NARROW ┘ into STAGE 0</span>
+    .groupBy(<span class="s">"region"</span>)                 <span class="c"># WIDE ══ shuffle ══ STAGE 1</span>
+    .agg(_sum(<span class="s">"amt2"</span>).alias(<span class="s">"total"</span>))
+    .orderBy(desc(<span class="s">"total"</span>)))           <span class="c"># WIDE ══ shuffle ══ STAGE 2</span>
+
+result.show()        <span class="c"># ACTION -&gt; JOB 0</span>
+
+<span class="c"># ANSWER</span>
+<span class="c">#   JOBS   : 1   (one action)</span>
+<span class="c">#   STAGES : 3   (two shuffles + 1)</span>
+<span class="c">#   TASKS  : stage 0 -&gt; 120 (one per input partition)</span>
+<span class="c">#            stage 1 -&gt; spark.sql.shuffle.partitions (default 200)</span>
+<span class="c">#            stage 2 -&gt; spark.sql.shuffle.partitions</span>
+
+<span class="c"># Add a second action and you add a second JOB that recomputes</span>
+<span class="c"># the whole lineage — unless you cache:</span>
+result.cache()
+result.show()        <span class="c"># JOB 0: computes and caches</span>
+result.count()       <span class="c"># JOB 1: reads the CACHE, not the source</span>
+result.unpersist()   <span class="c"># free the memory when done</span>
+</pre>
+  </div>
+
+  <h3>8.14 Template &mdash; avoiding the Python UDF penalty</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>three ways to do the same thing, in order of preference</span></div>
+<pre><span class="k">from</span> pyspark.sql.functions <span class="k">import</span> udf, pandas_udf, upper, when, col
+<span class="k">from</span> pyspark.sql.types <span class="k">import</span> StringType
+
+<span class="c"># ---- ✗ WORST: a plain Python UDF ------------------------------------</span>
+<span class="c">#   Every row is serialized OUT of the JVM into a Python process and</span>
+<span class="c">#   back. Catalyst sees a BLACK BOX and cannot optimise through it.</span>
+@udf(StringType())
+<span class="k">def</span> <span class="f">grade_py</span>(score):
+    <span class="k">return</span> <span class="s">"A"</span> <span class="k">if</span> score &gt;= <span class="n">90</span> <span class="k">else</span> (<span class="s">"B"</span> <span class="k">if</span> score &gt;= <span class="n">80</span> <span class="k">else</span> <span class="s">"C"</span>)
+df.withColumn(<span class="s">"grade"</span>, grade_py(col(<span class="s">"score"</span>)))
+
+<span class="c"># ---- ~ BETTER: a pandas (vectorized) UDF ----------------------------</span>
+<span class="c">#   Arrow transfers a BATCH of rows at a time, so per-row serialization</span>
+<span class="c">#   overhead largely disappears. Still opaque to Catalyst.</span>
+@pandas_udf(StringType())
+<span class="k">def</span> <span class="f">grade_pd</span>(s):
+    <span class="k">return</span> s.map(<span class="k">lambda</span> v: <span class="s">"A"</span> <span class="k">if</span> v &gt;= <span class="n">90</span> <span class="k">else</span> (<span class="s">"B"</span> <span class="k">if</span> v &gt;= <span class="n">80</span> <span class="k">else</span> <span class="s">"C"</span>))
+df.withColumn(<span class="s">"grade"</span>, grade_pd(col(<span class="s">"score"</span>)))
+
+<span class="c"># ---- ✓ BEST: built-in functions -------------------------------------</span>
+<span class="c">#   Stays entirely inside the JVM. Catalyst can see, optimise and</span>
+<span class="c">#   whole-stage-code-generate it.</span>
+df.withColumn(<span class="s">"grade"</span>,
+    when(col(<span class="s">"score"</span>) &gt;= <span class="n">90</span>, <span class="s">"A"</span>)
+   .when(col(<span class="s">"score"</span>) &gt;= <span class="n">80</span>, <span class="s">"B"</span>)
+   .otherwise(<span class="s">"C"</span>))
+
+<span class="c"># RULE: before writing any UDF, search pyspark.sql.functions first.</span>
+<span class="c"># Almost every common need is already there.</span>
+</pre>
+  </div>
+
+  <h3>8.15 Template &mdash; caching correctly</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>when lazy evaluation costs you</span></div>
+<pre><span class="k">from</span> pyspark <span class="k">import</span> StorageLevel
+
+<span class="c"># ---- THE PROBLEM -----------------------------------------------------</span>
+expensive = (spark.read.parquet(<span class="s">"huge/"</span>)
+               .filter(col(<span class="s">"status"</span>) == <span class="s">"active"</span>)
+               .join(dim, <span class="s">"key"</span>)                  <span class="c"># WIDE, expensive</span>
+               .groupBy(<span class="s">"region"</span>).agg(_sum(<span class="s">"amt"</span>)))
+
+expensive.count()                                 <span class="c"># job 0: full lineage</span>
+expensive.show()                                  <span class="c"># job 1: FULL LINEAGE AGAIN</span>
+expensive.write.parquet(<span class="s">"out/"</span>)                  <span class="c"># job 2: AND AGAIN</span>
+<span class="c"># The join and shuffle ran THREE times. Lazy evaluation means each</span>
+<span class="c"># action replays the recorded lineage from the source.</span>
+
+<span class="c"># ---- THE FIX ---------------------------------------------------------</span>
+expensive.cache()          <span class="c"># == persist(StorageLevel.MEMORY_AND_DISK)</span>
+expensive.count()          <span class="c"># job 0: computes AND materialises the cache</span>
+expensive.show()           <span class="c"># reads the cache</span>
+expensive.write.parquet(<span class="s">"out/"</span>)   <span class="c"># reads the cache</span>
+expensive.unpersist()      <span class="c"># free executor memory for tasks</span>
+
+<span class="c"># ---- STORAGE LEVELS --------------------------------------------------</span>
+expensive.persist(StorageLevel.MEMORY_ONLY)       <span class="c"># fastest; evicts if full</span>
+expensive.persist(StorageLevel.MEMORY_AND_DISK)   <span class="c"># default for .cache()</span>
+expensive.persist(StorageLevel.DISK_ONLY)         <span class="c"># huge data, scarce RAM</span>
+
+<span class="c"># ---- EDGE CASES ------------------------------------------------------</span>
+<span class="c"># 1. cache() is itself LAZY. Nothing is cached until an ACTION runs.</span>
+<span class="c"># 2. Caching everything evicts useful blocks and starves tasks of</span>
+<span class="c">#    the memory they need. Cache only what several actions reuse.</span>
+<span class="c"># 3. Always unpersist when finished.</span>
+</pre>
+  </div>
+
+  <h3>8.16 Template &mdash; creating DataFrames from Rows, and inspecting them</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>Row objects and the common operations</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> Row
+
+<span class="c"># A Row is a generic, ORDERED collection of fields, indexed from 0.</span>
+blog_row = Row(<span class="n">6</span>, <span class="s">"Reynold"</span>, <span class="s">"Xin"</span>, <span class="s">"https://tinyurl.6"</span>, <span class="n">255568</span>,
+               <span class="s">"3/2/2015"</span>, [<span class="s">"twitter"</span>, <span class="s">"LinkedIn"</span>])
+print(blog_row[<span class="n">1</span>])                      <span class="c"># 'Reynold'</span>
+
+<span class="c"># Rows can create DataFrames for quick interactivity and exploration.</span>
+rows = [Row(<span class="s">"Matei Zaharia"</span>, <span class="s">"CA"</span>), Row(<span class="s">"Reynold Xin"</span>, <span class="s">"CA"</span>)]
+authors_df = spark.createDataFrame(rows, [<span class="s">"Authors"</span>, <span class="s">"State"</span>])
+authors_df.show()
+
+<span class="c"># In practice you read from a file — and for large files, defining a</span>
+<span class="c"># schema is a quicker and more efficient way to create DataFrames.</span>
+
+<span class="c"># ---- COMMON DATAFRAME OPERATIONS ------------------------------------</span>
+df.printSchema()                       <span class="c"># column names and types</span>
+df.columns                             <span class="c"># list of names</span>
+df.dtypes                              <span class="c"># (name, type) pairs</span>
+df.describe(<span class="s">"amount"</span>).show()           <span class="c"># count/mean/stddev/min/max</span>
+df.select(<span class="s">"a"</span>, <span class="s">"b"</span>).distinct().count()   <span class="c"># WIDE: shuffles</span>
+
+<span class="c"># DataFrameReader / DataFrameWriter: the interfaces for myriad sources</span>
+<span class="c"># — JSON, CSV, Parquet, Text, Avro, ORC, JDBC, Kafka, Kinesis …</span>
+(df.write
+   .format(<span class="s">"parquet"</span>)
+   .mode(<span class="s">"overwrite"</span>)
+   .partitionBy(<span class="s">"region"</span>)
+   .save(<span class="s">"out/sales"</span>))
+</pre>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section class="block" id="s3">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 3</span>
+    <h2>Active-Recall Flashcards</h2>
+    <span class="sub">24 cards. The lazy-evaluation and Catalyst cards are the ones to over-learn.</span>
+  </div>
+
+  <div class="flash-tools">
+    <button class="ghost" onclick="flipAll(true)">Reveal all</button>
+    <button class="ghost" onclick="flipAll(false)">Hide all</button>
+    <button class="ghost" onclick="shuffleCards()">Shuffle</button>
+  </div>
+
+  <div class="flash-grid" id="flashGrid">
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DEPENDENCIES · PARTITIONS · COMPUTE FUNCTION&lt;/span&gt;Dependencies (how it was built, giving resiliency), partitions with locality info (enabling parallelism), and a compute function Partition ⇒ Iterator[T].&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the three vital characteristics of an RDD.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DEPENDENCIES&lt;/span&gt;Spark can recreate an RDD from its dependencies and replicate operations on it — which is what makes it RESILIENT.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which RDD characteristic gives it resiliency?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;THE COMPUTE FUNCTION IS OPAQUE TO SPARK&lt;/span&gt;Spark sees only a lambda expression, so it cannot inspect or optimise the computation, and must serialize objects as raw bytes without compression.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is the central problem with the RDD programming model?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;EXPRESSIVITY · SIMPLICITY · COMPOSABILITY · UNIFORMITY&lt;/span&gt;Plus the headline benefits of better performance and space efficiency across Spark components.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the four advantages of structure (beyond performance).</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;THEY RETURN A NEW DATAFRAME WITHOUT ALTERING THE ORIGINAL&lt;/span&gt;giving DataFrames the property of immutability. They are evaluated LAZILY and recorded as a lineage.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What do transformations do, and when do they run?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DELAYING EXECUTION UNTIL AN ACTION IS INVOKED&lt;/span&gt;or until data is &quot;touched&quot; — read from or written to disk. An action triggers evaluation of ALL the recorded transformations.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Define lazy evaluation.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;TRANSFORMATIONS: orderBy, groupBy, filter, select, join&lt;br&gt;ACTIONS: show, take, count, collect, save&lt;/span&gt;&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Give five transformations and five actions.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;OPTIMISATION AND FAULT TOLERANCE&lt;/span&gt;Spark can peek into chained transformations to rearrange, coalesce or pipeline them; and lineage + immutability let it reproduce state by replaying the lineage.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Two benefits of lazy evaluation?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A SINGLE OUTPUT PARTITION COMPUTED FROM A SINGLE INPUT PARTITION&lt;/span&gt;with no exchange of data. Examples: filter(), contains(), select(). Pipelined within one stage.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Define a NARROW transformation.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DATA FROM OTHER PARTITIONS IS READ IN, COMBINED AND WRITTEN TO DISK&lt;/span&gt;Examples: groupBy(), orderBy(), join(). It forces a shuffle and therefore a STAGE BOUNDARY.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Define a WIDE transformation.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A PARALLEL COMPUTATION OF MULTIPLE TASKS, SPAWNED IN RESPONSE TO A SPARK ACTION&lt;/span&gt;e.g. save() or collect(). The driver transforms each job into a DAG — Spark&#39;s execution plan.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Define a Spark JOB.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SMALLER SETS OF TASKS THAT DEPEND ON EACH OTHER&lt;/span&gt;Created based on what can be performed serially or in parallel, and often delineated on operator computation boundaries that dictate data transfer among executors — i.e. SHUFFLES.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Define a Spark STAGE and say what creates a boundary.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A SINGLE UNIT OF WORK SENT TO AN EXECUTOR&lt;/span&gt;Each task maps to a single core and works on a single partition of data. 1 task = 1 core = 1 partition.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Define a Spark TASK.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;NUMBER OF Exchange OPERATORS + 1&lt;/span&gt;Each Exchange in the physical plan is a shuffle, and a shuffle delimits one stage from the next.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">How do you count stages from a physical plan?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;PORT 4040&lt;/span&gt;http://localhost:4040 in local mode. Shows scheduler stages and tasks, RDD sizes and memory usage, environment info, running executors, and all Spark SQL queries.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which port does the Spark UI use by default, and what does it show?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;(1) RELIEVES SPARK OF INFERRING TYPES (2) AVOIDS A SEPARATE JOB SCANNING THE FILE (3) DETECTS ERRORS EARLY&lt;/span&gt;Always define a schema when reading a large file.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Three benefits of defining a schema up front?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;PROGRAMMATICALLY (StructType/StructField) OR WITH A DDL STRING&lt;/span&gt;e.g. &quot;author STRING, title STRING, pages INT&quot; — described as much simpler and easier to read.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Two ways to define a schema in Spark?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A GENERIC, ORDERED COLLECTION OF FIELDS, INDEXED FROM 0&lt;/span&gt;Columns may be of the same or different types. Rows can create DataFrames for quick interactivity and exploration.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is a Spark Row?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DATASETS&lt;/span&gt;Use Datasets for strict compile-time type safety and to benefit from Tungsten&#39;s efficient serialization with Encoders. Datasets are SCALA/JAVA ONLY — Python and R are dynamically typed.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">You want compile-time type safety. DataFrames or Datasets?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DATAFRAMES, DROPPING TO RDDs ONLY IF MORE CONTROL IS NEEDED&lt;/span&gt;Also DataFrames for R users, for SQL-like relational transformations, for unification and code optimisation, and for space and speed efficiency.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What should a Python user use, per the book?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;NO — THEY ARE NOT DEPRECATED&lt;/span&gt;Use them for third-party packages written with RDDs, when you can forgo the optimisation and performance benefits, or when you want to precisely instruct Spark HOW to do a query. df.rdd has a cost and should be avoided unless necessary.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Are RDDs deprecated? When would you still use one?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ANALYSIS → LOGICAL OPTIMIZATION → PHYSICAL PLANNING → CODE GENERATION&lt;/span&gt;The four transformational phases of a Spark computation&#39;s journey.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the four phases of the Catalyst optimizer, in order.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;CONSTANT FOLDING · PREDICATE PUSHDOWN · PROJECTION PRUNING · BOOLEAN EXPRESSION SIMPLIFICATION&lt;/span&gt;Rule-based plans are constructed, then a cost-based optimizer (CBO) assigns costs to each; plans are laid out as operator trees.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name four logical-optimization techniques Catalyst applies.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;COLLAPSING THE WHOLE QUERY INTO A SINGLE FUNCTION&lt;/span&gt;removing virtual function calls and using CPU registers for intermediate data. Part of Project Tungsten, in the code-generation phase; it significantly improves CPU efficiency.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is whole-stage code generation?</div></div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section class="block" id="s4">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 4</span>
+    <h2>Interactive Quiz</h2>
+    <span class="sub">18 MCQs, heavy on code-output and plan-reading prediction.</span>
+  </div>
+  <div id="quizHost"></div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section class="block" id="s5">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 5</span>
+    <h2>Past-Paper Practice &amp; Exam Scenarios</h2>
+    <span class="sub">One question per syllabus bullet for Week 5, plus a full optimisation scenario.</span>
+  </div>
+
+  <div class="flash-tools" style="margin-bottom:14px;">
+    <button class="ghost" onclick="openAllQA(true)">Open all answers</button>
+    <button class="ghost" onclick="openAllQA(false)">Close all</button>
+  </div>
+
+  <h3>5.1 Short conceptual questions</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Describe the role of RDDs in Spark and explain why the high-level APIs were introduced.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>The role of the RDD</h4>
+      <p>The RDD is the <strong>most basic abstraction in Spark</strong>, and all higher-level structured abstractions &mdash; DataFrames and Datasets &mdash; are constructed upon it. Three vital characteristics define it:</p>
+      <ul>
+        <li><strong>Dependencies</strong> &mdash; a list instructing Spark how the RDD is constructed from its inputs. When results must be reproduced, Spark can recreate the RDD from these dependencies and replicate operations on it. <em>This characteristic gives RDDs their resiliency.</em></li>
+        <li><strong>Partitions, with locality information</strong> &mdash; these give Spark the ability to split the work and parallelise computation across executors, and where locality information exists (e.g. HDFS) Spark sends work to executors close to the data, so less data is transmitted over the network.</li>
+        <li><strong>A compute function</strong> of the form <code>Partition =&gt; Iterator[T]</code>, producing the data stored in the RDD.</li>
+      </ul>
+      <h4>Why the high-level APIs were introduced</h4>
+      <p>The RDD model has a fundamental limitation: <strong>the compute function is opaque to Spark</strong>. Whether you are performing a join, filter, select or aggregation, <strong>Spark only sees a lambda expression</strong>. Because it cannot inspect the computation or the expression in the function, it <strong>has no way to optimise it &mdash; it has no comprehension of your intention</strong>.</p>
+      <p>Two related problems compound this. For Python RDDs the <code>Iterator[T]</code> data type is <strong>also opaque</strong> &mdash; Spark knows only that it is a generic Python object. And Spark has <strong>no knowledge of the specific data type <code>T</code></strong>, so all it can do is <strong>serialize the object as a series of bytes without using any data compression techniques</strong>.</p>
+      <p>Together this opacity <strong>hampers Spark&rsquo;s ability to rearrange your computation into an efficient query plan</strong>.</p>
+      <h4>What structure fixed</h4>
+      <p>Spark&nbsp;2.x added structure three ways: expressing computations through common data-analysis patterns (filtering, selecting, counting, aggregating, averaging, grouping); narrowing that with a set of DSL operators available in every supported language; and arranging data in a tabular format with supported structured types. The result is that you <strong>tell Spark <em>what</em> you wish to compute rather than <em>how</em></strong>, so it can construct an efficient query plan &mdash; and you gain <strong>expressivity, simplicity, composability and uniformity</strong>, alongside better performance and space efficiency.</p>
+      <p><strong>RDDs are not deprecated.</strong> They remain appropriate when using a third-party package written with RDDs, when you can forgo the optimisation and performance benefits, or when you want to precisely instruct Spark how to execute a query. You can move between them with <code>df.rdd</code>, though this has a cost and should be avoided unless necessary.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Explain lazy evaluation in Spark. Why is it beneficial, and how does it relate to fault tolerance?</span>
+      <span class="marks">7 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>Spark operations on distributed data are of two types. <strong>Transformations</strong> transform a DataFrame into a <em>new</em> DataFrame without altering the original data &mdash; giving DataFrames the property of <strong>immutability</strong>. <code>select()</code> or <code>filter()</code> return the transformed result as a new DataFrame rather than changing the original.</p>
+      <p><strong>All transformations are evaluated lazily:</strong> their results are not computed immediately but are <strong>recorded or remembered as a lineage</strong>. <strong>Lazy evaluation is Spark&rsquo;s strategy for delaying execution until an action is invoked</strong>, or until data is &ldquo;touched&rdquo; &mdash; read from or written to disk. <strong>An action triggers the lazy evaluation of all the recorded transformations.</strong></p>
+      <p><em>Example:</em> <code>spark.read.text(...)</code> and <code>.filter(...)</code> are two transformations and <code>.count()</code> is one action. Nothing at all happens until <code>count()</code> executes.</p>
+      <h4>Benefit 1 &mdash; optimisation</h4>
+      <p>A recorded lineage allows Spark, later in its execution plan, to <strong>rearrange certain transformations, coalesce them, or optimise them into stages for more efficient execution</strong>. Concretely it can pipeline narrow operations into a single stage, and determine which operations require a shuffle so it can place stage boundaries there. If Spark executed eagerly it would see only one operation at a time and could optimise nothing.</p>
+      <h4>Benefit 2 &mdash; fault tolerance</h4>
+      <p><strong>Lineage and data immutability provide fault tolerance.</strong> Because Spark records each transformation in its lineage and DataFrames are immutable between transformations, it can <strong>reproduce its original state by simply replaying the recorded lineage</strong>, giving it resiliency in the event of failures. Immutability is what makes the replay deterministic &mdash; if transformations mutated data in place, replaying them from a partial state would produce the wrong answer.</p>
+      <h4>The cost to be aware of</h4>
+      <p>Each <em>action</em> triggers evaluation of the whole recorded lineage, so calling <code>count()</code> and then <code>show()</code> on the same DataFrame recomputes everything from the source twice. The remedy is to <code>cache()</code> or <code>persist()</code> a DataFrame that feeds several actions, and <code>unpersist()</code> it afterwards.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Define job, stage and task, and explain what determines how many of each a query produces.</span>
+      <span class="marks">7 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <ul>
+        <li>An <strong>application</strong> is a user program built on Spark using its APIs, consisting of a driver program and executors on the cluster.</li>
+        <li>A <strong>job</strong> is a <strong>parallel computation consisting of multiple tasks that gets spawned in response to a Spark action</strong> &mdash; for example <code>save()</code> or <code>collect()</code>. The driver converts the application into one or more jobs and transforms each job into a <strong>DAG</strong>, which is Spark&rsquo;s execution plan; each node within the DAG could be one or multiple stages.</li>
+        <li>A <strong>stage</strong> is a smaller set of tasks that depend on each other. Stages are created based on <strong>what operations can be performed serially or in parallel</strong>, and are <strong>often delineated on operator computation boundaries, where they dictate data transfer among Spark executors</strong> &mdash; in other words, at shuffles.</li>
+        <li>A <strong>task</strong> is a <strong>single unit of work or execution sent to a Spark executor</strong>. <strong>Each task maps to a single core and works on a single partition of data.</strong></li>
+      </ul>
+      <h4>What determines the counts</h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>Unit</th><th>Determined by</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Jobs</strong></td><td><strong>One per action.</strong> Two actions on the same DataFrame produce two jobs &mdash; and without caching, each recomputes the full lineage.</td></tr>
+          <tr><td><strong>Stages</strong></td><td><strong>Number of shuffles + 1.</strong> Wide transformations (<code>groupBy</code>, <code>orderBy</code>, <code>join</code>) force a shuffle and therefore a boundary; narrow transformations (<code>filter</code>, <code>select</code>) are pipelined inside a stage. In the physical plan, count the <code>Exchange</code> operators.</td></tr>
+          <tr><td><strong>Tasks</strong></td><td><strong>One per partition, per stage.</strong> The first stage gets one task per input partition; post-shuffle stages get <code>spark.sql.shuffle.partitions</code> tasks (default 200).</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><em>Worked example:</em> <code>read &rarr; filter &rarr; select &rarr; groupBy().agg() &rarr; orderBy() &rarr; show()</code> over 120 input partitions gives <strong>1 job</strong> (one action), <strong>3 stages</strong> (two shuffles), and <strong>120 tasks</strong> in stage&nbsp;0 plus 200 in each of stages&nbsp;1 and&nbsp;2 at the default shuffle-partition setting.</p>
+      <p>Because each task maps to one core, an executor with 16 cores can run 16 or more tasks on 16 or more partitions in parallel &mdash; <em>&ldquo;making the execution of Spark&rsquo;s tasks exceedingly parallel&rdquo;</em>. All of this is observable in the <strong>Spark UI on port&nbsp;4040</strong>.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Describe the four phases of the Catalyst optimizer and state what each contributes.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>The Catalyst optimizer <strong>takes a computational query and converts it into an execution plan</strong>, through four transformational phases. It sits at the core of the Spark SQL engine alongside Project Tungsten.</p>
+      <h4>Phase 1 &mdash; Analysis</h4>
+      <p>The engine <strong>generates an abstract syntax tree (AST)</strong> for the SQL or DataFrame query. Any column or table names are <strong>resolved by consulting an internal Catalog</strong> &mdash; a programmatic interface to Spark SQL holding a list of names of columns, data types, functions, tables and databases. Once all are successfully resolved, the query proceeds. <em>Contribution: semantic validity and type resolution &mdash; this is where a typo in a column name is caught.</em></p>
+      <h4>Phase 2 &mdash; Logical optimization</h4>
+      <p>Two internal stages. Applying a standard <strong>rule-based optimization</strong> approach, Catalyst first <strong>constructs a set of multiple plans</strong>, then uses its <strong>cost-based optimizer (CBO)</strong> to <strong>assign costs to each plan</strong>. The plans are laid out as <strong>operator trees</strong> and may include <strong>constant folding, predicate pushdown, projection pruning and Boolean expression simplification</strong>. This logical plan is the input to the physical plan. <em>Contribution: the largest performance wins &mdash; pushing filters into the scan and reading only the needed columns can eliminate most of the I/O.</em></p>
+      <h4>Phase 3 &mdash; Physical planning</h4>
+      <p>Spark SQL <strong>generates an optimal physical plan for the selected logical plan, using physical operators that match those available in the Spark execution engine</strong>. <em>Contribution: choosing concrete algorithms &mdash; for instance a broadcast hash join rather than a sort-merge join when one side is small.</em></p>
+      <h4>Phase 4 &mdash; Code generation</h4>
+      <p><strong>Generates efficient Java bytecode to run on each machine.</strong> Because Spark SQL can operate on datasets loaded in memory, it can use state-of-the-art compiler technology to speed up execution &mdash; <em>it acts as a compiler</em>. <strong>Project Tungsten</strong> facilitates <strong>whole-stage code generation</strong>: a physical query optimization phase that <strong>collapses the whole query into a single function, getting rid of virtual function calls and employing CPU registers for intermediate data</strong>. The second-generation Tungsten engine, introduced in Spark&nbsp;2.0, uses this to generate compact RDD code for final execution, significantly improving CPU efficiency and performance.</p>
+      <h4>The consequence worth stating</h4>
+      <p>Because every supported language goes through the same four phases, <strong>regardless of the language you use your computation undergoes the same journey and the resulting bytecode is likely the same</strong>. A Python DataFrame query and the equivalent SQL statement end up with a similar plan and identical bytecode &mdash; so the Structured APIs carry no performance penalty for choosing Python. You can inspect all four phases with <code>df.explain(True)</code>.</p>
+    </div>
+  </div>
+
+  <h3>5.2 Code-analysis and optimisation scenarios</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Analysis.</strong> For the code below, state how many jobs, stages and tasks are created and justify each number. Assume the input has 80 partitions and <code>spark.sql.shuffle.partitions = 200</code>.<br><br>
+      <code>df = spark.read.parquet("sales/")</code><br>
+      <code>a = df.filter(col("amt") &gt; 0).select("region","amt")</code><br>
+      <code>b = a.groupBy("region").agg(sum("amt").alias("t"))</code><br>
+      <code>c = b.orderBy(desc("t"))</code><br>
+      <code>c.show()</code><br>
+      <code>print(c.count())</code></span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>Classify every operation first</h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>Operation</th><th>Type</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>read.parquet</code></td><td>Transformation</td><td>Lazy; 80 input partitions</td></tr>
+          <tr><td><code>filter</code></td><td><strong>Narrow</strong></td><td>One input partition &rarr; one output partition, no exchange</td></tr>
+          <tr><td><code>select</code></td><td><strong>Narrow</strong></td><td>Pipelined with the filter</td></tr>
+          <tr><td><code>groupBy().agg()</code></td><td><strong>Wide</strong></td><td>Shuffle &rarr; <strong>stage boundary</strong></td></tr>
+          <tr><td><code>orderBy</code></td><td><strong>Wide</strong></td><td>Shuffle &rarr; <strong>stage boundary</strong></td></tr>
+          <tr><td><code>show()</code></td><td><strong>Action</strong></td><td>Spawns job 0</td></tr>
+          <tr><td><code>count()</code></td><td><strong>Action</strong></td><td>Spawns job 1</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h4>Jobs: 2</h4>
+      <p>A job is a parallel computation spawned <strong>in response to a Spark action</strong>. There are two actions &mdash; <code>show()</code> and <code>count()</code> &mdash; so two jobs. <strong>Critically, because no caching was applied and transformations are lazy, the second action recomputes the entire lineage from the Parquet files.</strong> The filter, the aggregation and both shuffles all run twice.</p>
+      <h4>Stages: 3 per job</h4>
+      <p>Stages are delineated at shuffles. There are two wide transformations, so <strong>2 shuffles + 1 = 3 stages</strong>:</p>
+      <ul>
+        <li><strong>Stage 0:</strong> scan &rarr; filter &rarr; select &rarr; partial aggregation. All narrow work is <strong>pipelined into one stage</strong>.</li>
+        <li><strong>Stage 1:</strong> after the <code>groupBy</code> shuffle &mdash; final aggregation.</li>
+        <li><strong>Stage 2:</strong> after the <code>orderBy</code> shuffle &mdash; the sort.</li>
+      </ul>
+      <p>This is confirmable with <code>c.explain(True)</code>: <strong>two <code>Exchange</code> operators appear in the physical plan</strong>, and stages are marked <code>*(1)</code>, <code>*(2)</code>, <code>*(3)</code>.</p>
+      <h4>Tasks: 80 + 200 + 200 = 480 per job</h4>
+      <ul>
+        <li><strong>Stage 0: 80 tasks</strong> &mdash; one per input partition, since each task maps to a single core and works on a single partition.</li>
+        <li><strong>Stage 1: 200 tasks</strong> &mdash; post-shuffle partition count comes from <code>spark.sql.shuffle.partitions</code>.</li>
+        <li><strong>Stage 2: 200 tasks</strong> &mdash; same.</li>
+      </ul>
+      <p><strong>Total across both jobs: 960 tasks</strong> &mdash; roughly half of them pure waste.</p>
+      <h4>Two problems and their fixes</h4>
+      <ol>
+        <li><strong>Duplicated work.</strong> Insert <code>c.cache()</code> before <code>show()</code>. The first action materialises the cache; the second reads it instead of replaying the lineage. Call <code>c.unpersist()</code> afterwards.</li>
+        <li><strong>Over-partitioning after the shuffle.</strong> The result has one row per region &mdash; perhaps a dozen. Spinning up 200 tasks to sort a dozen rows is almost all scheduling overhead. Set <code>spark.sql.shuffle.partitions</code> to something proportionate (the book uses 6 for a small session), or enable Adaptive Query Execution so Spark coalesces the post-shuffle partitions at runtime.</li>
+      </ol>
+      <p><em>One thing that is already right:</em> <code>filter</code> and <code>select</code> come <strong>before</strong> the <code>groupBy</code>, so less data crosses the network at the shuffle. Catalyst would likely push the predicate down anyway (visible as <code>PushedFilters</code> in the plan), but writing it in that order costs nothing.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A colleague&rsquo;s PySpark job takes 3 hours. Reviewing it you find: an RDD <code>map</code> with lambdas for the core transformation, a Python UDF for a string cleanup, <code>inferSchema=true</code> on a 2&nbsp;TB CSV, a <code>collect()</code> to compute a total, and <code>orderBy</code> before <code>filter</code>. Identify every pitfall, explain the mechanism, and give the corrected code.</span>
+      <span class="marks">15 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+
+      <h4>Pitfall 1 &mdash; RDD lambdas for structured work</h4>
+      <p><strong>Mechanism:</strong> the RDD compute function is <strong>opaque to Spark</strong>: whether you are performing a join, filter, select or aggregation, Spark only sees a lambda expression. Because it cannot inspect the computation, it <strong>has no way to optimise the expression</strong>. For Python RDDs the data type is also opaque, so Spark can only <strong>serialize objects as a series of bytes without any data compression</strong>. Catalyst is bypassed entirely.</p>
+      <p><strong>Fix:</strong> express the transformation with DataFrame DSL operators so Spark can parse the query and understand the intention, and therefore optimise it.</p>
+
+      <h4>Pitfall 2 &mdash; a Python UDF</h4>
+      <p><strong>Mechanism:</strong> two costs. Every row must be <strong>serialized out of the JVM into a separate Python process and back</strong>, and Catalyst treats the UDF as a <strong>black box it cannot optimise through</strong> &mdash; no predicate pushdown past it, no whole-stage code generation.</p>
+      <p><strong>Fix:</strong> use built-in <code>pyspark.sql.functions</code>, which stay inside the JVM. If a UDF is genuinely unavoidable, use a <strong>pandas (vectorized) UDF</strong>, which transfers batches via Arrow and largely removes the per-row overhead.</p>
+
+      <h4>Pitfall 3 &mdash; <code>inferSchema</code> on 2 TB</h4>
+      <p><strong>Mechanism:</strong> defining a schema up front gives three benefits, all forfeited here. It <strong>relieves Spark of inferring data types</strong>; it <strong>prevents Spark creating a separate job just to read a large portion of the file to ascertain the schema</strong> &mdash; which for a large file is expensive and time-consuming; and it lets you <strong>detect errors early</strong>. On 2&nbsp;TB the inference job alone may cost a large fraction of the runtime, and a single malformed value can silently widen a column to <code>string</code>, breaking arithmetic downstream.</p>
+      <p><strong>Fix:</strong> supply a DDL schema string. Better still, convert the source to <strong>Parquet</strong>, which carries its schema in the footer and is columnar and splittable.</p>
+
+      <h4>Pitfall 4 &mdash; <code>collect()</code> to compute a total</h4>
+      <p><strong>Mechanism:</strong> <code>collect()</code> is an action that pulls <strong>every row into the driver&rsquo;s memory</strong>. On 2&nbsp;TB this is a guaranteed driver OOM, and even if it fitted, the summation would run <strong>serially on one core</strong> having discarded all cluster parallelism.</p>
+      <p><strong>Fix:</strong> aggregate in the cluster with <code>agg(sum(...))</code> and collect the single resulting row.</p>
+
+      <h4>Pitfall 5 &mdash; <code>orderBy</code> before <code>filter</code></h4>
+      <p><strong>Mechanism:</strong> <code>orderBy</code> is a <strong>wide transformation</strong> &mdash; data from other partitions is read in, combined and written to disk &mdash; while <code>filter</code> is <strong>narrow</strong>, computing each output partition from a single input partition with no exchange. Sorting first means the full dataset is shuffled across the network and <em>then</em> most of it is discarded. Every sorted row that the filter later removes was pure waste.</p>
+      <p><strong>Fix:</strong> filter first, sort second. Narrow before wide, always.</p>
+
+      <h4>Pitfall 6 (implied) &mdash; no caching</h4>
+      <p>If the job has more than one action, lazy evaluation means each one <strong>recomputes the entire lineage</strong> from source. Cache any DataFrame consumed by multiple actions.</p>
+
+      <h4>Corrected code</h4>
+      <div class="code-block">
+        <div class="code-head"><span class="lang">PySpark</span><span>all six fixes applied</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql.functions <span class="k">import</span> (col, upper, trim, regexp_replace,
+                                   sum <span class="k">as</span> _sum, desc, when)
+
+spark = (SparkSession.builder.appName(<span class="s">"Fixed"</span>)
+         .config(<span class="s">"spark.sql.shuffle.partitions"</span>, <span class="n">400</span>)   <span class="c"># FIX 6: sized</span>
+         .config(<span class="s">"spark.sql.adaptive.enabled"</span>, <span class="s">"true"</span>)
+         .getOrCreate())
+
+<span class="c"># FIX 3: explicit schema — no inference job, errors caught early.</span>
+SCHEMA = (<span class="s">"order_id STRING, region STRING, raw_name STRING, "</span>
+          <span class="s">"amount DOUBLE, order_date DATE"</span>)
+
+df = (spark.read.format(<span class="s">"csv"</span>)
+        .option(<span class="s">"header"</span>, <span class="s">"true"</span>)
+        .schema(SCHEMA)
+        .load(<span class="s">"s3://data/sales/"</span>))
+
+<span class="c"># FIX 1 + 2: DataFrame DSL and BUILT-IN functions instead of an RDD</span>
+<span class="c">#            map with lambdas and a Python UDF. Catalyst can now see,</span>
+<span class="c">#            optimise and whole-stage-code-generate all of this.</span>
+cleaned = df.withColumn(
+    <span class="s">"name"</span>,
+    upper(trim(regexp_replace(col(<span class="s">"raw_name"</span>), <span class="s">r"[^A-Za-z ]"</span>, <span class="s">""</span>))))
+
+<span class="c"># FIX 5: NARROW work (filter, select) BEFORE WIDE work (groupBy, orderBy)</span>
+result = (cleaned
+    .filter(col(<span class="s">"amount"</span>) &gt; <span class="n">0</span>)              <span class="c"># NARROW — shrink first</span>
+    .filter(col(<span class="s">"order_date"</span>) &gt;= <span class="s">"2026-01-01"</span>)  <span class="c"># NARROW</span>
+    .select(<span class="s">"region"</span>, <span class="s">"name"</span>, <span class="s">"amount"</span>)     <span class="c"># NARROW — prune columns</span>
+    .groupBy(<span class="s">"region"</span>)                     <span class="c"># WIDE  — on less data</span>
+    .agg(_sum(<span class="s">"amount"</span>).alias(<span class="s">"total"</span>))
+    .orderBy(desc(<span class="s">"total"</span>)))               <span class="c"># WIDE  — on ~10 rows</span>
+
+<span class="c"># FIX 6: one materialisation feeding several actions</span>
+result.cache()
+
+<span class="c"># FIX 4: aggregate IN THE CLUSTER; collect only a single row.</span>
+grand_total = result.agg(_sum(<span class="s">"total"</span>)).collect()[<span class="n">0</span>][<span class="n">0</span>]
+print(<span class="s">f"grand total = {grand_total:,.2f}"</span>)
+
+result.show(<span class="n">20</span>)
+result.write.mode(<span class="s">"overwrite"</span>).parquet(<span class="s">"s3://out/region_totals/"</span>)
+result.unpersist()
+
+<span class="c"># Verify the optimisation actually happened:</span>
+result.explain(<span class="k">True</span>)
+<span class="c">#   expect PushedFilters: [GreaterThan(amount,0), ...]</span>
+<span class="c">#   expect ReadSchema listing ONLY region, name, amount</span>
+<span class="c">#   expect *(n) markers showing whole-stage code generation</span>
+<span class="c">#   count the Exchange operators to confirm the stage count</span>
+
+spark.stop()
+</pre>
+      </div>
+
+      <h4>Verifying the improvement</h4>
+      <ul>
+        <li><code>explain(True)</code> should now show <strong><code>PushedFilters</code></strong> populated (the predicate reached the scan) and <strong><code>ReadSchema</code></strong> listing only the three needed columns (projection pruning) &mdash; neither of which was possible through an RDD lambda or a Python UDF.</li>
+        <li><strong><code>*(n)</code> markers</strong> confirm Tungsten collapsed each stage into a single function.</li>
+        <li>The <strong>Spark UI on port 4040</strong> should show far fewer tasks and no straggling stage; converting the source to Parquet would cut the scan further still.</li>
+      </ul>
+      <p><strong>The single organising principle:</strong> every pitfall here is a variant of the same mistake &mdash; telling Spark <em>how</em> to compute instead of <em>what</em> to compute, and thereby hiding your intention from Catalyst. Structure is what lets the optimizer help you.</p>
+    </div>
+  </div>
+
+  <div class="callout exam">
+    <span class="lbl">EXAM STRATEGY FOR THIS MODULE</span>
+    <p>Three things carry most of the marks. <strong>(1) The definitions</strong> &mdash; job / stage / task, narrow / wide, transformation / action, and the four Catalyst phases; write them in the book&rsquo;s own words. <strong>(2) The counting rule</strong> &mdash; jobs = actions, stages = shuffles + 1, tasks = partitions per stage; almost every code-analysis question reduces to this. <strong>(3) The pitfalls</strong> &mdash; each one is a question waiting to be asked, and each answer has the same shape: <em>name the pitfall &rarr; explain the mechanism (usually &ldquo;Catalyst cannot see through it&rdquo; or &ldquo;this forces data through the driver&rdquo;) &rarr; give the DataFrame-API fix.</em></p>
+  </div>
+</section>
+
+<script>
+const QUIZ = [
+  {tag:"Direct Textbook", q:"What are the three vital characteristics associated with an RDD?",
+   o:["Speed, ease of use, and modularity","Dependencies, partitions (with locality information), and a compute function","Driver, executor, and cluster manager","Analysis, optimization, and code generation"],
+   a:1,
+   e:"Dependencies instruct Spark how the RDD is constructed (giving resiliency); partitions enable parallelism; and the compute function <code>Partition &rArr; Iterator[T]</code> produces the data."},
+
+  {tag:"Purpose", q:"Which RDD characteristic gives it resiliency?",
+   o:["Partitions","Dependencies","The compute function","Locality information"],
+   a:1,
+   e:"When results must be reproduced, Spark can recreate an RDD from its dependencies and replicate operations on it. That is exactly what &lsquo;resilient&rsquo; in RDD means."},
+
+  {tag:"Tricky Wording", q:"What is the central problem with the low-level RDD programming model?",
+   o:["It cannot handle large datasets","The compute function is opaque to Spark &mdash; Spark sees only a lambda expression and cannot optimize it","It only works in Scala","It does not support partitioning"],
+   a:1,
+   e:"Spark cannot inspect the computation, so it has no comprehension of your intention and no way to rearrange it into an efficient query plan. It must also serialize objects as raw bytes without compression."},
+
+  {tag:"Comparison", q:"Transformations in Spark are:",
+   o:["Evaluated eagerly, modifying the original DataFrame in place","Evaluated lazily, returning a new DataFrame and recorded as a lineage","Only available in the RDD API","Executed once per partition, immediately"],
+   a:1,
+   e:"They return a new DataFrame without altering the original data &mdash; giving immutability &mdash; and are recorded as lineage rather than computed immediately."},
+
+  {tag:"Terminology", q:"Which of these is an ACTION rather than a transformation?",
+   o:["orderBy()","groupBy()","count()","select()"],
+   a:2,
+   e:"Actions: show(), take(), count(), collect(), save(). Transformations: orderBy(), groupBy(), filter(), select(), join(). An action triggers the lazy evaluation of all recorded transformations."},
+
+  {tag:"Purpose", q:"What are the two benefits of lazy evaluation?",
+   o:["Lower memory use and smaller files","Optimization (Spark can rearrange, coalesce and pipeline chained transformations) and fault tolerance (lineage plus immutability allow replay)","Faster compilation and simpler syntax","Automatic caching and automatic partitioning"],
+   a:1,
+   e:"Seeing the whole chain is what lets Catalyst optimise it; and because transformations are recorded and DataFrames are immutable, Spark can reproduce a lost partition by replaying the lineage."},
+
+  {tag:"Comparison", q:"Which pair correctly classifies these transformations?",
+   o:["filter() is wide; groupBy() is narrow","filter() is narrow; groupBy() is wide","Both are narrow","Both are wide"],
+   a:1,
+   e:"A narrow transformation computes a single output partition from a single input partition with no data exchange. groupBy() and orderBy() read from other partitions, combine and write to disk &mdash; a shuffle."},
+
+  {tag:"Architecture", q:"What creates a STAGE boundary in a Spark job?",
+   o:["Every transformation","A shuffle, i.e. a wide transformation","Every action","Every 10 partitions"],
+   a:1,
+   e:"Stages are delineated on operator computation boundaries where they dictate data transfer among executors. Narrow operations are pipelined within a stage; a shuffle ends it."},
+
+  {tag:"Terminology", q:"A Spark JOB is spawned in response to:",
+   o:["Each transformation","A Spark action such as save() or collect()","Each partition","Creating the SparkSession"],
+   a:1,
+   e:"A job is a parallel computation of multiple tasks spawned in response to an action. The driver then transforms each job into a DAG &mdash; Spark's execution plan."},
+
+  {tag:"Code Output", q:"A query has 100 input partitions, two wide transformations, and one action, with spark.sql.shuffle.partitions = 200. How many jobs and stages?",
+   o:["2 jobs, 2 stages","1 job, 3 stages","1 job, 2 stages","2 jobs, 3 stages"],
+   a:1,
+   e:"Jobs = number of actions = 1. Stages = number of shuffles + 1 = 3. Stage 0 gets 100 tasks (one per input partition); stages 1 and 2 get 200 each."},
+
+  {tag:"Code Output", q:"You call <code>df.count()</code> and then <code>df.show()</code> on the same uncached DataFrame. What happens?",
+   o:["The second action reuses the first result automatically","Two jobs run, and the second recomputes the entire lineage from source","Spark raises an error about repeated actions","Only one job runs"],
+   a:1,
+   e:"Lazy evaluation means each action triggers evaluation of all recorded transformations from the source. Call .cache() before the first action when a DataFrame feeds several actions."},
+
+  {tag:"Direct Textbook", q:"Which is NOT one of the three stated benefits of defining a schema up front?",
+   o:["It relieves Spark of inferring data types","It prevents Spark creating a separate job to scan the file and ascertain the schema","It lets you detect errors early if data does not match the schema","It automatically compresses the data files"],
+   a:3,
+   e:"Compression is a file-format concern, not a schema benefit. The three stated benefits are type inference relief, avoiding the separate inference job, and early error detection."},
+
+  {tag:"Comparison", q:"Which two ways can a schema be defined in Spark?",
+   o:["Programmatically with StructType/StructField, or with a DDL string","Only through inferSchema","Only in SQL","Through a JSON config file or an XML file"],
+   a:0,
+   e:"The DDL string form &mdash; e.g. \"author STRING, title STRING, pages INT\" &mdash; is described as much simpler and easier to read than the programmatic StructType form."},
+
+  {tag:"Tricky Wording", q:"A Python developer wants strict compile-time type safety with Spark. What should they use?",
+   o:["Datasets, using case classes","DataFrames &mdash; compile-time type safety requires a statically typed language, so Datasets are Scala/Java only","RDDs with type hints","Spark SQL with CAST expressions"],
+   a:1,
+   e:"Datasets provide compile-time type safety and Tungsten Encoder serialization, but Python and R are dynamically typed. The book's guidance for Python users is DataFrames, dropping to RDDs only if more control is needed."},
+
+  {tag:"Exception", q:"Which is NOT a stated reason to still use RDDs?",
+   o:["You are using a third-party package written using RDDs","You can forgo the code optimization and performance benefits of DataFrames","You want to precisely instruct Spark how to do a query","You need ACID transactions on your table"],
+   a:3,
+   e:"ACID transactions come from a table format such as Delta Lake, not from the RDD API. Note also that df.rdd has a cost and should be avoided unless necessary."},
+
+  {tag:"Architecture", q:"In order, what are the four phases of the Catalyst optimizer?",
+   o:["Parsing, compilation, linking, execution","Analysis, logical optimization, physical planning, code generation","Map, shuffle, reduce, write","Read, transform, optimize, cache"],
+   a:1,
+   e:"Analysis builds an AST and resolves names via the Catalog; logical optimization applies rule-based plans plus a cost-based optimizer; physical planning selects operators; code generation emits Java bytecode."},
+
+  {tag:"Terminology", q:"Which optimization techniques belong to Catalyst&rsquo;s LOGICAL optimization phase?",
+   o:["Whole-stage code generation and register allocation","Constant folding, predicate pushdown, projection pruning and Boolean expression simplification","Partition pruning and task scheduling","Broadcast joins and shuffle tuning"],
+   a:1,
+   e:"Those four are named as logical-optimization examples, applied to operator trees. Whole-stage code generation belongs to phase 4, code generation, via Project Tungsten."},
+
+  {tag:"Purpose", q:"What does whole-stage code generation do?",
+   o:["Compiles Python code into Scala","Collapses the whole query into a single function, removing virtual function calls and using CPU registers for intermediate data","Generates the DAG visualization in the Spark UI","Automatically writes the schema to disk"],
+   a:1,
+   e:"A physical query optimization in the code-generation phase, facilitated by Project Tungsten. In a physical plan the <code>*(n)</code> markers show which stages it was applied to."},
+];
+</script>
+<footer>
+  <p><strong>DS-3001 Data Analysis and Visualization</strong> &middot; generated study guide &middot; Module 08 · Week 5 · Learning Spark 2nd Ed Ch.2–3</p>
+  <p>Built from the local syllabus, lecture decks, set texts and past quiz/mid papers in this folder.
+     Always verify against your own course material before the exam.</p>
+  <p><a href="DAV_00_Index.html">&larr; Back to study hub</a></p>
+</footer>
+</div>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr; TOP</button>
+
+<script>
+/* ============ COLLAPSIBLE ANSWER KEYS ============ */
+function toggleQA(el){ el.parentElement.classList.toggle('open'); }
+function openAllQA(open){
+  document.querySelectorAll('.qa').forEach(function(q){ q.classList.toggle('open', open); });
+}
+
+/* ============ FLASHCARDS ============ */
+function flipCard(el){
+  var flipped = el.classList.toggle('flipped');
+  el.querySelector('.face').innerHTML = flipped ? el.dataset.back : el.dataset.front;
+  el.querySelector('.flip-hint').textContent = flipped ? 'BACK' : 'FRONT';
+}
+function flipAll(open){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    var isFlipped = c.classList.contains('flipped');
+    if(isFlipped !== open) flipCard(c);
+  });
+}
+function shuffleCards(){
+  var grid = document.getElementById('flashGrid');
+  if(!grid) return;
+  var kids = Array.prototype.slice.call(grid.children);
+  for(var i=kids.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = kids[i]; kids[i] = kids[j]; kids[j] = t;
+  }
+  kids.forEach(function(k){ grid.appendChild(k); });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    c.dataset.front = c.querySelector('.face').innerHTML;
+    c.querySelector('.flip-hint').textContent = 'FRONT';
+  });
+});
+
+/* ============ QUIZ ENGINE ============ */
+/* QUIZ is defined per page: [{q, o:[...], a:index, e:"explanation", tag:"category"}] */
+var qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:[] };
+
+function qStart(shuffleIt){
+  /* Always randomise OPTION order so position carries no signal,
+     even when the question order itself is kept. */
+  var pool = QUIZ.map(randomiseOptions);
+  if(shuffleIt) shuffleArr(pool);
+  qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:pool };
+  qRender();
+}
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function randomiseOptions(q){
+  var idx = q.o.map(function(_,i){ return i; });
+  shuffleArr(idx);
+  return {
+    q: q.q,
+    tag: q.tag,
+    e: q.e,
+    o: idx.map(function(i){ return q.o[i]; }),
+    a: idx.indexOf(q.a)
+  };
+}
+function qRender(){
+  var host = document.getElementById('quizHost');
+  if(!host) return;
+  if(qState.i >= qState.pool.length){ qResults(); return; }
+  var q = qState.pool[qState.i];
+  var total = qState.pool.length;
+  var pct = Math.round((qState.i/total)*100);
+
+  var opts = q.o.map(function(opt,i){
+    var cls = 'option';
+    if(qState.submitted){
+      cls += ' disabled';
+      if(i===q.a) cls += ' correct';
+      else if(i===qState.picked) cls += ' incorrect';
+    }
+    return '<div class="'+cls+'" onclick="qPick('+i+')">'+
+           '<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+opt+'</span></div>';
+  }).join('');
+
+  var fb = '';
+  if(qState.submitted){
+    var ok = qState.picked===q.a;
+    fb = '<div class="feedback '+(ok?'correct':'incorrect')+'">'+
+         '<span class="verdict">'+(ok?'Correct.':'Not quite — answer is '+String.fromCharCode(65+q.a)+'.')+'</span>'+
+         q.e+'</div>';
+  }
+
+  host.innerHTML =
+    '<div class="quiz-bar">'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%;"></div></div>'+
+      '<span class="q-counter">Q '+(qState.i+1)+' / '+total+' &nbsp;&middot;&nbsp; SCORE '+qState.score+'/'+qState.answered+'</span>'+
+    '</div>'+
+    '<div style="margin-bottom:12px;"><span class="badge t">'+(q.tag||'Concept')+'</span></div>'+
+    '<div class="q-card">'+
+      '<div class="q-text"><span class="qn">'+(qState.i+1)+'.</span>'+q.q+'</div>'+
+      '<div class="options">'+opts+'</div>'+
+      fb+
+      '<div style="display:flex;justify-content:flex-end;margin-top:20px;gap:10px;">'+
+        '<button class="primary" id="qBtn" onclick="'+(qState.submitted?'qNext()':'qSubmit()')+'" '+
+          (qState.picked===null?'disabled':'')+'>'+
+          (qState.submitted ? (qState.i+1<total?'Next question':'See results') : 'Submit answer')+
+        '</button>'+
+      '</div>'+
+    '</div>';
+}
+function qPick(i){ if(qState.submitted) return; qState.picked = i; qRender(); }
+function qSubmit(){
+  if(qState.picked===null || qState.submitted) return;
+  qState.submitted = true;
+  qState.answered++;
+  if(qState.picked === qState.pool[qState.i].a) qState.score++;
+  qRender();
+}
+function qNext(){ qState.i++; qState.picked=null; qState.submitted=false; qRender(); }
+function qResults(){
+  var host = document.getElementById('quizHost');
+  var total = qState.answered;
+  var pct = total ? Math.round((qState.score/total)*100) : 0;
+  var verdict = pct>=85 ? 'Exam-ready on this module. Move to the past-paper section below.'
+              : pct>=60 ? 'Solid base — re-read the flashcards for the items you missed, then retake.'
+              : 'Go back to Section 1 and re-read the core notes before retaking this quiz.';
+  host.innerHTML =
+    '<div class="score-block">'+
+      '<div class="score-circle" style="--pct:'+pct+';"><div class="inner">'+
+        '<span class="pct">'+pct+'%</span><span class="lbl">SCORE</span></div></div>'+
+      '<div class="score-meta"><p><strong>'+qState.score+' / '+total+'</strong> correct</p><p>'+verdict+'</p></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+      '<button class="primary" onclick="qStart(true)">Retake (shuffled)</button>'+
+      '<button class="ghost" onclick="qStart(false)">Retake in order</button>'+
+    '</div>';
+}
+
+/* ============ BACK TO TOP ============ */
+window.addEventListener('scroll', function(){
+  document.getElementById('totop').classList.toggle('show', window.scrollY > 600);
+});
+
+/* ============ INIT ============ */
+if (typeof QUIZ !== 'undefined') qStart(false);
+</script>
+</body>
+</html>

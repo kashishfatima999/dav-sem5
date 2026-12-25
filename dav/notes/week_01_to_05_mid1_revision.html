@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Final Boss — Mid 1 Capstone Test · DS-3001</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622;
+    --bg-2:#0e1c2b;
+    --surface:#122536;
+    --surface-2:#173049;
+    --line:#24435f;
+    --text:#e9eef2;
+    --text-dim:#8fa4b5;
+    --teal:#4fb8ae;
+    --teal-dim:#2c5c58;
+    --bronze:#b3814b;
+    --silver:#b9c3cb;
+    --gold:#d9a441;
+    --danger:#e0685a;
+    --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 90px;}
+  h1,h2,h3,h4{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+
+  /* Masthead */
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--bg);background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));
+    padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap;
+  }
+  .brand h1{font-size:28px;line-height:1.2;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:4px;max-width:640px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:28px 0;opacity:.55;}
+  .crumbs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px;letter-spacing:.02em;}
+  .crumbs a{color:var(--teal);text-decoration:none;}
+  .crumbs a:hover{text-decoration:underline;}
+
+  /* Table of contents */
+  .toc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:16px 20px;margin-bottom:8px;}
+  .toc h4{font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-weight:500;letter-spacing:.04em;margin-bottom:10px;}
+  .toc ol{margin:0;padding-left:20px;color:var(--text-dim);font-size:14.5px;}
+  .toc li{margin:5px 0;}
+  .toc a{color:var(--text);text-decoration:none;}
+  .toc a:hover{color:var(--teal);}
+
+  /* Section shells */
+  section.block{margin-top:44px;scroll-margin-top:18px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--bg);
+    background:var(--teal);padding:3px 8px;border-radius:3px;font-weight:600;
+  }
+  .sec-head h2{font-size:23px;}
+  .sec-head .sub{color:var(--text-dim);font-size:13.5px;width:100%;margin-top:2px;}
+  .block h3{font-size:19px;margin:30px 0 10px;color:var(--text);}
+  .block h4{font-size:15.5px;margin:20px 0 8px;color:var(--teal);}
+  .block p{font-size:15px;color:#cfdae3;margin:10px 0;}
+  .block ul,.block ol{font-size:15px;color:#cfdae3;padding-left:22px;margin:10px 0;}
+  .block li{margin:6px 0;}
+  .block strong{color:var(--text);}
+  .block em{color:var(--silver);font-style:italic;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:3px;color:#a8e0d8;}
+
+  /* Callouts */
+  .callout{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--surface);
+    border-radius:var(--radius);padding:14px 18px;margin:18px 0;font-size:14.5px;color:#cfdae3;}
+  .callout .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;
+    color:var(--teal);margin-bottom:6px;font-weight:600;}
+  .callout p{margin:6px 0;font-size:14.5px;}
+  .callout.exam{border-left-color:var(--gold);}
+  .callout.exam .lbl{color:var(--gold);}
+  .callout.trap{border-left-color:var(--danger);}
+  .callout.trap .lbl{color:var(--danger);}
+  .callout.key{border-left-color:var(--success);}
+  .callout.key .lbl{color:var(--success);}
+
+  /* Concept cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;border-top:3px solid var(--teal);}
+  .card.bronze{border-top-color:var(--bronze);}
+  .card.silver{border-top-color:var(--silver);}
+  .card.gold{border-top-color:var(--gold);}
+  .card h4{margin:0 0 6px;font-size:16px;color:var(--text);font-family:'Source Serif 4',Georgia,serif;}
+  .card p{margin:0;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:.05em;display:block;margin-bottom:8px;}
+
+  /* Tables */
+  .tbl-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;min-width:460px;}
+  table.breakdown th,table.breakdown td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.breakdown thead th{color:var(--text-dim);font-weight:600;font-size:12px;background:var(--bg-2);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;text-transform:uppercase;}
+  table.breakdown tbody tr:last-child td{border-bottom:none;}
+  table.breakdown tbody tr:nth-child(even){background:rgba(23,48,73,0.35);}
+  table.breakdown td strong{color:var(--text);}
+
+  /* Diagrams */
+  pre.diagram{
+    background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--silver);
+    border-radius:var(--radius);padding:16px 18px;overflow-x:auto;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;color:#b7cbd8;margin:18px 0;
+  }
+  .svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:18px 0;overflow-x:auto;}
+  .svg-wrap svg{display:block;width:100%;height:auto;min-width:430px;}
+  .fig-cap{font-size:12.5px;color:var(--text-dim);margin-top:8px;font-style:italic;}
+
+  /* Code blocks */
+  .code-block{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);}
+  .code-block .code-head{
+    background:var(--surface-2);padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--text-dim);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .code-block .code-head .lang{color:var(--gold);font-weight:600;}
+  .code-block pre{margin:0;padding:15px 18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;
+    font-size:12.8px;line-height:1.62;color:#d6e3ec;}
+  .code-block pre .c{color:#6f8a9c;font-style:italic;}
+  .code-block pre .k{color:#d9a441;}
+  .code-block pre .s{color:#7fd3a4;}
+  .code-block pre .f{color:#6fc9de;}
+  .code-block pre .n{color:#e0968a;}
+  .code-note{font-size:13.5px;color:var(--text-dim);margin:-8px 0 18px;padding-left:12px;border-left:2px solid var(--line);}
+
+  /* Line-by-line breakdown */
+  ol.linebreak{list-style:none;padding-left:0;}
+  ol.linebreak li{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;margin:8px 0;font-size:14px;color:#cfdae3;
+  }
+  ol.linebreak li code{background:var(--bg);}
+
+  /* Flashcards */
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0;}
+  .fcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;min-height:126px;display:flex;flex-direction:column;justify-content:center;
+    transition:border-color .12s ease, transform .12s ease, background .12s ease;position:relative;
+  }
+  .fcard:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+  .fcard .fq{font-size:15px;font-weight:600;line-height:1.45;padding-right:36px;}
+  .fcard .fa{font-size:14px;color:#bfeee4;line-height:1.5;}
+  .fcard .fa .term{color:var(--success);font-family:'IBM Plex Mono',monospace;font-size:12px;display:block;margin-bottom:6px;letter-spacing:.03em;}
+  .fcard .flip-hint{position:absolute;top:10px;right:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.65;}
+  .fcard.flipped{background:var(--surface-2);border-color:var(--teal-dim);}
+  .flash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+
+  /* Quiz */
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px;}
+  .q-text{font-size:16px;line-height:1.5;margin-bottom:16px;font-weight:600;}
+  .q-text .qn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option{
+    display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);font-size:14.5px;color:#cfdae3;
+    transition:border-color .1s ease, background .1s ease;
+  }
+  .option:hover{border-color:var(--teal-dim);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option.disabled{cursor:default;}
+  .feedback{margin-top:16px;padding:13px 16px;border-radius:var(--radius);font-size:14px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:120px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;
+    border:1px solid var(--line);color:var(--text-dim);letter-spacing:.02em;display:inline-block;
+  }
+  .badge.t{border-color:var(--teal-dim);color:var(--teal);}
+  .badge.g{border-color:var(--bronze);color:#e0be8b;}
+  .badge.d{border-color:rgba(224,104,90,.5);color:var(--danger);}
+
+  /* Collapsible answer keys */
+  .qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;}
+  .qa > .qa-q{
+    padding:15px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;
+    font-size:15px;font-weight:600;line-height:1.5;background:var(--surface);
+    transition:background .12s ease;
+  }
+  .qa > .qa-q:hover{background:var(--surface-2);}
+  .qa > .qa-q .chev{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:13px;flex:0 0 auto;transition:transform .15s ease;margin-top:2px;}
+  .qa.open > .qa-q .chev{transform:rotate(90deg);}
+  .qa > .qa-q .marks{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:400;flex:0 0 auto;
+  }
+  .qa-a{display:none;padding:2px 18px 18px;border-top:1px solid var(--line);background:var(--bg-2);}
+  .qa.open .qa-a{display:block;}
+  .qa-a .model{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--success);
+    margin:14px 0 8px;font-weight:600;
+  }
+  .qa-a p,.qa-a li{font-size:14.5px;color:#cfdae3;}
+  .qa-a h4{font-size:15px;margin:16px 0 6px;color:var(--teal);}
+
+  /* Buttons */
+  button.primary{
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;
+    font-weight:700;font-size:14px;padding:10px 18px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    font-size:13px;padding:8px 15px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+
+  /* Score box */
+  .score-block{display:flex;align-items:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+  .score-circle{
+    width:104px;height:104px;border-radius:50%;flex:0 0 104px;
+    background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-circle .inner{width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;}
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.03em;}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;}
+  .score-meta strong{color:var(--text);}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--text-dim);font-size:12.5px;text-align:center;line-height:1.7;}
+  footer a{color:var(--teal);text-decoration:none;}
+
+  .totop{position:fixed;right:18px;bottom:18px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s ease;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);border-radius:var(--radius);
+    padding:8px 13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .totop.show{opacity:1;pointer-events:auto;}
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 80px;}
+    .brand h1{font-size:23px;}
+    .sec-head h2{font-size:20px;}
+    .code-block pre{font-size:12px;}
+  }
+  @media print{
+    body{background:#fff;color:#000;}
+    .qa-a{display:block !important;}
+    .totop{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="exambar" id="examBar">
+  <div class="eb-left">
+    <span class="eb-title">FINAL BOSS &mdash; MID 1</span>
+    <span class="eb-sub">DS-3001 &middot; 100 marks &middot; 2 hours</span>
+  </div>
+  <div class="eb-right">
+    <span class="timer" id="timer">02:00:00</span>
+    <button class="ghost tiny" id="timerBtn" onclick="toggleTimer()">Start</button>
+    <button class="ghost tiny" onclick="resetTimer()">Reset</button>
+    <span class="eb-score" id="liveScore">0 / 100</span>
+  </div>
+</div>
+
+<div class="crumbs"><a href="DAV_00_Index.html">DAV Study Hub</a> &nbsp;/&nbsp; Final Boss Test</div>
+
+<div class="brand"><span class="mark">FINAL BOSS</span><h1>Mid 1 Capstone Test</h1></div>
+<p class="tagline">A concise sweep of every concept in the course, followed by the hardest two-hour paper the syllabus can justify. Built from the real Mid&nbsp;1 format, the four quiz papers, and every trap identified in Modules&nbsp;01&ndash;08.</p>
+
+<div class="divider"></div>
+
+<div class="callout exam">
+  <span class="lbl">HOW TO USE THIS PAPER</span>
+  <p><strong>Read Part&nbsp;0 first</strong> (15 min) &mdash; it is the whole course compressed. Then <strong>start the timer</strong> and sit Parts&nbsp;1&ndash;4 closed-book, on paper, in order. Do not open a single solution until the timer runs out.</p>
+  <p><strong>Marking:</strong> Section&nbsp;A grades itself. For Sections&nbsp;B&ndash;D, reveal the marking scheme afterwards and award yourself marks honestly using the tick-boxes &mdash; they tally into the live score in the bar above.</p>
+  <p><strong>Suggested split:</strong> A&nbsp;25&nbsp;min &middot; B&nbsp;40&nbsp;min &middot; C&nbsp;25&nbsp;min &middot; D&nbsp;30&nbsp;min.</p>
+</div>
+
+<!-- ==================================================================== -->
+<!-- PART 0 — CONCEPT OVERVIEW                                            -->
+<!-- ==================================================================== -->
+<section class="block" id="p0">
+  <div class="sec-head">
+    <span class="sec-num">PART 0</span>
+    <h2>The Whole Course, Compressed</h2>
+    <span class="sub">Everything examinable, in eight blocks. If you can reproduce these from memory you are ready.</span>
+  </div>
+
+  <div class="ov">
+    <h4><span class="ovn">01</span> Why We Visualize &middot; Veridical Data Science</h4>
+    <ul>
+      <li><strong>Anscombe&rsquo;s quartet</strong> &mdash; four datasets, identical stats: mean&nbsp;X&nbsp;9, var&nbsp;X&nbsp;11, mean&nbsp;Y&nbsp;7.50, var&nbsp;Y&nbsp;4.125, <strong>r&nbsp;=&nbsp;0.816</strong>; totally different shapes. Lesson: <em>summary statistics are lossy &mdash; plot before you trust.</em></li>
+      <li><strong>PCS</strong> = <strong>P</strong>redictability (holds on future/external data &rarr; train/validation/test) &middot; <strong>C</strong>omputability (clear, efficient, scalable, <em>reproducible</em>) &middot; <strong>S</strong>tability (conclusions survive realistic perturbations to data, <em>judgment calls</em> and algorithmic choices).</li>
+      <li><strong>Three realms</strong>: real-world &rarr; data &rarr; algorithmic. The first bridge is <strong>measurement and data collection</strong> (not algorithms).</li>
+      <li><strong>ROCCC</strong> (judges the <em>input</em>): Reliable, Original, Comprehensive, Current, Cited. <strong>PCS judges the <em>output</em>.</strong></li>
+      <li><strong>Biases</strong>: <em>confirmation</em> = not scrutinising a result because <strong>you</strong> expected it; <em>desirability</em> = chasing the result <strong>others</strong> expect.</li>
+      <li><strong>Misleading mechanisms</strong>: truncated baseline &middot; inconsistent axis &middot; wrong encoding (area/3-D) &middot; selective framing.</li>
+    </ul>
+  </div>
+
+  <div class="ov">
+    <h4><span class="ovn">02</span> The Data Analysis Lifecycle</h4>
+    <ul>
+      <li><strong>Order</strong>: question formulation &rarr; data collection &rarr; cleaning &rarr; EDA &rarr; <em>intrinsic structure</em> &rarr; <em>modelling</em> &rarr; evaluation &rarr; communication. <strong>Stages 5 and 6 are the only optional ones.</strong></li>
+      <li><strong>Highly iterative</strong>, never strictly linear. Data can&rsquo;t answer the question &rarr; <strong>refine the question or acquire new data</strong> (never &ldquo;use a bigger model&rdquo;).</li>
+      <li><strong>Domain knowledge is crucial at every stage.</strong> Rows = observational units, columns = variables.</li>
+      <li><strong>Predictability plan is made up front</strong>: collect future-resembling data, else split train/validation/test.</li>
+      <li><strong>Evaluation</strong> = critical thinking + PCS + domain experts + <strong>negative control</strong>.</li>
+      <li><strong>Realm-alignment pitfalls</strong>: linear &rarr; fails on threshold/interaction effects; trees &rarr; <strong>cannot extrapolate</strong>; deep nets &rarr; fit spurious correlations (the <em>X-ray watermark</em>).</li>
+    </ul>
+  </div>
+
+  <div class="ov">
+    <h4><span class="ovn">03</span> Data Preparation &nbsp;<span class="hot">HIGHEST YIELD</span></h4>
+    <ul>
+      <li><strong>Cleaning</strong> makes data <em>correct</em> (raw &rarr; unambiguous). <strong>Preprocessing</strong> makes it <em>suitable for an algorithm</em> (clean &rarr; scaled/encoded).</li>
+      <li><strong>Tidy data</strong> = every variable a column, every observation a row.</li>
+      <li><strong>4 steps</strong>: domain research &rarr; load &rarr; examine &amp; plan &rarr; execute clean.</li>
+      <li><strong>4 best practices</strong>: never overwrite raw &middot; encapsulate in functions with explicit judgment-call parameters &middot; document alternatives &middot; investigate stability. <em>Excel hand-edits are bad because they are untrackable &rarr; irreproducible.</em></li>
+      <li><strong>Least squares</strong>: <code>m = (n&Sigma;xy &minus; &Sigma;x&Sigma;y) / (n&Sigma;x&sup2; &minus; (&Sigma;x)&sup2;)</code>, <code>c = (&Sigma;y &minus; m&Sigma;x)/n</code>. Fit on <strong>complete, valid</strong> rows only.</li>
+      <li><strong>Min&ndash;max</strong>: <code>v&prime; = (v&minus;min)/(max&minus;min) &times; (newmax&minus;newmin) + newmin</code>. <strong>Z-score</strong>: <code>z = (v&minus;&mu;)/&sigma;</code> &mdash; unbounded, so never for &ldquo;map to [0,1]&rdquo;.</li>
+      <li><strong>IQR</strong>: <code>IQR = Q3&minus;Q1</code>, fences <code>Q1&minus;1.5&times;IQR</code> / <code>Q3+1.5&times;IQR</code>. <strong>An IQR outlier is not the same as an invalid value.</strong></li>
+    </ul>
+  </div>
+
+  <div class="ov">
+    <h4><span class="ovn">04</span> Exploratory Data Analysis</h4>
+    <ul>
+      <li><strong>CDA</strong> = inference via probability models. <strong>EDA</strong> = discovery, rough, <em>for you</em>. <strong>Explanatory</strong> = polished, <em>for an audience</em>. EDA comes <strong>first</strong>.</li>
+      <li><strong>Start</strong> with a <strong>question-and-answer workflow guided by domain knowledge</strong> &mdash; not a brute-force pairplot, not clustering first, not dropping missing/outliers first.</li>
+      <li><strong>Geoms</strong>: 1 continuous &rarr; <strong>histogram</strong>; 2 continuous &rarr; scatter; over time &rarr; line; 1 categorical &rarr; bar (zero baseline); continuous by group &rarr; <strong>boxplot</strong>; 2 categorical &rarr; heatmap.</li>
+      <li><strong>Mean far from median &rarr; skew</strong>; report the median. Bin width is a judgment call &mdash; redraw before claiming a shape.</li>
+      <li>Non-zero baseline: acceptable on a <em>line</em> (slope is read), never on a <em>bar</em> (length is read).</li>
+    </ul>
+  </div>
+
+  <div class="ov">
+    <h4><span class="ovn">05</span> Lakehouse &amp; Delta Lake</h4>
+    <ul>
+      <li><strong>Warehouse</strong> (ACID, structured, scales up) &rarr; <strong>Lake</strong> (any format, scales out, but <strong>BASE</strong> &rarr; orphan files, wrong counts, data swamp) &rarr; <strong>Lakehouse</strong> (both).</li>
+      <li><strong>Anatomy</strong>: data files = <strong>Parquet</strong>; commits = <strong>JSON</strong> in <code>_delta_log/</code>, one per transaction, each a new version; <strong>checkpoints = Parquet, every 10 transactions</strong>.</li>
+      <li><strong>Protocol goals (5)</strong>: serializable ACID writes &middot; snapshot isolation for reads &middot; scalability to billions of files &middot; self-describing &middot; incremental processing. <em>All interaction begins by reading the log.</em></li>
+      <li><strong>MVCC + copy-on-write</strong>: DELETE writes a new file and <strong>tombstones</strong> the old one &rarr; time travel works.</li>
+      <li><strong>DELETE</strong> = logical &middot; <strong>VACUUM</strong> = physical, <strong>restricts time travel</strong> &middot; <strong>OPTIMIZE</strong> = compaction, fixes the <strong>small-file problem</strong> (frees no space).</li>
+      <li><strong>Enforcement blocks; evolution adapts</strong> (<code>mergeSchema</code> &rarr; new column, existing rows <strong>null</strong>). Table Features from <strong>2.3.0</strong>; UniForm Iceberg <strong>3.0.0</strong>, Hudi <strong>3.2.0</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="ov">
+    <h4><span class="ovn">06</span> Medallion Architecture</h4>
+    <ul>
+      <li><strong>Logical layers, not physical</strong> &mdash; one logical layer may span several physical sublayers.</li>
+      <li><strong>Bronze</strong>: raw, original structure, <strong>immutable</strong>; high volume/variety/veracity. <strong>Silver</strong>: cleansed, standardised, deduplicated, <strong>still granular, still source-oriented</strong>. <strong>Gold</strong>: curated, aggregated, cross-source, business-ready.</li>
+      <li><strong>Landing / pre-Bronze</strong>: decompress, checksums, metadata, <strong>protect against API errors</strong>.</li>
+      <li><strong>Append</strong> only adds &middot; <strong>merge</strong> upserts. Incremental load&rsquo;s cost = <strong>pipeline state complexity</strong>. Source updates old records &rarr; use <strong>CDC</strong>.</li>
+      <li><strong>Idempotency</strong> = same input, same output state, no duplicates.</li>
+      <li><strong>Schema drift &rarr; handled Bronze&nbsp;&rarr;&nbsp;Silver.</strong> <strong>Surrogate keys and SCD2 &rarr; Gold.</strong> No cross-source joins in Silver (coupling).</li>
+      <li><strong>Star schema</strong> (fact + dimensions, declare the grain) vs <strong>OBT</strong> (flat, no joins, loved by data scientists).</li>
+    </ul>
+  </div>
+
+  <div class="ov">
+    <h4><span class="ovn">07</span> Distributed Processing</h4>
+    <ul>
+      <li>Hadoop MR&rsquo;s two failures: <strong>disk round-trips between map and reduce</strong> (bad for iterative/interactive) and <strong>workload fragmentation</strong> (Hive/Storm/Impala/Giraph/Drill/Mahout, each with its own API).</li>
+      <li>Spark = <strong>unified engine for large-scale distributed data processing</strong>, in-memory intermediates. Four characteristics: <strong>speed, ease of use, modularity, extensibility</strong> (<em>decouples compute from storage, unlike Hadoop</em>).</li>
+      <li>Components: <strong>Spark SQL, MLlib, Structured Streaming, GraphX</strong>.</li>
+      <li>Architecture: <strong>driver</strong> (SparkSession, requests resources, builds the DAG, schedules tasks) &middot; <strong>cluster manager</strong> (standalone/YARN/Mesos/Kubernetes) &middot; <strong>executor</strong> (runs tasks; usually one per node).</li>
+      <li><strong>YARN client vs cluster differ only in where the driver runs.</strong> Local mode: executor shares the driver&rsquo;s JVM.</li>
+      <li><strong>1 task = 1 core = 1 partition</strong>; data locality minimises network transfer.</li>
+    </ul>
+  </div>
+
+  <div class="ov">
+    <h4><span class="ovn">08</span> Spark Structured APIs</h4>
+    <ul>
+      <li><strong>RDD = dependencies + partitions + compute function.</strong> Dependencies give resiliency. Problem: the compute function is <strong>opaque</strong> &mdash; Spark sees only a lambda, so it cannot optimise.</li>
+      <li><strong>Transformations are lazy</strong> (recorded as lineage, return a new DataFrame &rarr; immutability); <strong>actions are eager</strong>. Lazy evaluation buys <strong>optimisation + fault tolerance</strong> (replay the lineage).</li>
+      <li><strong>Narrow</strong> (filter, select) = one input partition &rarr; one output partition, no exchange. <strong>Wide</strong> (groupBy, orderBy, join) = shuffle = <strong>stage boundary</strong>.</li>
+      <li><strong>Jobs = actions &middot; stages = shuffles + 1 &middot; tasks = partitions per stage.</strong> Spark UI on port <strong>4040</strong>.</li>
+      <li><strong>Schema up front</strong>: relieves inference &middot; avoids a separate scan job &middot; detects errors early. DDL string or StructType.</li>
+      <li><strong>Catalyst</strong>: analysis &rarr; logical optimization (pushdown, pruning, constant folding) &rarr; physical planning &rarr; code generation (<strong>Tungsten whole-stage codegen</strong> collapses a stage into one function).</li>
+      <li>Datasets = compile-time type safety, <strong>Scala/Java only</strong>. Python &rarr; DataFrames.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<div class="callout trap" style="margin-bottom:8px;">
+  <span class="lbl">STOP &mdash; START THE TIMER NOW</span>
+  <p>Everything below is the paper. Attempt it closed-book, on paper, before revealing anything.</p>
+</div>
+
+<!-- ==================================================================== -->
+<!-- SECTION A — MCQ                                                      -->
+<!-- ==================================================================== -->
+<section class="block" id="secA">
+  <div class="sec-head">
+    <span class="sec-num">SECTION A</span>
+    <h2>Multiple Choice</h2>
+    <span class="sub">20 questions &middot; 1 mark each &middot; 20 marks &middot; suggested 25 minutes. Every distractor here is one a past paper actually used.</span>
+  </div>
+
+  <div id="mcqHost"></div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px;">
+    <button class="primary" id="submitA" onclick="gradeA()">Submit Section A</button>
+    <button class="ghost" onclick="resetA()">Clear answers</button>
+    <span class="q-counter" id="aProgress">0 / 20 answered</span>
+  </div>
+  <div id="aResult"></div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- SECTION B — NUMERICAL                                                -->
+<!-- ==================================================================== -->
+<section class="block" id="secB">
+  <div class="sec-head">
+    <span class="sec-num">SECTION B</span>
+    <h2>Data Preparation &mdash; Numerical</h2>
+    <span class="sub">30 marks &middot; suggested 40 minutes &middot; <strong>show all working to get full marks</strong>.</span>
+  </div>
+
+  <p>A consultancy records the following about twelve employees. <code>NA</code> denotes a missing value.</p>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>ID</th><th>Age</th><th>Hours / week</th><th>Experience (months)</th><th>Salary (USD/hr)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>34</td><td>20</td><td>12</td><td>32</td></tr>
+      <tr><td>2</td><td>46</td><td>25</td><td>26</td><td>34</td></tr>
+      <tr><td>3</td><td>28</td><td>28</td><td>8</td><td><strong>NA</strong></td></tr>
+      <tr><td>4</td><td>58</td><td>30</td><td>40</td><td>41</td></tr>
+      <tr><td>5</td><td>22</td><td><strong>200</strong></td><td><strong>&minus;6</strong></td><td>58</td></tr>
+      <tr><td>6</td><td>42</td><td>35</td><td>22</td><td>49</td></tr>
+      <tr><td>7</td><td>62</td><td>40</td><td>96</td><td>55</td></tr>
+      <tr><td>8</td><td>24</td><td>45</td><td>4</td><td>59</td></tr>
+      <tr><td>9</td><td>50</td><td>48</td><td>30</td><td><strong>NA</strong></td></tr>
+      <tr><td>10</td><td>38</td><td>50</td><td>18</td><td>64</td></tr>
+      <tr><td>11</td><td>54</td><td>55</td><td>34</td><td>74</td></tr>
+      <tr><td>12</td><td>30</td><td><strong>NA</strong></td><td>14</td><td>45</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="qpart">
+    <div class="qhead"><span class="qid">B1</span> Assume a linear relationship between <em>hours per week</em> and <em>salary</em>. Using <strong>linear-regression imputation</strong>, impute the missing salaries. State clearly which rows you use to fit the line and why. <span class="mk">12 marks</span></div>
+  </div>
+  <div class="qpart">
+    <div class="qhead"><span class="qid">B2</span> Apply the <strong>IQR method</strong> to the <em>Experience</em> column. Report Q1, Q3, the IQR, both fences, and every outlier. Then state, with justification, which values in that column are <strong>data errors</strong> &mdash; and explain why the two sets are not the same. <span class="mk">8 marks</span></div>
+  </div>
+  <div class="qpart">
+    <div class="qhead"><span class="qid">B3</span> Scale the <em>Age</em> column to the range <strong>[&minus;1, 1]</strong>. Give the formula, the scaled value for IDs 1, 5, 6 and 7, and two sanity checks that prove your mapping is correct. <span class="mk">6 marks</span></div>
+  </div>
+  <div class="qpart">
+    <div class="qhead"><span class="qid">B4</span> A separate assessment column contains the eight values <strong>2, 4, 4, 4, 5, 5, 7, 9</strong>. Standardise it with a z-score and give <em>z</em> for the values 9 and 2. State which standard deviation you used and why the choice matters. <span class="mk">4 marks</span></div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Reveal Section B marking scheme and full solution</span>
+      <span class="marks">30 marks</span></div>
+    <div class="qa-a">
+
+      <div class="model">B1 &mdash; REGRESSION IMPUTATION (12)</div>
+      <h4>Step 1 &mdash; decide the fit set <span class="mk">3 marks</span></h4>
+      <p>Fit only on rows where <strong>both</strong> the predictor and the target are present <strong>and valid</strong>.</p>
+      <ul>
+        <li><strong>Exclude IDs 3 and 9</strong> &mdash; salary is missing, so they carry no information about the relationship. These are the rows to be imputed.</li>
+        <li><strong>Exclude ID 12</strong> &mdash; hours is <code>NA</code>, so it cannot contribute to a fit on hours (and it cannot be imputed either: no predictor).</li>
+        <li><strong>Exclude ID 5</strong> &mdash; <strong>200 hours per week is impossible</strong> (a week holds 168). This is an <em>invalid value</em>, not a large one: it must be treated as missing before fitting. <em>This is the trap in the question.</em></li>
+      </ul>
+      <p><strong>Fit set = IDs 1, 2, 4, 6, 7, 8, 10, 11 &rarr; n = 8.</strong></p>
+
+      <h4>Step 2 &mdash; the sums <span class="mk">3 marks</span></h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>ID</th><th>x (hours)</th><th>y (salary)</th><th>xy</th><th>x&sup2;</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>20</td><td>32</td><td>640</td><td>400</td></tr>
+          <tr><td>2</td><td>25</td><td>34</td><td>850</td><td>625</td></tr>
+          <tr><td>4</td><td>30</td><td>41</td><td>1230</td><td>900</td></tr>
+          <tr><td>6</td><td>35</td><td>49</td><td>1715</td><td>1225</td></tr>
+          <tr><td>7</td><td>40</td><td>55</td><td>2200</td><td>1600</td></tr>
+          <tr><td>8</td><td>45</td><td>59</td><td>2655</td><td>2025</td></tr>
+          <tr><td>10</td><td>50</td><td>64</td><td>3200</td><td>2500</td></tr>
+          <tr><td>11</td><td>55</td><td>74</td><td>4070</td><td>3025</td></tr>
+          <tr><td><strong>&Sigma;</strong></td><td><strong>300</strong></td><td><strong>408</strong></td><td><strong>16560</strong></td><td><strong>12300</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>Step 3 &mdash; slope and intercept <span class="mk">4 marks</span></h4>
+      <pre class="diagram">      n&middot;&Sigma;xy &minus; &Sigma;x&middot;&Sigma;y        8(16560) &minus; (300)(408)      132 480 &minus; 122 400      10 080
+ m = ───────────────────  =  ──────────────────────  =  ───────────────────  =  ────────  =  1.2
+      n&middot;&Sigma;x&sup2; &minus; (&Sigma;x)&sup2;          8(12300) &minus; (300)&sup2;         98 400 &minus; 90 000        8 400
+
+      &Sigma;y &minus; m&middot;&Sigma;x      408 &minus; 1.2(300)      408 &minus; 360       48
+ c = ───────────── =  ─────────────────  =  ────────────  =  ───  =  6
+           n                  8                   8           8
+
+ FITTED MODEL:   Salary = 1.2 &times; hours + 6</pre>
+
+      <h4>Step 4 &mdash; impute <span class="mk">2 marks</span></h4>
+      <pre class="diagram"> ID 3:  hours = 28  &rarr;  1.2(28) + 6 = 33.6 + 6 = 39.6
+ ID 9:  hours = 48  &rarr;  1.2(48) + 6 = 57.6 + 6 = 63.6</pre>
+      <p><strong>ID 12 cannot be imputed by this method</strong> &mdash; its predictor is missing. Say so explicitly; leaving it silently unaddressed loses a mark.</p>
+
+      <div class="callout trap" style="margin:14px 0;">
+        <span class="lbl">THE TRAP, QUANTIFIED</span>
+        <p>Include ID&nbsp;5 (hours&nbsp;=&nbsp;200, salary&nbsp;=&nbsp;58) in the fit and you get <strong>m&nbsp;=&nbsp;0.0926, c&nbsp;=&nbsp;46.63</strong>, imputing ID&nbsp;3 as <strong>49.23</strong> instead of 39.60. One impossible value flattens the slope by more than 90%. That single leverage point is Anscombe&rsquo;s Dataset&nbsp;D in miniature &mdash; and it is why validity screening comes <em>before</em> model fitting.</p>
+      </div>
+      <p><strong>Remarks worth marks:</strong> state the assumption granted by the question (linearity, other variables redundant); note that both imputed points now sit <strong>exactly on the line</strong>, understating uncertainty and inflating any R&sup2; computed afterwards; and flag the imputed rows (<code>salary_was_imputed</code>).</p>
+
+      <div class="model">B2 &mdash; IQR OUTLIERS (8)</div>
+      <h4>Step 1 &mdash; sort; note n is EVEN <span class="mk">2 marks</span></h4>
+      <pre class="diagram"> sorted:  &minus;6,  4,  8, 12, 14, 18 │ 22, 26, 30, 34, 40, 96
+ position  1   2   3   4   5   6 │  7   8   9  10  11  12
+                                 ↑
+                    n = 12 (EVEN) → the halves split cleanly;
+                    there is no middle value to exclude.
+
+ Q2 = (18 + 22)/2 = 20</pre>
+      <h4>Step 2 &mdash; quartiles and fences <span class="mk">3 marks</span></h4>
+      <pre class="diagram"> Lower half: &minus;6, 4, 8, 12, 14, 18   →  Q1 = (8 + 12)/2  = 10
+ Upper half: 22, 26, 30, 34, 40, 96  →  Q3 = (30 + 34)/2 = 32
+
+ IQR = Q3 &minus; Q1 = 32 &minus; 10 = 22
+
+ LB = Q1 &minus; 1.5 &times; IQR = 10 &minus; 33 = &minus;23
+ UB = Q3 + 1.5 &times; IQR = 32 + 33 =  65</pre>
+      <h4>Step 3 &mdash; outliers <span class="mk">1 mark</span></h4>
+      <p>Values outside [&minus;23,&nbsp;65]: <strong>96 only</strong> (ID&nbsp;7).</p>
+      <h4>Step 4 &mdash; data errors, and why the sets differ <span class="mk">2 marks</span></h4>
+      <div class="callout key" style="margin:12px 0;">
+        <p><strong>&minus;6 (ID&nbsp;5) is a data error but is NOT an IQR outlier.</strong> Work experience cannot be negative, so the value is <em>invalid</em> &mdash; yet &minus;6&nbsp;&gt;&nbsp;LB&nbsp;=&nbsp;&minus;23, so the IQR rule does not flag it.</p>
+        <p><strong>96 is an IQR outlier but need not be a data error.</strong> 96 months is eight years &mdash; statistically extreme here, entirely plausible in reality. It should be kept and investigated, not deleted.</p>
+        <p><strong>The principle:</strong> the IQR rule measures <em>distributional unusualness</em>, not <em>validity</em>. Validity comes from the domain. A wide IQR produces wide fences that swallow impossible values, which is exactly what happened here. Never use IQR alone as a data-quality gate.</p>
+      </div>
+      <p><em>Full marks require both directions of that asymmetry.</em> Treatment: set &minus;6 to <code>NULL</code> (or correct it at source); retain 96 and flag it.</p>
+
+      <div class="model">B3 &mdash; MIN&ndash;MAX SCALING TO [&minus;1, 1] (6)</div>
+      <h4>Formula &mdash; the general form is required <span class="mk">2 marks</span></h4>
+      <pre class="diagram">        v &minus; min
+ v&prime; = ─────────── &times; (newmax &minus; newmin) + newmin
+        max &minus; min
+
+ min = 22 (ID 5),  max = 62 (ID 7),  range = 40,  newmax &minus; newmin = 1 &minus; (&minus;1) = 2
+
+        v &minus; 22                     v &minus; 22
+ v&prime; = ────────── &times; 2 + (&minus;1)  =  ────────── &minus; 1
+           40                          20</pre>
+      <h4>Values <span class="mk">2 marks</span></h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>ID</th><th>Age</th><th>(v &minus; 22)/40</th><th>&times;2 &minus; 1</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>34</td><td>12/40 = 0.30</td><td><strong>&minus;0.40</strong></td></tr>
+          <tr><td>5</td><td>22</td><td>0/40 = 0.00</td><td><strong>&minus;1.00</strong></td></tr>
+          <tr><td>6</td><td>42</td><td>20/40 = 0.50</td><td><strong>0.00</strong></td></tr>
+          <tr><td>7</td><td>62</td><td>40/40 = 1.00</td><td><strong>1.00</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h4>Sanity checks <span class="mk">2 marks</span></h4>
+      <ul>
+        <li><strong>min &rarr; &minus;1 and max &rarr; +1</strong> exactly (IDs 5 and 7). If yours do not, the min/max is wrong.</li>
+        <li><strong>The midpoint of the input range maps to the midpoint of the output range:</strong> age 42 is exactly halfway between 22 and 62, and scales to exactly 0.</li>
+      </ul>
+      <div class="callout trap" style="margin:12px 0;">
+        <span class="lbl">THE TRAP</span>
+        <p>Dropping the <code>&times;(newmax&minus;newmin) + newmin</code> tail gives the <strong>[0,&nbsp;1]</strong> answers (0.30, 0.00, 0.50, 1.00) &mdash; superficially reasonable, completely wrong for the requested range. Age&nbsp;42 landing on <strong>0.5 instead of 0</strong> is the tell.</p>
+        <p>Also note: this scaling is anchored on two observations. Had ID&nbsp;5&rsquo;s age been mis-keyed as 220, every real age would compress into the bottom 20% of the range. And in a modelling context, min/max must be fitted on the <strong>training set only</strong>.</p>
+      </div>
+
+      <div class="model">B4 &mdash; Z-SCORE (4)</div>
+      <pre class="diagram"> values: 2, 4, 4, 4, 5, 5, 7, 9      n = 8
+
+ &Sigma;x = 40           &rarr;  &mu; = 40/8 = 5
+
+ deviations:  &minus;3, &minus;1, &minus;1, &minus;1,  0,  0,  2,  4
+ squares:      9,  1,  1,  1,  0,  0,  4, 16   &rarr;  SS = 32
+
+ POPULATION:  &sigma; = &radic;(32/8) = &radic;4   = 2
+ SAMPLE:      s = &radic;(32/7) = &radic;4.571 = 2.1381
+
+ Using the POPULATION &sigma; = 2:
+     z(9) = (9 &minus; 5)/2 =  4/2 =  2.0
+     z(2) = (2 &minus; 5)/2 = &minus;3/2 = &minus;1.5</pre>
+      <p><strong>Why the choice matters <span class="mk">2 of the 4 marks</span>:</strong> the two divisors give different answers &mdash; with the <em>sample</em> standard deviation, z(9)&nbsp;=&nbsp;1.871 and z(2)&nbsp;=&nbsp;&minus;1.403. Use <strong>&sigma; (divide by n)</strong> when the eight values <em>are</em> the whole population of interest; use <strong>s (divide by n&minus;1)</strong> when they are a sample and you are estimating a wider population&rsquo;s spread. <strong>State which you used</strong> &mdash; an unstated convention cannot be marked right.</p>
+      <p><em>Related trap:</em> Spark&rsquo;s <code>StandardScaler</code> defaults to <code>withMean=False</code>, so it divides by the standard deviation <strong>without</strong> subtracting the mean &mdash; not a z-score at all unless you pass <code>withMean=True</code>.</p>
+
+      <div class="scorebox" data-max="30">
+        <span class="sb-label">Self-award for Section B</span>
+        <div class="sb-rows">
+          <label>B1 fit set correct (ID 5 excluded) <input type="number" min="0" max="3" step="1" value="0" oninput="tally()"><span>/3</span></label>
+          <label>B1 sums table <input type="number" min="0" max="3" step="1" value="0" oninput="tally()"><span>/3</span></label>
+          <label>B1 m = 1.2 and c = 6 with working <input type="number" min="0" max="4" step="1" value="0" oninput="tally()"><span>/4</span></label>
+          <label>B1 imputed 39.6 and 63.6, ID 12 addressed <input type="number" min="0" max="2" step="1" value="0" oninput="tally()"><span>/2</span></label>
+          <label>B2 sorted, even-n handled <input type="number" min="0" max="2" step="1" value="0" oninput="tally()"><span>/2</span></label>
+          <label>B2 Q1 = 10, Q3 = 32, IQR = 22, fences &minus;23 / 65 <input type="number" min="0" max="3" step="1" value="0" oninput="tally()"><span>/3</span></label>
+          <label>B2 outlier = 96 <input type="number" min="0" max="1" step="1" value="0" oninput="tally()"><span>/1</span></label>
+          <label>B2 &minus;6 is an error but not an IQR outlier, explained <input type="number" min="0" max="2" step="1" value="0" oninput="tally()"><span>/2</span></label>
+          <label>B3 general formula with the tail <input type="number" min="0" max="2" step="1" value="0" oninput="tally()"><span>/2</span></label>
+          <label>B3 four values correct <input type="number" min="0" max="2" step="1" value="0" oninput="tally()"><span>/2</span></label>
+          <label>B3 two sanity checks <input type="number" min="0" max="2" step="1" value="0" oninput="tally()"><span>/2</span></label>
+          <label>B4 &mu; = 5, &sigma; = 2, z = 2.0 and &minus;1.5 <input type="number" min="0" max="2" step="1" value="0" oninput="tally()"><span>/2</span></label>
+          <label>B4 population vs sample justified <input type="number" min="0" max="2" step="1" value="0" oninput="tally()"><span>/2</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- SECTION C — SHORT CONCEPTUAL                                         -->
+<!-- ==================================================================== -->
+<section class="block" id="secC">
+  <div class="sec-head">
+    <span class="sec-num">SECTION C</span>
+    <h2>Short Conceptual</h2>
+    <span class="sub">4 questions &times; 6 marks = 24 marks &middot; suggested 25 minutes.</span>
+  </div>
+
+  <div class="qpart"><div class="qhead"><span class="qid">C1</span> Define the <strong>PCS framework</strong>. For each principle give the book&rsquo;s definition <em>and</em> one concrete piece of evidence you would present. Then explain why &ldquo;the model gives the same output every time&rdquo; is <strong>not</strong> stability. <span class="mk">6 marks</span></div></div>
+  <div class="qpart"><div class="qhead"><span class="qid">C2</span> A Delta table has run for two years. Explain precisely what <code>DELETE</code>, <code>OPTIMIZE</code> and <code>VACUUM</code> each do, which problem each solves, which frees storage, and which limits time travel. Include the file formats involved. <span class="mk">6 marks</span></div></div>
+  <div class="qpart"><div class="qhead"><span class="qid">C3</span> State which Medallion layer each belongs in and justify: (a) deduplication, (b) joining CRM to ERP, (c) surrogate keys, (d) a malformed JSON record, (e) quarterly revenue by region, (f) resolving schema drift. <span class="mk">6 marks</span></div></div>
+  <div class="qpart"><div class="qhead"><span class="qid">C4</span> Explain <strong>lazy evaluation</strong> in Spark. Give its two benefits, explain how it produces fault tolerance, and state the cost it imposes together with the remedy. <span class="mk">6 marks</span></div></div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Reveal Section C marking scheme and model answers</span>
+      <span class="marks">24 marks</span></div>
+    <div class="qa-a">
+
+      <div class="model">C1 &mdash; PCS (6)</div>
+      <p><strong>Predictability</strong> &mdash; demonstrating results hold in the context of the actual future or external data to which they will be applied. <em>Evidence:</em> a training/validation/test split, or better, data collected to resemble the deployment setting; report performance on data never used in fitting. <span class="mk">2</span></p>
+      <p><strong>Computability</strong> &mdash; computations are clear, efficient, scalable and reproducible. <em>Evidence:</em> the whole analysis runs as a version-controlled script from the raw source file, with no manual steps. <span class="mk">2</span></p>
+      <p><strong>Stability</strong> &mdash; conclusions remain fairly consistent when realistic perturbations are made to the underlying data, the <strong>judgment calls</strong>, and the algorithmic choices. <em>Evidence:</em> re-run under several defensible cleaning choices and a competing model class; show the sign and ranking of the effect are unchanged. <span class="mk">1</span></p>
+      <p><strong>Why determinism is not stability <span class="mk">1</span>:</strong> &ldquo;same output every time&rdquo; describes a <em>deterministic</em> computation &mdash; a property of the code, satisfied by any pipeline without a random seed, and equally true of a completely wrong analysis. Stability is a property of the <em>conclusion</em> under changes to inputs and choices. A model can be perfectly deterministic and wholly unstable: flip one defensible imputation decision and the finding reverses. The related distractors are <em>robustness</em> (&ldquo;runs without crashing&rdquo;) and <em>immutability</em> (&ldquo;data is never altered&rdquo;).</p>
+
+      <div class="model">C2 &mdash; DELETE / OPTIMIZE / VACUUM (6)</div>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th></th><th><code>DELETE</code></th><th><code>OPTIMIZE</code></th><th><code>VACUUM</code></th></tr></thead>
+        <tbody>
+          <tr><td><strong>Acts on</strong></td><td>Rows</td><td>File layout</td><td>Unreferenced (tombstoned) files</td></tr>
+          <tr><td><strong>Mechanism</strong></td><td><strong>Copy-on-write</strong>: writes a new Parquet file with the surviving rows and records a <code>remove</code> (tombstone) in the log</td><td><strong>Compaction</strong>: rewrites many small Parquet files into fewer large ones</td><td><strong>Physical deletion</strong> of files past the retention period</td></tr>
+          <tr><td><strong>Problem solved</strong></td><td>Remove data logically</td><td>The <strong>small-file problem</strong> &mdash; physical fragmentation and high network read overhead</td><td>Reclaim storage</td></tr>
+          <tr><td><strong>Frees storage?</strong></td><td>No</td><td><strong>No</strong> &mdash; briefly <em>increases</em> it</td><td><strong>Yes</strong></td></tr>
+          <tr><td><strong>Limits time travel?</strong></td><td>No</td><td>No</td><td><strong>Yes</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>File formats <span class="mk">1</span>:</strong> data files and <code>OPTIMIZE</code>&rsquo;s compacted output are <strong>Parquet</strong>; every commit is a <strong>JSON</strong> file in <code>_delta_log/</code>; checkpoints are <strong>Parquet</strong>, written every <strong>10</strong> transactions.</p>
+      <p><strong>Order and trade-off <span class="mk">1</span>:</strong> run <code>OPTIMIZE</code> <em>then</em> <code>VACUUM</code>, or the compaction creates a fresh crop of tombstones you must vacuum again. Set the retention window against the audit requirement, because after vacuuming no version relying on the removed files can be read. Spark blocks retention below 7 days by default, since a shorter window can delete files a concurrent long-running reader still needs.</p>
+
+      <div class="model">C3 &mdash; LAYER PLACEMENT (6, 1 each)</div>
+      <ul>
+        <li><strong>(a) Deduplication &rarr; Silver.</strong> A named Silver cleansing activity. It cannot happen in Bronze, which must preserve data in its original state &mdash; the duplicate is itself part of the historical record.</li>
+        <li><strong>(b) Joining CRM to ERP &rarr; Gold.</strong> Merging sources in Silver creates unnecessary coupled connections between applications, exposing a consumer of one source to failures in another.</li>
+        <li><strong>(c) Surrogate keys &rarr; Gold.</strong> Created where sources are combined into dimension and fact tables; tables are joined on natural/business keys to look up and add them. Silver focuses on cleaning and representing the data.</li>
+        <li><strong>(d) Malformed JSON record &rarr; Bronze.</strong> Bronze is raw and immutable; dropping non-conforming records at ingestion destroys the evidence and breaks its role as the source of truth. Capture it (e.g. a corrupt-record column) and resolve downstream.</li>
+        <li><strong>(e) Quarterly revenue by region &rarr; Gold.</strong> Aggregation is a Gold activity; Silver stays granular so different consumers can aggregate differently.</li>
+        <li><strong>(f) Schema drift &rarr; the Bronze&nbsp;&rarr;&nbsp;Silver transition</strong>, via explicit schema evolution, parsing or validation rules. Bronze absorbs the drift so nothing is lost; Silver resolves it so downstream consumers see a stable contract.</li>
+      </ul>
+      <p><em>Governing principle:</em> Bronze <strong>preserves</strong>; Silver <strong>cleanses within a source</strong>; Gold <strong>integrates across sources and serves</strong>.</p>
+
+      <div class="model">C4 &mdash; LAZY EVALUATION (6)</div>
+      <p><strong>Definition <span class="mk">2</span>:</strong> transformations transform a DataFrame into a <em>new</em> DataFrame without altering the original data &mdash; giving <strong>immutability</strong> &mdash; and are <strong>not computed immediately</strong> but <strong>recorded as a lineage</strong>. Lazy evaluation is Spark&rsquo;s strategy for <strong>delaying execution until an action is invoked</strong>, or data is touched (read from or written to disk). An action triggers evaluation of <em>all</em> the recorded transformations.</p>
+      <p><strong>Benefit 1 &mdash; optimisation <span class="mk">1</span>:</strong> a recorded lineage lets Spark rearrange transformations, coalesce them, or optimise them into stages &mdash; pipelining narrow operations into one stage and placing boundaries where a shuffle is required. Executing eagerly, Spark would see one operation at a time and could optimise nothing.</p>
+      <p><strong>Benefit 2 &mdash; fault tolerance <span class="mk">2</span>:</strong> lineage and immutability together provide it. Because each transformation is recorded and DataFrames are immutable between transformations, Spark can <strong>reproduce its state by replaying the recorded lineage</strong> after a failure &mdash; no data replica is needed. <strong>Immutability is what makes the replay deterministic</strong>: if transformations mutated data in place, replaying from a partial state would give the wrong answer.</p>
+      <p><strong>The cost, and the remedy <span class="mk">1</span>:</strong> <em>every</em> action re-evaluates the whole lineage from source, so <code>count()</code> followed by <code>show()</code> on the same DataFrame recomputes everything twice. Remedy: <code>cache()</code> or <code>persist()</code> a DataFrame consumed by several actions, then <code>unpersist()</code>. Note <code>cache()</code> is itself lazy &mdash; nothing is cached until an action runs.</p>
+
+      <div class="scorebox" data-max="24">
+        <span class="sb-label">Self-award for Section C</span>
+        <div class="sb-rows">
+          <label>C1 PCS defined + evidence + determinism distinction <input type="number" min="0" max="6" step="1" value="0" oninput="tally()"><span>/6</span></label>
+          <label>C2 three commands, storage, time travel, formats <input type="number" min="0" max="6" step="1" value="0" oninput="tally()"><span>/6</span></label>
+          <label>C3 six placements with justification <input type="number" min="0" max="6" step="1" value="0" oninput="tally()"><span>/6</span></label>
+          <label>C4 lazy evaluation, 2 benefits, cost + remedy <input type="number" min="0" max="6" step="1" value="0" oninput="tally()"><span>/6</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- SECTION D — SCENARIOS                                                -->
+<!-- ==================================================================== -->
+<section class="block" id="secD">
+  <div class="sec-head">
+    <span class="sec-num">SECTION D</span>
+    <h2>Applied Scenarios</h2>
+    <span class="sub">2 questions &middot; 13 marks each = 26 marks &middot; suggested 30 minutes.</span>
+  </div>
+
+  <div class="qpart">
+    <div class="qhead"><span class="qid">D1</span> Spark execution analysis <span class="mk">13 marks</span></div>
+    <p style="margin:10px 0 0;">A job runs with <code>spark.sql.shuffle.partitions = 200</code> on a cluster of 64 cores. The input folder holds <strong>240 Parquet files</strong>.</p>
+    <div class="code-block" style="margin-top:12px;">
+      <div class="code-head"><span class="lang">PySpark</span><span>analyse this</span></div>
+<pre>df = spark.read.parquet(<span class="s">"events/"</span>)
+s1 = df.filter(col(<span class="s">"amount"</span>) &gt; <span class="n">0</span>)
+s2 = s1.select(<span class="s">"user_id"</span>, <span class="s">"amount"</span>, <span class="s">"region"</span>)
+s3 = s2.groupBy(<span class="s">"region"</span>).agg(sum(<span class="s">"amount"</span>).alias(<span class="s">"total"</span>))
+s4 = s3.orderBy(desc(<span class="s">"total"</span>))
+
+s4.write.mode(<span class="s">"overwrite"</span>).parquet(<span class="s">"out/"</span>)
+print(s4.count())
+</pre>
+    </div>
+    <ol style="margin-top:12px;">
+      <li>Classify each of the five operations as <strong>narrow</strong> or <strong>wide</strong>. <span class="mk">3</span></li>
+      <li>How many <strong>jobs</strong>, <strong>stages per job</strong>, and <strong>tasks in each stage</strong>? Justify each number. <span class="mk">5</span></li>
+      <li>How many <code>Exchange</code> operators would <code>s4.explain(True)</code> show, and what do the <code>*(n)</code> markers mean? <span class="mk">2</span></li>
+      <li>Identify <strong>two</strong> performance defects and give the fix for each. <span class="mk">3</span></li>
+    </ol>
+  </div>
+
+  <div class="qpart">
+    <div class="qhead"><span class="qid">D2</span> Pipeline failure diagnosis <span class="mk">13 marks</span></div>
+    <p style="margin:10px 0 0;">A retailer&rsquo;s nightly Medallion pipeline shows three symptoms:</p>
+    <ul style="margin-top:6px;">
+      <li><strong>(i)</strong> Revenue occasionally doubles for a single day, with no error logged.</li>
+      <li><strong>(ii)</strong> Corrections the source makes to week-old orders <em>never</em> reach the dashboard, and cancelled orders stay in it forever.</li>
+      <li><strong>(iii)</strong> The Silver table now holds 210,000 files totalling 300&nbsp;GB, and queries have gone from 15&nbsp;s to 11&nbsp;min while storage costs tripled.</li>
+    </ul>
+    <p>Diagnose each symptom, name the exact mechanism, and prescribe a specific fix. State clearly which layer each fix belongs in. <span class="mk">13 marks</span></p>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Reveal Section D marking scheme and model answers</span>
+      <span class="marks">26 marks</span></div>
+    <div class="qa-a">
+
+      <div class="model">D1 &mdash; SPARK EXECUTION ANALYSIS (13)</div>
+      <h4>(1) Classification <span class="mk">3</span></h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>Operation</th><th>Type</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr><td><code>read.parquet</code></td><td>Transformation (lazy)</td><td>240 files &rarr; 240 input partitions</td></tr>
+          <tr><td><code>filter</code></td><td><strong>Narrow</strong></td><td>One input partition &rarr; one output partition, no exchange</td></tr>
+          <tr><td><code>select</code></td><td><strong>Narrow</strong></td><td>Pipelined with the filter</td></tr>
+          <tr><td><code>groupBy().agg()</code></td><td><strong>Wide</strong></td><td>Reads from other partitions, combines, writes to disk &rarr; <strong>shuffle</strong></td></tr>
+          <tr><td><code>orderBy</code></td><td><strong>Wide</strong></td><td>Global sort &rarr; <strong>shuffle</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>(2) Jobs, stages, tasks <span class="mk">5</span></h4>
+      <p><strong>Jobs = 2.</strong> A job is spawned in response to an <em>action</em>; there are two, <code>write</code> and <code>count</code>. <strong>Because nothing is cached, the second action recomputes the entire lineage from the Parquet files</strong> &mdash; both shuffles run again.</p>
+      <p><strong>Stages = 3 per job</strong> (two shuffles + 1):</p>
+      <ul>
+        <li><strong>Stage 0</strong> &mdash; scan &rarr; filter &rarr; select &rarr; map-side partial aggregation. All narrow work is <em>pipelined into one stage</em>.</li>
+        <li><strong>Stage 1</strong> &mdash; after the <code>groupBy</code> shuffle: final aggregation.</li>
+        <li><strong>Stage 2</strong> &mdash; after the <code>orderBy</code> shuffle: the sort.</li>
+      </ul>
+      <p><strong>Tasks</strong> &mdash; one per partition, per stage:</p>
+      <pre class="diagram"> Stage 0 : 240 tasks   (one per input file/partition)
+ Stage 1 : 200 tasks   (spark.sql.shuffle.partitions)
+ Stage 2 : 200 tasks   (spark.sql.shuffle.partitions)
+           ─────────
+ per job : 640 tasks   &rarr;  2 jobs = 1,280 tasks total</pre>
+      <p><em>Accept</em> a note that Catalyst may drop the sort for the <code>count()</code> job, since a count is order-independent; a candidate who spots this earns credit rather than losing it.</p>
+
+      <h4>(3) The physical plan <span class="mk">2</span></h4>
+      <p><strong>Two <code>Exchange</code> operators</strong> &mdash; one per shuffle. Counting them is how you read the stage count off a plan: <strong>stages = Exchanges + 1</strong>.</p>
+      <p>The <strong><code>*(n)</code></strong> markers indicate that <strong>whole-stage code generation</strong> was applied to stage <em>n</em> &mdash; Project Tungsten collapsed that stage into a single function, removing virtual function calls and using CPU registers for intermediate data. An operator printed <em>without</em> a <code>*</code> was not code-generated.</p>
+
+      <h4>(4) Two defects and fixes <span class="mk">3</span></h4>
+      <ol>
+        <li><strong>No caching &rarr; the whole pipeline runs twice.</strong> Lazy evaluation means each action replays the lineage from source. <em>Fix:</em> <code>s4.cache()</code> before the first action, then <code>unpersist()</code>. This halves the work.</li>
+        <li><strong>Gross over-partitioning after the shuffle.</strong> The result has one row per region &mdash; perhaps a dozen &mdash; yet 200 tasks are launched to aggregate and sort them. That is almost pure scheduling overhead, and on 64 cores it is also four scheduling waves for nothing. <em>Fix:</em> set <code>spark.sql.shuffle.partitions</code> proportionate to the cluster (2&ndash;4&times; cores, so ~128&ndash;256 for the first shuffle) or enable <strong>Adaptive Query Execution</strong> (<code>spark.sql.adaptive.enabled</code>) so Spark coalesces post-shuffle partitions at runtime.</li>
+      </ol>
+      <p><em>Also creditworthy:</em> 240 input partitions on 64 cores is a reasonable 3.75&times;, so parallelism at the scan is fine &mdash; saying so shows you checked. And the code already places <code>filter</code> and <code>select</code> <strong>before</strong> the <code>groupBy</code>, so less data crosses the network; Catalyst would push the predicate down anyway (visible as <code>PushedFilters</code>), but writing it that way costs nothing.</p>
+
+      <div class="model">D2 &mdash; PIPELINE FAILURE DIAGNOSIS (13)</div>
+
+      <h4>Symptom (i) &mdash; doubled revenue: the pipeline is not idempotent <span class="mk">4</span></h4>
+      <p><strong>Mechanism.</strong> &ldquo;Occasionally&rdquo; and &ldquo;no error logged&rdquo; point at <strong>retries</strong>. The load almost certainly uses <code>mode("append")</code>, which <strong>only adds new records and never touches existing data</strong> &mdash; so it has no way to recognise a row it already wrote. A job that fails partway and is retried, or is triggered twice by the scheduler, writes the batch again. The duplicates are indistinguishable from genuine rows, so the day&rsquo;s revenue doubles silently.</p>
+      <p><strong>Principle.</strong> <strong>Idempotency</strong> &mdash; running a pipeline multiple times with the same input always producing the exact same output state without duplicates &mdash; is a fundamental Medallion design principle, precisely because failure and retry are normal. A non-idempotent pipeline cannot be safely retried, so every failure becomes manual cleanup.</p>
+      <p><strong>Fix &mdash; Silver layer (and Bronze).</strong> Replace the blind append with a keyed <strong><code>MERGE</code></strong> on the business key: matched rows are <em>updated</em> rather than duplicated, unmatched rows inserted. Alternatives: a deterministic <code>replaceWhere</code> partition overwrite; deduplication on the business key by ingestion timestamp; a <code>_batch_id</code> marker in a control table so a replayed batch is skipped. Add a post-load control-total assertion that fails the run before the dashboard refreshes.</p>
+
+      <h4>Symptom (ii) &mdash; missing corrections and cancellations: an unsafe watermark <span class="mk">5</span></h4>
+      <p><strong>Mechanism.</strong> The pipeline uses a simple incremental load of the form &ldquo;rows where <code>updated_at</code> &gt; last processed maximum&rdquo;. That is only valid if the source never modifies records older than the watermark. Here it does: a correction to a week-old order either leaves <code>updated_at</code> untouched or sets it to a value the next run&rsquo;s window has already passed. Either way the change is <strong>silently missed</strong>.</p>
+      <p><strong>The cancellation clue is decisive.</strong> A watermark-based incremental load can <em>never</em> detect a <strong>delete</strong> &mdash; a removed row simply stops appearing in the source, and &ldquo;absent&rdquo; is not a value you can select on. That is why cancelled orders persist forever, and it rules out simply widening the look-back window.</p>
+      <p><strong>Fix &mdash; Bronze ingestion.</strong> Use <strong>CDC (change data capture)</strong> tools that read <strong>all</strong> changes &mdash; inserts, updates <em>and</em> deletions &mdash; directly from the source system&rsquo;s transaction log. Land the CDC events append-only in Bronze (immutable history of every change), then apply a keyed <code>MERGE</code> in Silver to maintain current state, handling late corrections naturally.</p>
+      <p><em>Rejected alternatives:</em> full loads every run are correct but discard the efficiency that motivated incremental loading and may not fit the nightly window; widening the look-back is guesswork that still misses older corrections and all deletes; switching the Gold model to OBT or Bronze to schema-on-write addresses change detection not at all.</p>
+
+      <h4>Symptom (iii) &mdash; slow queries and tripled storage: two separate problems <span class="mk">4</span></h4>
+      <p><strong>Diagnosis A &mdash; the small-file problem (explains the slow queries).</strong> 300&nbsp;GB across 210,000 files averages ~1.4&nbsp;MB per file, far below the efficient range for columnar scans. The cost is per <em>file</em>, not per byte: each needs an open, a footer read and a network round trip, and the driver must plan over 210,000 entries. This is <strong>physical file fragmentation and high network read overhead</strong>. <em>Fix:</em> <code>OPTIMIZE</code> (optionally with <code>ZORDER BY</code> for data skipping).</p>
+      <p><strong>Diagnosis B &mdash; tombstone accumulation (explains the cost).</strong> Every <code>UPDATE</code>/<code>DELETE</code>/<code>MERGE</code> is <strong>copy-on-write</strong>: a new file is written and the old one <strong>tombstoned</strong>. Tombstones remain physically present until <code>VACUUM</code> runs. If it never has, the table holds every historical version of every rewritten file. <em>Fix:</em> <code>VACUUM</code>, after a <code>DRY RUN</code>.</p>
+      <div class="callout key" style="margin:12px 0;">
+        <p><strong>Full marks require separating these.</strong> <code>OPTIMIZE</code> fixes <em>speed</em> and frees <strong>no</strong> storage (it briefly increases it, adding compacted files while tombstoning the small ones). <code>VACUUM</code> fixes <em>storage</em> and does nothing for scan speed on the current version. <strong>Run <code>OPTIMIZE</code> first, then <code>VACUUM</code></strong>, or the compaction leaves a fresh crop of tombstones. And name the trade-off: <strong><code>VACUUM</code> restricts time travel</strong>, so set the retention window against the audit requirement.</p>
+      </div>
+      <p><strong>Prevention:</strong> lengthen the streaming trigger interval (fewer, larger micro-batches), enable auto-compaction and optimised writes, review over-partitioning, and schedule <code>OPTIMIZE</code> then <code>VACUUM</code> as nightly maintenance while monitoring <code>numFiles</code>.</p>
+      <p><strong>Closing observation worth a mark:</strong> symptoms (i) and (ii) share one root cause &mdash; <em>the pipeline assumes each record is written once and never changes</em> &mdash; and a single keyed <code>MERGE</code> on the business key fixes both. And because Bronze preserved every raw delivery immutably, the corrupted history can be rebuilt once the fix ships. That is the concrete payoff for never transforming data in Bronze.</p>
+
+      <div class="scorebox" data-max="26">
+        <span class="sb-label">Self-award for Section D</span>
+        <div class="sb-rows">
+          <label>D1.1 narrow/wide classification <input type="number" min="0" max="3" step="1" value="0" oninput="tally()"><span>/3</span></label>
+          <label>D1.2 2 jobs, 3 stages, 240/200/200 tasks justified <input type="number" min="0" max="5" step="1" value="0" oninput="tally()"><span>/5</span></label>
+          <label>D1.3 two Exchanges, *(n) = whole-stage codegen <input type="number" min="0" max="2" step="1" value="0" oninput="tally()"><span>/2</span></label>
+          <label>D1.4 two defects + fixes <input type="number" min="0" max="3" step="1" value="0" oninput="tally()"><span>/3</span></label>
+          <label>D2 (i) idempotency / append vs MERGE <input type="number" min="0" max="4" step="1" value="0" oninput="tally()"><span>/4</span></label>
+          <label>D2 (ii) watermark fails; deletes undetectable; CDC <input type="number" min="0" max="5" step="1" value="0" oninput="tally()"><span>/5</span></label>
+          <label>D2 (iii) OPTIMIZE vs VACUUM separated correctly <input type="number" min="0" max="4" step="1" value="0" oninput="tally()"><span>/4</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- RESULT                                                               -->
+<!-- ==================================================================== -->
+<section class="block" id="secResult">
+  <div class="sec-head">
+    <span class="sec-num">RESULT</span>
+    <h2>Your Score</h2>
+    <span class="sub">Section A is graded automatically; B&ndash;D come from your self-awarded marks above.</span>
+  </div>
+  <div id="finalPanel"></div>
+  <div style="margin-top:14px;">
+    <button class="ghost" onclick="window.print()">Print the paper</button>
+    <button class="ghost" onclick="resetAll()">Reset everything</button>
+  </div>
+</section>
+<footer>
+  <p><strong>DS-3001 Data Analysis and Visualization</strong> &middot; Final Boss Mid 1 Capstone &middot; 100 marks &middot; 2 hours</p>
+  <p>Built from the real Mid 1 Fall 2024 format, the four quiz papers, and the traps catalogued in Modules 01&ndash;08.</p>
+  <p><a href="DAV_00_Index.html">&larr; Back to study hub</a></p>
+</footer>
+</div>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr; TOP</button>
+
+<style>
+  /* ---------- exam bar ---------- */
+  .exambar{
+    position:sticky;top:0;z-index:40;margin:-36px -20px 26px;padding:10px 20px;
+    background:rgba(14,28,43,0.95);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .eb-left{display:flex;flex-direction:column;}
+  .eb-title{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+    letter-spacing:.06em;color:var(--gold);}
+  .eb-sub{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);}
+  .eb-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .timer{
+    font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:var(--text);
+    letter-spacing:.02em;min-width:104px;text-align:right;
+  }
+  .timer.warn{color:var(--gold);}
+  .timer.over{color:var(--danger);}
+  .eb-score{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--teal);
+    border:1px solid var(--teal-dim);border-radius:99px;padding:4px 12px;white-space:nowrap;
+  }
+  button.tiny{font-size:11.5px;padding:5px 10px;}
+
+  /* ---------- Part 0 overview ---------- */
+  .ov{
+    background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);
+    border-radius:var(--radius);padding:16px 20px;margin:14px 0;
+  }
+  .ov h4{font-size:16px;margin:0 0 10px;color:var(--text);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .ovn{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--bg);background:var(--teal);
+    padding:2px 7px;border-radius:3px;font-weight:600;
+  }
+  .ov ul{margin:0;padding-left:20px;}
+  .ov li{font-size:13.8px;margin:6px 0;color:#cfdae3;line-height:1.55;}
+  .hot{
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.06em;
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;
+    padding:2px 7px;border-radius:3px;font-weight:700;
+  }
+
+  /* ---------- question parts ---------- */
+  .qpart{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:15px 18px;margin:12px 0;
+  }
+  .qhead{font-size:15px;line-height:1.55;color:#e4ecf2;display:block;}
+  .qid{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--bg);
+    background:var(--gold);padding:2px 8px;border-radius:3px;font-weight:700;margin-right:10px;
+  }
+  .mk{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;
+    margin-left:6px;display:inline-block;
+  }
+
+  /* ---------- MCQ grid ---------- */
+  .mq{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+      padding:16px 18px;margin:10px 0;}
+  .mq .mqt{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:12px;}
+  .mq .mqn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .mq .opts{display:flex;flex-direction:column;gap:7px;}
+  .mq .opt{
+    display:flex;gap:11px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);font-size:14px;color:#cfdae3;
+    transition:border-color .1s ease,background .1s ease;
+  }
+  .mq .opt:hover{border-color:var(--teal-dim);}
+  .mq .opt.sel{border-color:var(--gold);background:rgba(217,164,65,0.09);}
+  .mq .opt.ok{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .mq .opt.no{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .mq .let{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-dim);
+    border:1px solid var(--line);width:21px;height:21px;flex:0 0 21px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .mq .opt.ok .let{border-color:var(--success);color:var(--success);}
+  .mq .opt.no .let{border-color:var(--danger);color:var(--danger);}
+  .mq .exp{
+    margin-top:12px;padding:11px 14px;border-radius:var(--radius);font-size:13.5px;line-height:1.55;
+    background:rgba(79,184,174,0.07);border:1px solid var(--teal-dim);color:#cfdae3;display:none;
+  }
+  .mq.graded .exp{display:block;}
+  .mq.graded .opt{cursor:default;}
+
+  /* ---------- self-scoring ---------- */
+  .scorebox{
+    background:var(--bg-2);border:1px solid var(--gold);border-radius:var(--radius);
+    padding:16px 18px;margin:20px 0 4px;
+  }
+  .sb-label{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--gold);
+    font-weight:600;display:block;margin-bottom:12px;
+  }
+  .sb-rows label{
+    display:flex;align-items:center;gap:10px;font-size:13.5px;color:#cfdae3;
+    padding:6px 0;border-bottom:1px solid rgba(36,67,95,0.5);
+  }
+  .sb-rows label:last-child{border-bottom:none;}
+  .sb-rows label > input{
+    margin-left:auto;width:58px;background:var(--surface);border:1px solid var(--line);
+    color:var(--text);border-radius:4px;padding:4px 8px;font-family:'IBM Plex Mono',monospace;
+    font-size:13px;text-align:center;
+  }
+  .sb-rows label > span{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);width:26px;
+  }
+
+  @media print{
+    .exambar,.totop,#submitA,.scorebox{display:none !important;}
+    .qa-a{display:block !important;}
+  }
+  @media (max-width:640px){
+    .exambar{margin:-24px -14px 20px;padding:9px 14px;}
+    .timer{font-size:17px;min-width:88px;}
+  }
+</style>
+
+<script>
+/* ==================== COLLAPSIBLES ==================== */
+function toggleQA(el){ el.parentElement.classList.toggle('open'); }
+
+/* ==================== TIMER ==================== */
+var TOTAL = 2*60*60, left = TOTAL, tick = null;
+function fmt(s){
+  var neg = s < 0; s = Math.abs(s);
+  var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), x=s%60;
+  return (neg?'-':'')+[h,m,x].map(function(v){return String(v).padStart(2,'0');}).join(':');
+}
+function paint(){
+  var t=document.getElementById('timer');
+  t.textContent=fmt(left);
+  t.classList.toggle('warn', left<=15*60 && left>0);
+  t.classList.toggle('over', left<=0);
+}
+function toggleTimer(){
+  var b=document.getElementById('timerBtn');
+  if(tick){ clearInterval(tick); tick=null; b.textContent='Resume'; }
+  else { tick=setInterval(function(){ left--; paint(); }, 1000); b.textContent='Pause'; }
+}
+function resetTimer(){
+  if(tick){ clearInterval(tick); tick=null; }
+  left=TOTAL; paint(); document.getElementById('timerBtn').textContent='Start';
+}
+
+/* ==================== SECTION A ==================== */
+var MCQ = [
+ {q:"Which statement correctly describes <strong>Stability</strong> in the PCS framework?",
+  o:["The pipeline runs to completion without crashing on any input",
+     "Conclusions remain robust when realistic perturbations are made to the data, the judgment calls, and the algorithmic choices",
+     "The model returns an identical prediction for identical input on every run",
+     "The raw data is never modified once it has been collected"],
+  a:1,
+  e:"&ldquo;Runs without crashing&rdquo; is engineering robustness; &ldquo;identical prediction every run&rdquo; is determinism; &ldquo;never modified&rdquo; is immutability. Stability is about the <em>conclusion</em> surviving perturbation &mdash; especially to your own judgment calls."},
+
+ {q:"In veridical data science, the transition from the Real-World Realm to the Data Realm relies primarily on:",
+  o:["The choice of machine learning algorithm","Visualization of the collected variables",
+     "Measurement and data collection processes","The computational capacity of the cluster"],
+  a:2,
+  e:"Measurement and collection are the bridge. If measurement never captured the phenomenon, nothing downstream &mdash; algorithm, chart or hardware &mdash; can recover it."},
+
+ {q:"A team discovers mid-project that their data cannot answer the original research question. According to the DSLC, the correct response is to:",
+  o:["Apply a higher-capacity model until an answer emerges",
+     "Refine the question or acquire new, appropriate data",
+     "Proceed to explanatory analysis with what is available",
+     "Drop the rows with missing values and continue"],
+  a:1,
+  e:"Loop back to Stage 1. A more powerful model cannot extract information the data does not contain, and dropping rows changes nothing about the mismatch. The DSLC is explicitly iterative, not linear."},
+
+ {q:"Which of the following is a <strong>preprocessing</strong> step rather than a cleaning step?",
+  o:["Converting &lsquo;Jan 1, 2023&rsquo; and &lsquo;2023-01-01&rsquo; to one date format",
+     "Replacing the sentinel value &minus;999 with a true NULL",
+     "Renaming the column &lsquo;Salary (USD) per hour&rsquo; to salary_usd_hr",
+     "One-hot encoding a gender column before fitting a distance-based model"],
+  a:3,
+  e:"Cleaning makes data <em>correct</em> (dates, sentinels, column names). Preprocessing makes clean data <em>suitable for a specific algorithm</em> &mdash; encoding and scaling are driven by the algorithm's requirements, not by a defect in the data."},
+
+ {q:"A column has Q1 = 14 and Q3 = 38. Which values are outliers by the 1.5&times;IQR rule: &minus;25, 0, 50, 75?",
+  o:["&minus;25 and 75","Only 75","&minus;25, 50 and 75","None of them"],
+  a:0,
+  e:"IQR = 38 &minus; 14 = 24, so 1.5&times;IQR = 36. LB = 14 &minus; 36 = &minus;22 and UB = 38 + 36 = 74. Therefore &minus;25 (&lt; &minus;22) and 75 (&gt; 74) are outliers; 0 and 50 sit inside the fences. Do the arithmetic &mdash; 50 <em>looks</em> extreme and is not."},
+
+ {q:"You must map a column to the range [&minus;1, 1]. Which formula is correct?",
+  o:["z = (v &minus; &mu;) / &sigma;",
+     "v&prime; = (v &minus; min) / (max &minus; min)",
+     "v&prime; = (v &minus; min)/(max &minus; min) &times; (newmax &minus; newmin) + newmin",
+     "v&prime; = (v &minus; median) / IQR"],
+  a:2,
+  e:"Only the general min&ndash;max form reaches an arbitrary target range. The z-score is unbounded, the plain (v&minus;min)/(max&minus;min) form gives [0,1], and the median/IQR form is robust scaling &mdash; also unbounded."},
+
+ {q:"According to Chapter 5, the recommended way to <em>begin</em> an exploratory data analysis is to:",
+  o:["Plot every variable against every other variable to see what emerges",
+     "Cluster the observations before producing any visualisation",
+     "Remove all missing values and outliers, then formulate questions",
+     "Follow a question-and-answer workflow guided by domain knowledge"],
+  a:3,
+  e:"The domain question selects the visualization, never the reverse. Each distractor is a real anti-pattern: a brute-force pairplot invites cherry-picking, clustering first hides the data behind an algorithm, and pre-cleaning destroys the very evidence EDA exists to surface."},
+
+ {q:"You want to compare the <em>distribution</em> of salary across four regions. The best geom is:",
+  o:["A bar chart of mean salary per region",
+     "Side-by-side boxplots, or histograms faceted by region on a shared axis",
+     "A pie chart of total salary per region",
+     "A scatter plot of salary against region"],
+  a:1,
+  e:"The question asks about distributions, so the geom must show spread, skew and outliers. A bar of means hides all three &mdash; and salary is typically right-skewed, so the means themselves mislead."},
+
+ {q:"Traditional unmanaged data lakes are prone to duplicate counts after a failed write because they follow:",
+  o:["The ACID model","The BASE model","Third normal form","The Kimball methodology"],
+  a:1,
+  e:"BASE &mdash; basically available, soft-state, eventually consistent. Without ACID guarantees a processing failure leaves orphaned files behind, and a later query that lists the directory counts them."},
+
+ {q:"In a Delta table, individual commits and checkpoints are stored respectively as:",
+  o:["Parquet and JSON","JSON and Parquet","JSON and JSON","Avro and Parquet"],
+  a:1,
+  e:"Commits are JSON files in <code>_delta_log/</code>, one per transaction, each increment a new table version. Checkpoints are <strong>Parquet</strong>, written every 10 transactions. Reversing this pair is the single most common error on the topic."},
+
+ {q:"A Delta table must support seven years of audit time travel. Which command threatens that requirement?",
+  o:["OPTIMIZE","DELETE","VACUUM","ZORDER BY"],
+  a:2,
+  e:"VACUUM <em>physically</em> removes tombstoned files past the retention window, so versions relying on them become unreadable. DELETE only removes rows logically; OPTIMIZE only compacts and leaves time travel intact."},
+
+ {q:"A streaming-fed Delta table has 180,000 tiny files and queries have slowed dramatically, while storage costs have also tripled. Which pair of commands addresses which symptom?",
+  o:["VACUUM fixes the slow queries; OPTIMIZE fixes the storage cost",
+     "OPTIMIZE fixes the slow queries; VACUUM fixes the storage cost",
+     "OPTIMIZE alone fixes both",
+     "VACUUM alone fixes both"],
+  a:1,
+  e:"Two separate problems. OPTIMIZE compacts small files, fixing scan speed &mdash; and it frees <em>no</em> space, briefly increasing it. VACUUM physically deletes tombstones, fixing storage. Run OPTIMIZE first, then VACUUM, or compaction leaves a fresh crop of tombstones."},
+
+ {q:"With <code>mergeSchema</code> enabled, a source DataFrame contains a column absent from the Delta table. What happens?",
+  o:["The write fails, because enforcement always takes precedence",
+     "The column is added and pre-existing rows receive null for it",
+     "The column's data is silently discarded",
+     "The entire table schema is replaced by the source schema"],
+  a:1,
+  e:"Evolution <em>adapts</em>: the schema is extended and existing rows are backfilled with null. Note that <code>mergeSchema</code> ADDS a column while <code>overwriteSchema</code> REPLACES the whole schema &mdash; a distinct and destructive operation."},
+
+ {q:"Where should schema drift primarily be resolved in a Medallion architecture?",
+  o:["At Bronze ingestion, by rejecting non-conforming records",
+     "On the Bronze-to-Silver transition, via explicit evolution, parsing or validation rules",
+     "In Gold, by re-aggregating whenever an upstream source changes",
+     "At the source database, using triggers that block schema changes"],
+  a:1,
+  e:"Bronze absorbs drift so the raw record survives; Silver resolves it so downstream consumers see a stable contract. Rejecting at ingestion destroys Bronze's role as an immutable source of truth, and Gold is far too late."},
+
+ {q:"An engineer switches a Silver load from a full truncate-and-replace to an incremental MERGE. The primary operational trade-off is:",
+  o:["Higher storage, because incremental loads duplicate history each run",
+     "Increased pipeline state complexity, since the pipeline must track watermarks and handle upserts",
+     "Loss of the ability to handle schema drift",
+     "Slower nightly runs than reprocessing the full multi-year history"],
+  a:1,
+  e:"State complexity is the price of efficiency. The storage and speed claims invert reality, and drift is handled Bronze-to-Silver regardless of the load pattern."},
+
+ {q:"Which activity belongs in the <strong>Gold</strong> layer rather than Silver?",
+  o:["Removing duplicate records on the business key",
+     "Standardising inconsistent date formats",
+     "Generating surrogate keys for dimension and fact tables",
+     "Discarding rows that fail a functional data-quality check"],
+  a:2,
+  e:"Surrogate keys are created where sources are combined into dimensions and facts &mdash; tables are joined on natural/business keys to look up and add them. Deduplication, standardisation and quality filtering are all Silver cleansing activities."},
+
+ {q:"Which set of Spark operations is classified correctly?",
+  o:["filter() wide, groupBy() narrow","filter() narrow, groupBy() wide",
+     "select() wide, orderBy() narrow","join() narrow, withColumn() wide"],
+  a:1,
+  e:"A narrow transformation computes one output partition from one input partition with no exchange (filter, select, withColumn). Wide transformations read from other partitions, combine and write to disk &mdash; groupBy, orderBy, join &mdash; forcing a shuffle and therefore a stage boundary."},
+
+ {q:"A query reads 300 input partitions, applies filter then select, then groupBy, then orderBy, and ends with one <code>write</code>. With shuffle partitions at 200, how many jobs and stages result?",
+  o:["1 job, 3 stages","1 job, 5 stages","2 jobs, 3 stages","3 jobs, 1 stage"],
+  a:0,
+  e:"Jobs = number of actions = 1 (the write). Stages = number of shuffles + 1 = 3, since groupBy and orderBy each shuffle while filter and select are pipelined into the first stage. Stage 0 runs 300 tasks; stages 1 and 2 run 200 each."},
+
+ {q:"Predicate pushdown and projection pruning are performed in which Catalyst phase?",
+  o:["Analysis","Logical optimization","Physical planning","Code generation"],
+  a:1,
+  e:"Phase 2. Analysis builds the AST and resolves names against the Catalog; physical planning selects operators; code generation emits bytecode via Tungsten whole-stage codegen. The logical phase is where constant folding, pushdown, pruning and Boolean simplification happen."},
+
+ {q:"Why can a Python developer not obtain compile-time type safety from Spark?",
+  o:["Python RDDs are not supported by the Catalyst optimizer",
+     "Compile-time type safety requires a statically typed language, so Datasets are Scala/Java only",
+     "Python DataFrames are converted to RDDs before execution",
+     "Encoders are unavailable outside SQL"],
+  a:1,
+  e:"Datasets provide compile-time type safety and Tungsten Encoder serialization, but Python and R are dynamically typed. Python users get the same optimizer and the same performance through DataFrames &mdash; just without compile-time checking."},
+];
+
+/* Randomise option order once per sitting so position carries no signal.
+   PAPER holds the shuffled view; MCQ stays as authored. */
+var PAPER = [], picks = new Array(MCQ.length).fill(null), gradedA = false;
+
+function buildPaper(){
+  PAPER = MCQ.map(function(m){
+    var idx = m.o.map(function(_,i){ return i; });
+    for(var i=idx.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
+    return { q:m.q, e:m.e, o:idx.map(function(k){ return m.o[k]; }), a:idx.indexOf(m.a) };
+  });
+}
+
+function renderA(){
+  var host = document.getElementById('mcqHost');
+  host.innerHTML = PAPER.map(function(m,i){
+    var opts = m.o.map(function(t,j){
+      var cls='opt';
+      if(gradedA){
+        if(j===m.a) cls+=' ok';
+        else if(j===picks[i]) cls+=' no';
+      } else if(picks[i]===j) cls+=' sel';
+      return '<div class="'+cls+'" onclick="pickA('+i+','+j+')">'+
+             '<span class="let">'+String.fromCharCode(65+j)+'</span><span>'+t+'</span></div>';
+    }).join('');
+    var verdict='';
+    if(gradedA){
+      var ok = picks[i]===m.a;
+      verdict='<strong style="color:'+(ok?'var(--success)':'var(--danger)')+'">'+
+              (ok?'Correct.':(picks[i]===null?'Not answered.':'Incorrect.'))+'</strong> ';
+    }
+    return '<div class="mq'+(gradedA?' graded':'')+'">'+
+           '<div class="mqt"><span class="mqn">A'+(i+1)+'.</span>'+m.q+'</div>'+
+           '<div class="opts">'+opts+'</div>'+
+           '<div class="exp">'+verdict+m.e+'</div></div>';
+  }).join('');
+  var n = picks.filter(function(p){return p!==null;}).length;
+  document.getElementById("aProgress").textContent = n+" / "+PAPER.length+" answered";
+}
+function pickA(i,j){ if(gradedA) return; picks[i]=j; renderA(); }
+function gradeA(){
+  gradedA = true; renderA();
+  var s = picks.reduce(function(a,p,i){ return a + (p===PAPER[i].a?1:0); },0);
+  document.getElementById('aResult').innerHTML =
+    '<div class="callout key" style="margin-top:18px;"><span class="lbl">SECTION A RESULT</span>'+
+    '<p><strong>'+s+' / '+MCQ.length+'</strong> &mdash; '+Math.round(s/MCQ.length*100)+'%. '+
+    (s>=17?'Strong. The distractors did not catch you.':
+     s>=12?'Reasonable, but re-read the explanations above for every miss &mdash; each one is a known past-paper trap.':
+           'Go back to the module that covers each miss before attempting Sections B&ndash;D again.')+'</p></div>';
+  document.getElementById('submitA').disabled = true;
+  tally();
+}
+function resetA(){
+  buildPaper();                       /* fresh option order on every re-sit */
+  picks = new Array(MCQ.length).fill(null); gradedA = false;
+  document.getElementById('aResult').innerHTML = '';
+  document.getElementById('submitA').disabled = false;
+  renderA(); tally();
+}
+
+/* ==================== SCORING ==================== */
+function sectionA(){ return gradedA ? picks.reduce(function(a,p,i){ return a+(p===PAPER[i].a?1:0); },0) : 0; }
+function written(){
+  var t=0;
+  document.querySelectorAll('.scorebox input[type=number]').forEach(function(inp){
+    var v=parseInt(inp.value,10)||0, mx=parseInt(inp.max,10)||0;
+    if(v<0) v=0; if(v>mx) v=mx;
+    t+=v;
+  });
+  return t;
+}
+function tally(){
+  var a=sectionA(), w=written(), total=a+w;
+  document.getElementById('liveScore').textContent = total+' / 100';
+  var pct=Math.round(total/100*100);
+  var verdict = total>=80 ? 'Exam-ready. You are handling the traps, not just the facts.'
+              : total>=65 ? 'Solid pass. Target the sections where you dropped most &mdash; the marking schemes name the exact gaps.'
+              : total>=50 ? 'Borderline. Re-read Part 0, then redo Section B until the numericals are automatic.'
+                          : 'Work through Modules 01&ndash;08 again before re-sitting. Start with Module 03.';
+  document.getElementById('finalPanel').innerHTML =
+    '<div class="score-block">'+
+      '<div class="score-circle" style="--pct:'+pct+';"><div class="inner">'+
+        '<span class="pct">'+pct+'%</span><span class="lbl">TOTAL</span></div></div>'+
+      '<div class="score-meta">'+
+        '<p><strong>'+total+' / 100</strong> overall</p>'+
+        '<p>Section A (auto): <strong>'+a+' / 20</strong>'+(gradedA?'':' &mdash; not yet submitted')+'</p>'+
+        '<p>Sections B&ndash;D (self-awarded): <strong>'+w+' / 80</strong></p>'+
+        '<p style="margin-top:8px;">'+verdict+'</p>'+
+      '</div></div>';
+}
+function resetAll(){
+  resetA(); resetTimer();
+  document.querySelectorAll('.scorebox input[type=number]').forEach(function(i){ i.value=0; });
+  document.querySelectorAll('.qa').forEach(function(q){ q.classList.remove('open'); });
+  tally(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ==================== INIT ==================== */
+window.addEventListener('scroll', function(){
+  document.getElementById('totop').classList.toggle('show', window.scrollY > 600);
+});
+buildPaper(); renderA(); paint(); tally();
+</script>
+</body>
+</html>

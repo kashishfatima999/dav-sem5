@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAV Lab Final Exam Preparation Walkthrough (FAST-NU BS Data Science)</title>
+<style>
+  :root {
+    --bg: #0c1016;
+    --sidebar: #111722;
+    --card: #151c28;
+    --card-alt: #1b2434;
+    --border: #2a364a;
+    --text: #e6edf5;
+    --muted: #93a4ba;
+    --blue: #58a6ff;
+    --green: #3fb950;
+    --amber: #e3a73a;
+    --red: #f85149;
+    --purple: #b084f5;
+    --code-bg: #080c12;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 14.2px;
+    line-height: 1.56;
+  }
+  .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+  aside {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--sidebar); border-right: 1px solid var(--border);
+    padding: 16px 14px 36px;
+  }
+  .brand { font-size: 13px; font-weight: 700; color: var(--blue); letter-spacing: 0.05em; text-transform: uppercase; }
+  .brand-sub { font-size: 12px; color: var(--muted); margin: 3px 0 12px; }
+  .search-input {
+    width: 100%; padding: 8px 10px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--code-bg);
+    color: var(--text); font-size: 13px; margin-bottom: 10px; outline: none;
+  }
+  .search-input:focus { border-color: var(--blue); }
+  .nav-group { margin: 12px 0 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; padding-left: 6px; }
+  .nav-link {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    padding: 5px 8px; border-radius: 6px; color: #cbd5e1;
+    text-decoration: none; font-size: 12.6px; margin-bottom: 2px;
+  }
+  .nav-link:hover { background: rgba(88,166,255,0.1); color: #fff; }
+  .tag {
+    display: inline-block; font-size: 10.5px; font-weight: 700;
+    padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap;
+  }
+  .tag.crit { color: #ff8e88; background: rgba(248,81,73,0.15); border-color: rgba(248,81,73,0.4); }
+  .tag.imp { color: #f2c36b; background: rgba(227,167,58,0.14); border-color: rgba(227,167,58,0.4); }
+  .tag.add { color: var(--muted); background: rgba(147,164,186,0.12); }
+  .tag.actual { color: #7ee787; background: rgba(63,185,80,0.14); border-color: rgba(63,185,80,0.4); }
+  .tag.orig { color: #d2a8ff; background: rgba(176,132,245,0.14); border-color: rgba(176,132,245,0.4); }
+
+  main { padding: 24px 30px 72px; max-width: 1080px; }
+  .hero, .section-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 24px; margin-bottom: 18px;
+  }
+  .hero { border-top: 4px solid var(--blue); }
+  .hero h1 { margin: 0 0 8px; font-size: 22px; color: #fff; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .btn {
+    background: var(--card-alt); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--blue); color: #fff; }
+
+  .sec-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px;
+  }
+  .sec-head h2 { margin: 0; font-size: 17.5px; color: #fff; }
+  .collapse-toggle {
+    background: var(--card-alt); border: 1px solid var(--border); color: var(--muted);
+    padding: 4px 10px; border-radius: 5px; font-size: 12px; cursor: pointer;
+  }
+  .collapse-toggle:hover { color: #fff; border-color: var(--blue); }
+  .collapsed .sec-body { display: none; }
+
+  h3.sub {
+    color: var(--blue); font-size: 14.3px; margin: 15px 0 6px;
+    border-left: 3px solid var(--blue); padding-left: 8px;
+  }
+  .callout {
+    background: var(--card-alt); border: 1px solid var(--border);
+    border-left: 4px solid var(--amber); border-radius: 7px; padding: 11px 14px; margin: 10px 0; font-size: 13.5px;
+  }
+  .callout.info { border-left-color: var(--blue); }
+  .callout.ok { border-left-color: var(--green); background: rgba(63,185,80,0.06); }
+  .callout.warn { border-left-color: var(--red); background: rgba(248,81,73,0.07); }
+
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 12.9px; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--card-alt); color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+
+  code {
+    font-family: Consolas, "Cascadia Code", monospace;
+    background: var(--code-bg); color: #b7d7ff; padding: 1px 5px; border-radius: 4px; font-size: 12.6px;
+  }
+  .code-wrap { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; margin: 10px 0 14px; overflow: hidden; }
+  .code-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 12px; background: #101621; border-bottom: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); font-weight: 600;
+  }
+  .copy-btn {
+    background: var(--card-alt); border: 1px solid var(--border); color: var(--text);
+    padding: 2px 9px; border-radius: 4px; font-size: 11.5px; cursor: pointer;
+  }
+  .copy-btn:hover { border-color: var(--blue); }
+  pre {
+    margin: 0; padding: 11px 14px; overflow-x: auto;
+    font-family: Consolas, "Cascadia Code", monospace; font-size: 12.4px; line-height: 1.46; color: #dbeafe;
+  }
+  .tok-kw { color: #ff7b72; font-weight: 600; }
+  .tok-str { color: #a5d6ff; }
+  .tok-com { color: #7d8da1; font-style: italic; }
+  .tok-num { color: #79c0ff; }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+  .sum-box { background: var(--card-alt); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; font-size: 13px; }
+  .sum-box strong { display: block; color: #fff; font-size: 11.5px; text-transform: uppercase; margin-bottom: 4px; }
+
+  .qa-card { background: var(--card-alt); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 13px; }
+  .qa-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 7px; align-items: center; }
+  .qa-title { font-weight: 700; color: #fff; font-size: 14.3px; }
+  details { margin-top: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--blue); font-size: 13px; }
+  ul.check-list { list-style: none; padding-left: 4px; margin: 6px 0; }
+  ul.check-list li { margin-bottom: 6px; }
+  ul.check-list label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+  ul, ol { margin: 5px 0 8px 20px; padding: 0; }
+  li { margin-bottom: 4px; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 940px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    main { padding: 16px 14px 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside>
+  <div class="brand">DAV Lab Final Guide</div>
+  <div class="brand-sub">FAST-NU Lahore &bull; BS Data Science &bull; Labs 01–11 (100% Offline)</div>
+  <input id="searchBox" class="search-input" type="text" placeholder="Search topic, MultiIndex, JSON, Plotly, Spark..." />
+
+  <div class="nav-group">Syllabus &amp; Exam Pattern</div>
+  <a class="nav-link" href="#inventory"><span>Lab 01–11 Inventory</span></a>
+  <a class="nav-link" href="#exam-pattern"><span>Instructor's Exam Pattern</span><span class="tag actual">Mid+Quiz</span></a>
+  <a class="nav-link" href="#offline-strategy"><span>Offline Exam Strategy</span></a>
+
+  <div class="nav-group">Core Topics (Ordered by Priority)</div>
+  <a class="nav-link" href="#t1-pandas"><span>1. Pandas &amp; Cleaning</span><span class="tag crit">Crit</span></a>
+  <a class="nav-link" href="#t2-multiindex"><span>2. Pandas MultiIndex &amp; Reshape</span><span class="tag crit">Crit</span></a>
+  <a class="nav-link" href="#t3-json"><span>3. Local JSON &amp; Normalize</span><span class="tag crit">Crit</span></a>
+  <a class="nav-link" href="#t4-viz"><span>4. Matplotlib &amp; Plotly</span><span class="tag crit">Crit</span></a>
+  <a class="nav-link" href="#t5-timeseries"><span>5. Time Series &amp; Decompose</span><span class="tag crit">Crit</span></a>
+  <a class="nav-link" href="#t6-powerbi"><span>6. Power BI &amp; DAX</span><span class="tag imp">Imp</span></a>
+  <a class="nav-link" href="#t7-html"><span>7. Local HTML &amp; Playwright</span><span class="tag imp">Imp</span></a>
+  <a class="nav-link" href="#t8-networkx"><span>8. Network Graphs (NetworkX)</span><span class="tag imp">Imp</span></a>
+  <a class="nav-link" href="#t9-geo"><span>9. Geospatial (GeoPandas/Folium)</span><span class="tag imp">Imp</span></a>
+  <a class="nav-link" href="#t10-spark"><span>10. Databricks, PySpark &amp; Delta</span><span class="tag add">Add</span></a>
+
+  <div class="nav-group">Drills, Papers &amp; Revision</div>
+  <a class="nav-link" href="#missing-code"><span>Missing-Code Bank</span><span class="tag crit">Drill</span></a>
+  <a class="nav-link" href="#actual-assessments"><span>Actual Midterm &amp; Quizzes</span><span class="tag actual">Real</span></a>
+  <a class="nav-link" href="#mock-final"><span>Original Final Practice</span><span class="tag orig">Practice</span></a>
+  <a class="nav-link" href="#syntax-bank"><span>Python Syntax by Task</span></a>
+  <a class="nav-link" href="#max-marks"><span>Score Maximum Marks</span></a>
+  <a class="nav-link" href="#final-revision"><span>Revision Checklist &amp; Self-Test</span></a>
+</aside>
+
+<main>
+  <div class="hero">
+    <h1>Data Analysis &amp; Visualization (DAV) Lab — Final Examination Walkthrough</h1>
+    <div style="color:var(--muted);">
+      Complete offline Jupyter preparation covering <strong>all 11 Labs</strong> (Pre-Mid Labs 01–06 + Post-Mid Labs 07–11), built directly from Course Instructor Muhammad Amir Iqbal &amp; Lab Instructor Muhammad Hashir Mohsineen's actual manuals, midterm paper (<code>DAV_Lab_BDS5B_mid_F26.pdf</code>), and course quizzes (<code>QUIZES.txt</code>).
+    </div>
+    <div class="hero-actions">
+      <button class="btn" id="expandAllBtn">Expand All Sections</button>
+      <button class="btn" id="collapseAllBtn">Collapse All Sections</button>
+      <span id="progSummary" class="tag actual" style="padding:4px 10px;">Checklist: 0 / 0</span>
+      <span id="searchStatus" class="tag imp" style="padding:4px 10px;">Showing all sections</span>
+    </div>
+  </div>
+
+  <!-- 1. COMPLETE LAB INVENTORY -->
+  <section id="inventory" class="section-card">
+    <div class="sec-head">
+      <h2>1. Complete Syllabus Inventory (Labs 01–11: Pre-Mid &amp; Post-Mid)</h2>
+      <button class="collapse-toggle">Toggle</button>
+    </div>
+    <div class="sec-body">
+      <p>Inspected every manual (<code>DAV_Lab01_F26.pdf</code> through <code>DAV_Lab 11.pdf</code>), student notebook (<code>24l-2605-Lab06.ipynb</code>), midterm paper, quizzes, and <code>exam_prep/</code> materials. All 11 lab manuals were readable and intact.</p>
+      <table>
+        <thead>
+          <tr><th>Lab &amp; Phase</th><th>Topics Covered</th><th>Important Libraries / Tools</th><th>Practical Operations</th><th>Files Inspected</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Lab 01</strong><br><span class="tag add">Pre-Mid</span></td><td>Web Scraping (Dynamic JS)</td><td><code>playwright.sync_api</code>, <code>pandas</code>, <code>json</code></td><td>Headless browser, full-page screenshot, DOM selectors, infinite scroll, cookie banner guard, search bar, CSV/JSON export.</td><td><code>DAV_Lab01_F26.pdf</code></td></tr>
+          <tr><td><strong>Lab 02</strong><br><span class="tag add">Pre-Mid</span></td><td>Databricks Medallion Pipeline</td><td><code>pyspark.sql.types/functions</code>, <code>delta.tables.DeltaTable</code>, <code>spark.sql</code></td><td>Explicit <code>StructType</code> schema, Bronze Delta ingestion, Silver filtering/<code>when()</code>, Gold aggregations, incremental append + <code>MERGE INTO</code> upsert.</td><td><code>DAV_Lab02_F26.pdf</code></td></tr>
+          <tr><td><strong>Lab 03</strong><br><span class="tag add">Pre-Mid</span></td><td>Schema Drift &amp; Joins (Spark)</td><td><code>pyspark.sql.types/functions</code>, <code>matplotlib.pyplot</code></td><td>Handle mixed struct/string JSON using <code>StringType</code> + <code>get_json_object()</code>, bot filter, Silver join, <code>.toPandas()</code> bar chart.</td><td><code>DAV_Lab03_F26 (1).pdf</code></td></tr>
+          <tr><td><strong>Lab 04</strong><br><span class="tag crit">Pre-Mid</span></td><td>Advanced Pandas &amp; MultiIndex</td><td><code>pandas</code>, <code>numpy</code></td><td><code>set_index</code>, <code>groupby().agg()</code>, <code>from_product().reindex(fill_value=0)</code>, <code>.loc</code> tuple, <code>pd.IndexSlice</code>, <code>.xs()</code>, <code>sort_index()</code>, <code>stack/unstack</code>, <code>pivot_table/melt</code>, MultiIndex columns, <code>transform('sum')</code>, <code>idxmax()</code>.</td><td><code>DAV_Lab04_F26.pdf</code></td></tr>
+          <tr><td><strong>Lab 05</strong><br><span class="tag imp">Pre-Mid</span></td><td>Power BI I: Cleaning &amp; Star Model</td><td>Power BI Desktop, Power Query, DAX</td><td>Promote headers, types, remove duplicates, replace <code>null</code>, Trim/Capitalize, Conditional Column, <code>Dim_Date</code> DAX calendar, <code>*:1</code> relationships, basic visuals.</td><td><code>DAV_Lab05_F26.pdf</code></td></tr>
+          <tr><td><strong>Lab 06</strong><br><span class="tag crit">Pre-Mid</span></td><td>Nested JSON &amp; API Transformation</td><td><code>pandas</code>, <code>json</code>, <code>requests</code></td><td><code>json.load</code>, key/type inspection, recursive traversal, <code>pd.json_normalize(sep='_')</code>, safe <code>KeyError</code> selection, derived cols, filter, groupby export CSV.</td><td><code>DAV_Lab06_F26.pdf</code>, <code>24l-2605-Lab06.ipynb</code></td></tr>
+          <tr><td><strong>Lab 07</strong><br><span class="tag imp">Post-Mid</span></td><td>Power BI II: DAX &amp; Slicers</td><td>Power BI Desktop, DAX</td><td>Calculated Column vs Measure, <code>SUM</code>, <code>DISTINCTCOUNT</code>, <code>DIVIDE</code>, Slicers, Visual/Page/Report filters, Bottom-N Top N filter, 1280x720 dashboard.</td><td><code>DAV_Lab07_F26.pdf</code></td></tr>
+          <tr><td><strong>Lab 08</strong><br><span class="tag crit">Post-Mid</span></td><td>Time Series &amp; Decomposition</td><td><code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>, <code>statsmodels</code></td><td>DatetimeIndex, <code>axvspan</code> events, dual-axis <code>twinx()</code>, z-score plot, connected scatter <code>sharey=True</code>, <code>rolling(center=True).mean()</code>, <code>lowess(frac=)</code>, <code>seasonal_decompose</code>, <code>&gt; 2*std</code> outliers.</td><td><code>DAV_Lab_08.pdf</code></td></tr>
+          <tr><td><strong>Lab 09</strong><br><span class="tag imp">Post-Mid</span></td><td>Geospatial Vector Data &amp; Maps</td><td><code>geopandas</code>, <code>shapely</code>, <code>folium</code>, <code>matplotlib</code></td><td><code>Point(lon,lat)</code>, <code>LineString</code>, <code>Polygon</code>, <code>gpd.read_file</code>, choropleth, <code>to_crs()</code> metric area/buffer, <code>gpd.sjoin</code>, interactive <code>folium.Map([lat,lon])</code>.</td><td><code>DAV_Lab_09.pdf</code></td></tr>
+          <tr><td><strong>Lab 10</strong><br><span class="tag crit">Post-Mid</span></td><td>Interactive Plotly (PX &amp; GO)</td><td><code>plotly.express</code>, <code>plotly.graph_objects</code>, <code>make_subplots</code></td><td>PX scatter + <code>trendline='ols'</code>, violin, normalized stocks + rangeslider, animated bubble HTML; GO 2x2 subplots (hist, box, scatter+hline, annotated heatmap); hybrid PX+GO.</td><td><code>DAV_Lab_10.pdf</code></td></tr>
+          <tr><td><strong>Lab 11</strong><br><span class="tag imp">Post-Mid</span></td><td>Network Graphs (NetworkX)</td><td><code>networkx</code>, <code>community</code>, <code>pandas</code>, <code>matplotlib</code></td><td><code>Graph/DiGraph</code>, pandas edgelist, node attributes, adjacency matrix, 4 layouts (<code>seed=42</code>), shortest paths (unweighted &amp; weighted), 5 centralities + corr, Louvain/Greedy communities + <code>crosstab</code>.</td><td><code>DAV_Lab 11.pdf</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. UNDERSTANDING INSTRUCTOR'S EXAM PATTERN -->
+  <section id="exam-pattern" class="section-card">
+    <div class="sec-head">
+      <h2>2. Understanding My Instructor's Exam Pattern</h2>
+      <button class="collapse-toggle">Toggle</button>
+    </div>
+    <div class="sec-body">
+      <div class="callout info">
+        <strong>Evidence Honesty Note:</strong> There are <strong>zero past Final Exam papers</strong> for this course because Fall 2026 is its first run. All exam pattern findings below come strictly from inspecting your actual <strong>Midterm (<code>DAV_Lab_BDS5B_mid_F26.pdf</code>)</strong>, <strong>Post-Midterm Quizzes (<code>QUIZES.txt</code>)</strong>, and <strong>11 Lab Manuals</strong>.
+      </div>
+      <ul>
+        <li><strong>What the Midterm (<code>DAV_Lab_BDS5B_mid_F26.pdf</code>, 2:30 hrs, Q1=50m + Q2=40m) Proves:</strong>
+          <ol>
+            <li><strong>Breadth over one-topic depth:</strong> Question 1 (<code>50 marks</code>) deliberately split into four self-contained parts touching almost every offline topic taught so far: Cleaning (<code>10m</code>), Nested JSON (<code>15m</code>), MultiIndex (<code>15m</code>), and Medallion Gold/Incremental Load concepts (<code>10m</code>).</li>
+            <li><strong>Explicit Hints &amp; Scaffolded Starters:</strong> M. Hashir prints a <code>Hints: ...</code> line under every sub-part (listing exact method names like <code>dt.to_period("M")</code>, <code>record_path</code>, <code>xs(key, level=...)</code>) AND embeds <code># TODO</code> missing-code skeletons (recursive JSON finder <code>TODO 1 / TODO 2</code>).</li>
+            <li><strong>Smart Cloud-to-Offline Adaptation (Crucial Discovery):</strong> Instead of dropping Databricks Labs 02–03 cleanly, he tested <strong>Medallion Gold aggregation + Full Overwrite vs Incremental Append (<code>orders_new_A.csv</code> &rarr; <code>isin()</code> + <code>pd.concat()</code> + written 1–2 sentence markdown explanation)</strong> directly inside offline Pandas!</li>
+            <li><strong>Small Interpretation Marks Attached:</strong> Every big block ends with <code>"write 1–2 sentences explaining..."</code> or <code>"3 findings in a text box"</code>.</li>
+          </ol>
+        </li>
+        <li><strong>What the Post-Midterm Quizzes (<code>QUIZES.txt</code>) Tell Us:</strong> Quizzes tested exact parameter knowledge cleanly on built-in/simple datasets—specifically <strong>Plotly Express (<code>px.data.gapminder()</code> + OLS trendline + bold hover + box points) + Graph Objects <code>2x2</code> <code>make_subplots</code> (<code>px.data.tips()</code>)</strong>, and <strong>Time Series (<code>DatetimeIndex</code> + dual-axis <code>twinx()</code> combined legend + 3-month &amp; 12-month centered moving averages + 3-mark trend/seasonality written interpretation)</strong>.</li>
+        <li><strong>Reasonable Final Exam Predictions (Labeled Clearly as Predictions, Not Guarantees):</strong> Expect another <strong>offline multi-part Jupyter notebook</strong> combining a local messy CSV/JSON/HTML ingestion task (possibly paired with MultiIndex or cleaning), **Time Series (<code>Lab 08</code>)** or **Plotly Express / Graph Objects (<code>Lab 10</code>)** multi-panel visualization + written interpretation, at least one **NetworkX (<code>Lab 11</code>)** or **GeoPandas offline file (<code>Lab 09</code>)** task, plus **DAX measure writing / Power BI or <code># TODO</code> missing-code / conceptual Spark-Delta questions**.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. OFFLINE EXAMINATION STRATEGY -->
+  <section id="offline-strategy" class="section-card">
+    <div class="sec-head">
+      <h2>3. What I Should Prioritize in an Offline Jupyter Notebook Exam</h2>
+      <button class="collapse-toggle">Toggle</button>
+    </div>
+    <div class="sec-body">
+      <table>
+        <thead><tr><th>Offline Feasibility Tier</th><th>Topics Included</th><th>Why This Priority Applies in an Offline Exam</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="tag crit">Tier 1: Highest (Full Code Live)</span></td>
+            <td>Pandas Cleaning, MultiIndex &amp; Reshape, Local JSON (<code>json.load</code> + <code>json_normalize</code>), Matplotlib/Seaborn/Plotly (<code>px</code>/<code>go</code>), Time Series (<code>rolling</code>, <code>twinx</code>, <code>seasonal_decompose</code>), Local HTML Parsing (<code>BeautifulSoup</code> / <code>pd.read_html</code>)</td>
+            <td>Runs 100% locally in Jupyter using bundled files (<code>*.csv</code>, <code>*.json</code>, <code>*.html</code>) or Plotly built-in datasets (<code>tips</code>, <code>gapminder</code>, <code>iris</code>, <code>stocks</code>) without internet!</td>
+          </tr>
+          <tr>
+            <td><span class="tag imp">Tier 2: Offline-Adapted</span></td>
+            <td>GeoPandas on provided local <code>.zip</code>/<code>.geojson</code>/<code>.shp</code> (<code>sjoin</code>, <code>to_crs</code>, <code>.plot()</code>), NetworkX (<code>karate_club_graph()</code>, <code>florentine_families_graph()</code>, or DataFrame edgelist), Power BI Desktop if permitted on lab PC (or DAX formulas on paper)</td>
+            <td>Works offline ONLY with local files or built-in NetworkX graphs; GeoPandas plotting needs no internet, unlike Folium web map background tiles.</td>
+          </tr>
+          <tr>
+            <td><span class="tag add">Tier 3: Internet-Dependent</span></td>
+            <td>Playwright Web Scraping (<code>Lab 01</code>), Live REST API <code>requests.get()</code> (<code>Lab 06</code>), Folium OpenStreetMap tile rendering (<code>Lab 09</code>)</td>
+            <td>Instructor confirmed web scraping will NOT dominate an offline exam; know object hierarchy (<code>Playwright &rarr; Browser &rarr; Context &rarr; Page</code>), CSS selectors, and <code>file://</code> local HTML adaptation.</td>
+          </tr>
+          <tr>
+            <td><span class="tag add">Tier 4: Conceptual &amp; Missing-Code</span></td>
+            <td>Databricks Workspace, PySpark (<code>StructType</code>, <code>withColumn</code>, <code>get_json_object</code>, Spark SQL), Delta Lake (<code>MERGE INTO</code>, Schema Evolution, ACID, Medallion) (<code>Labs 02–03</code>)</td>
+            <td>Databricks workspace cannot run offline, YET the midterm proved Medallion/incremental ideas return offline—memorize both concepts AND PySpark <code># TODO</code> syntax patterns without mixing them with Pandas!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TOPIC 1: PANDAS FOUNDATIONS & CLEANING -->
+  <section id="t1-pandas" class="section-card">
+    <div class="sec-head">
+      <h2>Topic 1 — Python &amp; Pandas Foundations + Data Cleaning</h2>
+      <div style="display:flex;gap:8px;align-items:center;"><span class="tag crit">Critical (Mid Q1A + Foundation)</span><button class="collapse-toggle">Toggle</button></div>
+    </div>
+    <div class="sec-body">
+      <h3 class="sub">1. What is it?</h3>
+      <p><strong>Pandas</strong> loads messy tabular CSV/Excel files into a <code>DataFrame</code>, cleans broken strings (<code>"Rs. 1,850"</code>, <code>" lahore "</code>), fixes dates and missing/duplicate rows, derives business columns (<code>Revenue = Quantity * UnitPrice</code>), and summarizes results before visualization or export.</p>
+
+      <h3 class="sub">2. What can the teacher ask?</h3>
+      <ul>
+        <li><strong>[Actual Midterm Q1 Part A]:</strong> “Standardise Region (<code>extra spaces, mixed case</code>), strip <code>'Rs. '</code> and <code>','</code> from <code>UnitPrice</code> &rarr; numeric, convert <code>OrderDate</code> to datetime, remove duplicates and print how many removed, drop missing <code>Quantity</code> &rarr; int, add <code>Revenue</code>, print <code>df.shape</code>.”</li>
+        <li><strong>[Actual Midterm Q1 Part D]:</strong> “Load <code>orders_new_A.csv</code>, keep only new <code>OrderID</code>s (<code>~isin()</code>), concatenate, rebuild grouped summary CSV (<code>index=False</code>).”</li>
+      </ul>
+
+      <h3 class="sub">3. How do I recognize the task?</h3>
+      <ul>
+        <li><code>"Extra spaces / casing"</code> &rarr; <code>.str.strip().str.title()</code> (or <code>.upper()</code>).</li>
+        <li><code>"Prefix Rs. / comma in number"</code> &rarr; <code>.str.replace(r"Rs\.?\s*|,", "", regex=True).astype(float)</code> (or <code>pd.to_numeric(..., errors="coerce")</code>).</li>
+        <li><code>"How many duplicates removed"</code> &rarr; save <code>before = len(df)</code> before <code>df = df.drop_duplicates()</code>.</li>
+        <li><code>"Only new OrderIDs / incremental append"</code> &rarr; <code>new_df[~new_df["OrderID"].isin(df["OrderID"])]</code> + <code>pd.concat([df, fresh], ignore_index=True)</code>.</li>
+      </ul>
+
+      <h3 class="sub">4. What do I need to import?</h3>
+      <p><code>import pandas as pd</code> (tabular I/O, cleaning, groupby) and <code>import numpy as np</code> (numeric arrays/NaN handling).</p>
+
+      <h3 class="sub">5. What code should I memorize?</h3>
+      <div class="code-wrap">
+        <div class="code-bar"><span>8-Step Pandas Cleaning &amp; Summary Recipe (Verified Runnable)</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python">import pandas as pd
+
+# Simulated messy order data (same structure as Midterm orders_raw_A.csv)
+df = pd.DataFrame({
+    "OrderID": [101, 102, 102, 103, 104],
+    "OrderDate": ["2026-03-01", "2026-03-05", "2026-03-05", "2026-04-02", "2026-04-10"],
+    "Region": ["  lahore ", "KARACHI", "KARACHI", "islamabad ", " Lahore"],
+    "Category": ["Electronics", "Clothing", "Clothing", "Electronics", "Home"],
+    "UnitPrice": ["Rs. 1,850", "Rs. 900", "Rs. 900", "Rs. 2,500", "Rs. 1,200"],
+    "Quantity": [2, 3, 3, None, 4],
+})
+
+df.info()
+df["Region"] = df["Region"].str.strip().str.title()
+df["UnitPrice"] = pd.to_numeric(df["UnitPrice"].str.replace(r"Rs\.?\s*|,", "", regex=True), errors="coerce")
+df["OrderDate"] = pd.to_datetime(df["OrderDate"])
+
+before = len(df)
+df = df.drop_duplicates()
+print("Duplicates removed:", before - len(df))
+
+df = df.dropna(subset=["Quantity"]).copy()
+df["Quantity"] = df["Quantity"].astype(int)
+df["Revenue"] = df["Quantity"] * df["UnitPrice"]
+df["Month"] = df["OrderDate"].dt.to_period("M").astype(str)
+
+gold = df.groupby(["Region", "Month"], as_index=False)["Revenue"].sum()
+print("Cleaned shape:", df.shape)
+print(gold)</code></pre>
+      </div>
+
+      <h3 class="sub">6. How do I solve the question?</h3>
+      <p>Read <code>orders_raw_A.csv</code>, run <code>df.info()</code> first to see which numeric/date columns loaded as <code>object</code>, clean string prefixes BEFORE <code>astype(float)</code>, remove duplicates BEFORE dropping/calculating totals (saves counting duplicate revenue), derive <code>Revenue</code> and <code>Month</code>, then <code>groupby(..., as_index=False)</code> &amp; <code>to_csv("gold_summary.csv", index=False)</code>. Verify with <code>df.isnull().sum()</code> and <code>df.dtypes</code>.</p>
+
+      <h3 class="sub">7. What can go wrong?</h3>
+      <ul>
+        <li>Forgetting <code>regex=True</code> in <code>.str.replace(r"Rs\.?\s*|,", "", regex=True)</code> causes literal mismatch!</li>
+        <li><code>SettingWithCopyWarning</code> or failed assignment after <code>dropna()</code> — always add <code>.copy()</code>.</li>
+        <li>Leaving <code>index=True</code> (the default!) when exporting CSV &rarr; adds an unwanted <code>Unnamed: 0</code> column! Always pass <code>index=False</code>.</li>
+      </ul>
+
+      <h3 class="sub">8. What should I memorize?</h3>
+      <div class="summary-grid">
+        <div class="sum-box"><strong>Essential Imports</strong><code>import pandas as pd</code></div>
+        <div class="sum-box"><strong>Essential Functions</strong><code>.str.strip().str.title()</code>, <code>.str.replace(..., regex=True)</code>, <code>pd.to_datetime</code>, <code>drop_duplicates</code>, <code>dropna(subset=...)</code>, <code>dt.to_period('M').astype(str)</code>.</div>
+        <div class="sum-box"><strong>Key Parameters</strong><code>regex=True</code>, <code>subset=[...]</code>, <code>as_index=False</code>, <code>index=False</code>, <code>ignore_index=True</code>.</div>
+        <div class="sum-box"><strong>Common Exam Trap</strong>Calling <code>.astype(int)</code> BEFORE removing <code>NaN</code> rows (raises <code>IntCastingNaNError</code>!).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOPIC 2: MULTIINDEX -->
+  <section id="t2-multiindex" class="section-card">
+    <div class="sec-head">
+      <h2>Topic 2 — Pandas MultiIndex, Reshaping &amp; Level-Wise Analysis (Lab 04)</h2>
+      <div style="display:flex;gap:8px;align-items:center;"><span class="tag crit">Critical (Lab 04 + Mid Q1C)</span><button class="collapse-toggle">Toggle</button></div>
+    </div>
+    <div class="sec-body">
+      <h3 class="sub">1. What is it?</h3>
+      <p>A <strong>MultiIndex</strong> gives a DataFrame multiple nested index levels on rows (or columns), such as <code>(Country, StockCode, Month)</code>. It naturally holds grouped summaries and lets you slice across levels, fill missing grid combinations, reshape wide/long, and compute within-group percentage shares without merging back.</p>
+
+      <h3 class="sub">2. What can the teacher ask?</h3>
+      <ul>
+        <li><strong>[Actual Midterm Q1 Part C]:</strong> “Set MultiIndex on <code>(Region, Category)</code> &amp; sort; select <code>('Lahore', 'Electronics')</code> with <code>.loc</code>; extract <code>'Electronics'</code> across all regions with <code>.xs()</code>; group by both levels with <code>agg(['sum','mean'])</code>; <code>unstack()</code> Category into columns and <code>reset_index()</code>.”</li>
+        <li><strong>[Lab 04 Tasks A–F]:</strong> “Build full grid with <code>pd.MultiIndex.from_product()</code> + <code>reindex(..., fill_value=0)</code>; slice range with <code>pd.IndexSlice</code>; explain <code>UnsortedIndexError</code>; compute revenue share per country-month with <code>transform('sum')</code>; find top product per country with <code>idxmax()</code>.”</li>
+      </ul>
+
+      <h3 class="sub">3. How do I recognize the task?</h3>
+      <ul>
+        <li><strong>Which method compares <code>set_index</code> / <code>reset_index</code> / <code>reindex</code> / <code>stack</code> / <code>unstack</code> / <code>pivot_table</code> / <code>melt</code>?</strong></li>
+      </ul>
+      <table>
+        <thead><tr><th>Operation</th><th>Exact Meaning &amp; Before &rarr; After Shape</th><th>Exam Question Trigger</th></tr></thead>
+        <tbody>
+          <tr><td><code>set_index(['A','B'])</code></td><td>Moves regular columns INTO row MultiIndex.</td><td>"Make (Region, Category) the index"</td></tr>
+          <tr><td><code>reset_index()</code></td><td>Pushes MultiIndex levels BACK out into flat columns.</td><td>"Flatten before merge / CSV export"</td></tr>
+          <tr><td><code>MultiIndex.from_product().reindex()</code></td><td>Expands index to ALL Cartesian combinations, filling absent pairs (e.g. <code>fill_value=0</code>).</td><td>"Expose zero-sale Country x Product x Month combos"</td></tr>
+          <tr><td><code>unstack('Month')</code></td><td>Pivots ONE row index level UP into columns (long &rarr; wide).</td><td>"Make Category/Month become columns"</td></tr>
+          <tr><td><code>stack()</code></td><td>Pivots inner column level BACK down into rows (wide &rarr; long).</td><td>"Reverse unstack back to tidy long"</td></tr>
+          <tr><td><code>pivot_table(..., margins=True)</code></td><td>Builds wide summary straight from raw rows + adds <code>All</code> row/column totals.</td><td>"Skip groupby, cross-tab Country x Month with totals"</td></tr>
+          <tr><td><code>melt(id_vars=...)</code></td><td>Unpivots wide non-MultiIndex columns into <code>(id, variable, value)</code> tidy rows.</td><td>"Convert wide pivot table back to long format"</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">4–5. Imports &amp; Complete Lab 04 + Midterm Reference Code</h3>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MultiIndex Slicing, from_product Reindex, Column Flatten, Unstack &amp; Share Transform</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python">import pandas as pd
+
+# Small retail dataset
+df_clean = pd.DataFrame({
+    "Country": ["France", "France", "Germany", "Germany", "Germany"],
+    "StockCode": ["21730", "22633", "21730", "22633", "22752"],
+    "Month": ["2010-12", "2010-12", "2010-12", "2011-01", "2010-12"],
+    "Quantity": [10, 5, 8, 12, 4],
+    "Revenue": [100.0, 50.0, 80.0, 240.0, 40.0],
+})
+
+# 1. Groupby creates sorted 3-level MultiIndex + custom agg naming
+summary = (
+    df_clean.groupby(["Country", "StockCode", "Month"])
+    .agg(TotalQty=("Quantity", "sum"), TotalRevenue=("Revenue", "sum"))
+    .sort_index()
+)
+
+# 2. from_product + reindex exposes missing zeros!
+full_grid = pd.MultiIndex.from_product(
+    [df_clean["Country"].unique(), df_clean["StockCode"].unique(), df_clean["Month"].unique()],
+    names=["Country", "StockCode", "Month"]
+)
+summary_full = summary.reindex(full_grid, fill_value=0)
+
+# 3. Three Selection Tools: .loc vs pd.IndexSlice vs .xs()
+idx = pd.IndexSlice
+print("Tuple .loc:\n", summary.loc[("France", "21730")])
+print("IndexSlice range:\n", summary.loc[idx[:, "21730":"22752", :], :])
+print("xs without drop:\n", summary.xs("2010-12", level="Month", drop_level=False))
+
+# 4. Reshape: unstack -> stack round-trip + pivot_table + melt
+wide = summary["TotalRevenue"].unstack("StockCode", fill_value=0)
+back_long = wide.stack()
+pt = df_clean.pivot_table(index="Country", columns="Month", values="Revenue", aggfunc="sum", margins=True)
+melted = pt.drop(index="All").drop(columns="All").reset_index().melt(id_vars="Country", var_name="Month", value_name="Revenue")
+
+# 5. MultiIndex columns + flattening + level-wise transform share + idxmax
+col_mi = df_clean.groupby(["Country", "Month"]).agg({"Revenue": ["sum", "mean"], "Quantity": ["sum", "max"]})
+print("Mean via xs axis=1:", col_mi.xs("mean", axis=1, level=1))
+col_flat = col_mi.copy()
+col_flat.columns = [f"{a}_{b}" for a, b in col_flat.columns]
+
+# Payoff Task F3 & F4: % of Country-Month revenue + Top product via idxmax()
+summary["Share"] = summary["TotalRevenue"] / summary.groupby(level=["Country", "Month"])["TotalRevenue"].transform("sum") * 100
+dec = summary.xs("2010-12", level="Month")
+top_dec = dec.groupby(level="Country")["Share"].idxmax()
+print("Top Dec 2010 product per country:\n", top_dec)</code></pre>
+      </div>
+
+      <h3 class="sub">6. How to solve an exam question</h3>
+      <p><strong>Check index first (<code>df_mi.index.names</code> &amp; <code>df_mi.index.is_monotonic_increasing</code>):</strong> If <code>False</code>, run <code>.sort_index()</code> immediately or <code>pd.IndexSlice</code> throws <code>UnsortedIndexError</code>! Remember rule of thumb: want first level / tuple? Use <code>.loc[...]</code>. Want ALL values of an inner level (<code>Category=='Electronics'</code>)? Use <code>.xs('Electronics', level='Category')</code>. Want a slice range across ANY combination of levels? Define <code>idx = pd.IndexSlice</code> and pass <code>summary.loc[idx[l0, l1, l2], :]</code>.</p>
+
+      <h3 class="sub">7. What can go wrong?</h3>
+      <ul>
+        <li><code>UnsortedIndexError</code>: Slicing MultiIndex ranges with <code>pd.IndexSlice</code> on an unsorted/shuffled index without <code>.sort_index()</code>.</li>
+        <li>Passing <code>.loc[:, 'Electronics']</code> WITHOUT <code>idx = pd.IndexSlice</code> when targeting columns vs inner row level—always add <code>, :]</code> on <code>summary.loc[idx[:, 'Electronics'], :]</code> so pandas knows you are indexing rows!</li>
+        <li><code>pivot_table(..., margins=True)</code> includes an <code>'All'</code> summary row/column—drop <code>'All'</code> before calling <code>.melt()</code> if you only want real groups.</li>
+      </ul>
+
+      <h3 class="sub">8. What should I memorize?</h3>
+      <div class="summary-grid">
+        <div class="sum-box"><strong>Essential Syntax</strong><code>idx = pd.IndexSlice</code>, <code>.loc[idx[:, 'a':'b', :], :]</code>, <code>.xs(val, level='...', drop_level=False)</code>, <code>.sort_index()</code>.</div>
+        <div class="sum-box"><strong>Payoff Pattern</strong><code>s / s.groupby(level=['Country','Month']).transform('sum')</code> &rarr; aligned share without collapsing rows!</div>
+        <div class="sum-box"><strong>Column Flatten</strong><code>df.columns = [f"{a}_{b}" for a, b in df.columns]</code> before CSV export.</div>
+        <div class="sum-box"><strong>Trap</strong>Missing <code>.sort_index()</code> before <code>IndexSlice</code>; missing <code>, :]</code> at end of <code>.loc[idx[...], :]</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOPIC 3: JSON & NESTED DATA -->
+  <section id="t3-json" class="section-card">
+    <div class="sec-head">
+      <h2>Topic 3 — Local JSON Files, Recursion &amp; <code>pd.json_normalize()</code> (Lab 06)</h2>
+      <div style="display:flex;gap:8px;align-items:center;"><span class="tag crit">Critical (Lab 06 + Mid Q1B)</span><button class="collapse-toggle">Toggle</button></div>
+    </div>
+    <div class="sec-body">
+      <h3 class="sub">1. What is it?</h3>
+      <p>API responses and exam data files often arrive as local <code>.json</code> files containing deeply nested dictionaries inside lists (e.g., <code>data["data"]</code> &rarr; customer &rarr; <code>address</code> &rarr; list of <code>orders</code>). In an offline exam, you replace <code>requests.get(url).json()</code> with <code>json.load(open(...))</code>, explore keys first, and flatten rows cleanly with <code>pd.json_normalize()</code>.</p>
+
+      <h3 class="sub">2–3. Teacher Wordings &amp; Clues</h3>
+      <ul>
+        <li><strong>[Actual Midterm Q1 Part B]:</strong> “Load <code>customers_orders_A.json</code> using <code>json.load</code>. Print top-level keys, keys inside <code>data['data']</code>, first customer keys. Complete <code># TODO 1 / TODO 2</code> in <code>find_all(obj, target)</code>. Use <code>pd.json_normalize</code> so 1 row = 1 order + <code>id</code>, <code>name</code>, <code>address.city</code>.”</li>
+        <li><strong>[Lab 06 Task 2–3]:</strong> “Recursive <code>extract_all_keys</code> returning sorted set of unique keys; flatten with <code>sep='_'</code>; handle missing columns cleanly without KeyError.”</li>
+      </ul>
+
+      <h3 class="sub">4–5. Imports &amp; Memorizable Code (Inspect + Recursion + <code>record_path</code>/<code>meta</code> + Safe Extract)</h3>
+      <div class="code-wrap">
+        <div class="code-bar"><span>Offline JSON Inspection, Recursive Key/Value Finder &amp; pd.json_normalize (Midterm Q1B + Lab 06)</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python">import json
+import pandas as pd
+
+# Simulated local JSON response (replace with: with open("customers_orders_A.json", encoding="utf-8") as f: data = json.load(f))
+data = {
+    "status": "ok",
+    "data": {
+        "customers": [
+            {
+                "id": 1, "name": "Ayesha", "address": {"city": "Lahore"},
+                "orders": [{"order_id": 501, "qty": 2, "price": 1200}, {"order_id": 502, "qty": 1, "price": 800}]
+            },
+            {
+                "id": 2, "name": "Bilal", "address": {"city": "Karachi"},
+                "orders": [{"order_id": 503, "qty": 3, "price": 500}]
+            }
+        ]
+    }
+}
+
+# 1. Inspect unfamiliar JSON structure FIRST
+print("Top keys:", list(data.keys()))
+customers = data["data"]["customers"]
+print("Customer count:", len(customers), "| First customer keys:", list(customers[0].keys()))
+
+# 2. Recursive finder (Midterm Q1B.2 pattern: use .extend()!)
+def find_all(obj, target):
+    results = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == target:
+                results.append(v)
+            results.extend(find_all(v, target))     # TODO 1!
+    elif isinstance(obj, list):
+        for item in obj:
+            results.extend(find_all(item, target))  # TODO 2!
+    return results
+
+prices = find_all(data, "price")
+print("Prices found:", len(prices), "| Sum:", sum(prices))
+
+# 3. Flatten nested list into 1 row per order + parent metadata (Midterm Q1B.3)
+orders_df = pd.json_normalize(
+    customers,
+    record_path="orders",
+    meta=["id", "name", ["address", "city"]],   # nested parent dict path = list of keys!
+    errors="ignore"                             # prevents crash if an optional key is missing
+)
+orders_df["value"] = orders_df["qty"] * orders_df["price"]
+print(orders_df.groupby("address.city")["value"].sum())</code></pre>
+      </div>
+
+      <h3 class="sub">6–7. How to Solve &amp; Common Mistakes</h3>
+      <ul>
+        <li><strong>Mistake 1:</strong> Using <code>results.append(find_all(...))</code> instead of <code>results.extend(find_all(...))</code> creates nested lists (<code>[[1200], [800]]</code>) instead of a flat sum-ready list!</li>
+        <li><strong>Mistake 2:</strong> Writing <code>meta=["address.city"]</code> as a string instead of a nested list <code>meta=[["address", "city"]]</code> raises <code>KeyError</code>! Notice <code>sep="_"</code> joins nested columns for top-level dicts (<code>location_city</code>), whereas <code>record_path</code> pulls a nested list (<code>"orders"</code>) up with dot-named meta (<code>address.city</code>) unless <code>sep="_"</code> changes it (<code>address_city</code>).</li>
+        <li><strong>Mistake 3:</strong> Inspect the file keys with <code>print(list(data.keys()))</code> BEFORE coding—JSON root may be a <code>dict</code> (<code>data["results"]</code>) OR already a <code>list</code> (<code>customers</code>).</li>
+      </ul>
+
+      <h3 class="sub">8. What should I memorize?</h3>
+      <div class="summary-grid">
+        <div class="sum-box"><strong>Essential Syntax</strong><code>with open(f, encoding="utf-8") as fh: data = json.load(fh)</code></div>
+        <div class="sum-box"><strong>Flatten Child Array</strong><code>pd.json_normalize(items, record_path="orders", meta=["id", ["address", "city"]], errors="ignore")</code></div>
+        <div class="sum-box"><strong>Recursion</strong><code>isinstance(obj, dict)</code> / <code>list</code> + <code>results.extend(...)</code> (NOT <code>.append()</code>).</div>
+        <div class="sum-box"><strong>Safe Columns</strong><code>cols = [c for c in wanted if c in df.columns]</code> avoids <code>KeyError</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOPIC 4: DATA VISUALIZATION (MATPLOTLIB, SEABORN & PLOTLY) -->
+  <section id="t4-viz" class="section-card">
+    <div class="sec-head">
+      <h2>Topic 4 — Data Visualization: Matplotlib, Plotly Express &amp; Graph Objects (Lab 10 + Quiz)</h2>
+      <div style="display:flex;gap:8px;align-items:center;"><span class="tag crit">Critical (Lab 10 + Plotly Quiz)</span><button class="collapse-toggle">Toggle</button></div>
+    </div>
+    <div class="sec-body">
+      <h3 class="sub">1. What is it?</h3>
+      <p>The DAV syllabus covers static plots with <strong>Matplotlib</strong> (<code>plt.subplots</code>, line, bar, scatter, grid, saving PNG) and interactive visualizations with **Plotly**: high-level one-liners in <strong>Plotly Express (<code>px</code>)</strong> and low-level custom multi-panel dashboards in <strong>Plotly Graph Objects (<code>go</code> + <code>make_subplots</code>)</strong>. *(Note: Plotly has built-in offline datasets <code>px.data.tips()</code>, <code>px.data.gapminder()</code>, <code>px.data.iris()</code>, <code>px.data.stocks()</code> tested directly in Lab 10 &amp; Quizzes!)*</p>
+
+      <h3 class="sub">2–3. Chart Selection Guide &amp; Actual Quiz Wordings</h3>
+      <table>
+        <thead><tr><th>Chart Type</th><th>Used For / Clue Words</th><th>Matplotlib</th><th>Plotly Express (<code>px</code>) / <code>go</code></th></tr></thead>
+        <tbody>
+          <tr><td><strong>Scatter + Trendline</strong></td><td>Relationship between 2 numeric vars, bubble size/color, <code>"OLS trendline"</code>, <code>"size_max"</code></td><td><code>plt.scatter(x, y)</code></td><td><code>px.scatter(..., trendline='ols', trendline_scope='overall', size_max=50)</code></td></tr>
+          <tr><td><strong>Box / Violin</strong></td><td>Compare distribution across categories, outliers, <code>"all points beside box"</code></td><td><code>plt.boxplot()</code></td><td><code>px.box(..., points='all', color=...)</code> / <code>px.violin(..., box=True)</code></td></tr>
+          <tr><td><strong>Bar Chart</strong></td><td>Grouped averages/totals by category (e.g. mean tip per day)</td><td><code>plt.bar(x, h)</code></td><td><code>go.Bar(x=..., y=...)</code> / <code>px.bar(...)</code></td></tr>
+          <tr><td><strong>Histogram</strong></td><td>Distribution of 1 numeric variable (<code>"15 bins"</code>)</td><td><code>plt.hist(x, bins=15)</code></td><td><code>go.Histogram(x=..., nbinsx=15)</code></td></tr>
+          <tr><td><strong>Heatmap</strong></td><td>Correlation matrix (<code>df.corr()</code>) with cell values</td><td><code>plt.imshow(corr)</code></td><td><code>go.Heatmap(z=corr.values, x=corr.columns, y=corr.index, texttemplate='%{z:.2f}')</code></td></tr>
+        </tbody>
+      </table>
+      <p><strong>Actual Quiz Question (<code>QUIZES.txt</code> Q1 &amp; Q2):</strong> Gapminder 2007 scatter (<code>log_x=True</code>, bold <code>hover_name="country"</code>, extra <code>hover_data=["year"]</code>, ONE overall OLS trendline, <code>size_max=50</code>) + Box plot (<code>points="all"</code>); AND pure <code>plotly.graph_objects</code> + <code>make_subplots</code> 2x2 dashboard on <code>tips()</code> with mean-tip <code>add_hline</code> + <code>add_annotation</code> and correlation heatmap with values shown!</p>
+
+      <h3 class="sub">4–6. Imports &amp; Worked Solutions for Plotly Express + GO 2x2 Dashboard (Lab 10 + Quiz)</h3>
+      <div class="code-wrap">
+        <div class="code-bar"><span>Complete Worked Code — QUIZES.txt Q1 (Plotly Express) &amp; Q2 (Graph Objects 2x2 Subplots)</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python">import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+import plotly.io as pio
+
+pio.templates.default = "plotly_white"
+
+# --- PART A: Plotly Express on Gapminder 2007 (Quiz Q1a & Q1b) ---
+gm = px.data.gapminder().query("year == 2007")
+fig_sc = px.scatter(
+    gm, x="gdpPercap", y="lifeExp",
+    color="continent", size="pop", size_max=50,
+    hover_name="country", hover_data=["year"],   # bold country title + year extra!
+    log_x=True,
+    trendline="ols", trendline_scope="overall",  # ONE overall OLS line, not per continent!
+    title="2007 GDP per Capita vs Life Expectancy"
+)
+fig_sc.show()
+
+fig_box = px.box(gm, x="continent", y="lifeExp", color="continent", points="all",
+                 title="Life Expectancy Distribution by Continent")
+fig_box.show()
+
+# --- PART B: Pure Graph Objects 2x2 Dashboard on tips (Quiz Q2 + Lab 10 Task 4 pattern) ---
+tips = px.data.tips()
+fig = make_subplots(
+    rows=2, cols=2,
+    subplot_titles=("Total Bill (15 Bins)", "Average Tip by Day",
+                    "Bill vs Tip by Sex", "Numeric Correlation")
+)
+# (a) Top-left: Histogram (15 bins)
+fig.add_trace(go.Histogram(x=tips["total_bill"], nbinsx=15, name="Bill Dist"), row=1, col=1)
+
+# (b) Top-right: Bar chart of mean tip per day (groupby first!)
+day_avg = tips.groupby("day", observed=False)["tip"].mean()
+fig.add_trace(go.Bar(x=day_avg.index, y=day_avg.values, name="Mean Tip"), row=1, col=2)
+
+# (c) Bottom-left: Scatter colored by sex + horizontal dashed line + annotation
+for sex_val, col_hex in [("Male", "#1f77b4"), ("Female", "#e377c2")]:
+    sub = tips[tips["sex"] == sex_val]
+    fig.add_trace(go.Scatter(x=sub["total_bill"], y=sub["tip"], mode="markers",
+                             marker=dict(color=col_hex), name=sex_val), row=2, col=1)
+mean_tip = tips["tip"].mean()
+fig.add_hline(y=mean_tip, line_dash="dash", line_color="black",
+              annotation_text=f"Mean Tip: {mean_tip:.2f}", row=2, col=1)
+
+# (d) Bottom-right: Correlation heatmap with values printed in cells
+corr = tips.select_dtypes("number").corr()
+fig.add_trace(go.Heatmap(
+    z=corr.values, x=corr.columns, y=corr.index,
+    texttemplate="%{z:.2f}", colorscale="RdBu", zmid=0, showscale=False
+), row=2, col=2)
+
+fig.update_layout(height=720, title_text="Tips 2x2 Analytics Dashboard")
+fig.show()
+# To export standalone interactive HTML (Lab 10 Task 3): fig.write_html("chart.html")</code></pre>
+      </div>
+
+      <h3 class="sub">7–8. Common Mistakes &amp; Exam Revision Summary</h3>
+      <ul>
+        <li><strong>Mistake 1:</strong> Using <code>trendline="ols"</code> WITHOUT <code>trendline_scope="overall"</code> when <code>color=</code> is set—Plotly draws separate trendlines per continent instead of one overall line!</li>
+        <li><strong>Mistake 2:</strong> Calling <code>tips.corr()</code> directly without <code>.select_dtypes("number")</code> raises <code>ValueError: could not convert string to float</code> in newer Pandas!</li>
+        <li><strong>Mistake 3:</strong> Calling <code>nbins=</code> instead of <code>nbinsx=15</code> inside <code>go.Histogram</code>.</li>
+      </ul>
+      <div class="summary-grid">
+        <div class="sum-box"><strong>Must Memorize</strong><code>trendline_scope="overall"</code>, <code>hover_name</code>/<code>hover_data</code>, <code>points="all"</code>, <code>make_subplots(rows=2, cols=2)</code>, <code>add_trace(..., row=, col=)</code>.</div>
+        <div class="sum-box"><strong>Stock Normalization (Lab 10 T2)</strong><code>df[cols] = df[cols] / df[cols].iloc[0] * 100</code> then <code>.melt(id_vars="date")</code> + <code>fig.update_xaxes(rangeslider_visible=True)</code>.</div>
+        <div class="sum-box"><strong>Animated Chart (Lab 10 T3)</strong><code>animation_frame="year"</code>, fixed <code>range_x</code>/<code>range_y</code>, export <code>fig.write_html(...)</code>.</div>
+        <div class="sum-box"><strong>Trap</strong><code>px.box</code> vs <code>go.Box</code>: <code>points="all"</code> is PX syntax (<code>boxpoints="all"</code> in GO!).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOPIC 5: TIME SERIES ANALYSIS -->
+  <section id="t5-timeseries" class="section-card">
+    <div class="sec-head">
+      <h2>Topic 5 — Time Series Analysis, Dual-Axis, Smoothing &amp; Decomposition (Lab 08 + Quiz)</h2>
+      <div style="display:flex;gap:8px;align-items:center;"><span class="tag crit">Critical (Lab 08 + Time Series Quiz)</span><button class="collapse-toggle">Toggle</button></div>
+    </div>
+    <div class="sec-body">
+      <h3 class="sub">1. What is it?</h3>
+      <p><strong>Time series</strong> tracks values ordered chronologically (<code>DatetimeIndex</code>) with a fixed frequency (<code>monthly</code>). Lab 08 covers event shading (<code>axvspan</code>), comparing two different units (<code>twinx()</code> dual-axis vs <code>z-score</code> standardization), connected scatter plots, smoothing (<strong>centered Moving Average</strong> &amp; <strong>LOWESS</strong>), and <strong>Additive Decomposition</strong> (<code>observed = trend + seasonal + residual</code>).</p>
+
+      <h3 class="sub">2–3. Teacher Wordings &amp; Exact Task Clues</h3>
+      <ul>
+        <li><strong>[Actual Time Series Quiz, <code>QUIZES.txt</code> (20 Marks)]:</strong> “Convert date to <code>DatetimeIndex</code>, plot <code>sales_units</code> with markers <code>[5]</code>; draw dual-axis plot of sales &amp; temperature with **combined legend** <code>[6]</code>; add <code>3-month</code> and <code>12-month</code> **centered** moving average over light-grey original <code>[6]</code>; describe trend, seasonality, and temp relation <code>[3]</code>.”</li>
+        <li><strong>Keywords:</strong> <code>"centered moving average"</code> &rarr; <code>.rolling(w, center=True).mean()</code>; <code>"different units on same chart"</code> &rarr; <code>ax1.twinx()</code> OR <code>(s - s.mean()) / s.std()</code> z-score; <code>"highlight lockdown/event period"</code> &rarr; <code>ax.axvspan(start, end, alpha=0.2)</code>; <code>"unusual months > 2 std"</code> &rarr; <code>res = seasonal_decompose(..., model="additive", period=12)</code> + check <code>res.resid.abs() > 2 * res.resid.std()</code>.</li>
+      </ul>
+
+      <h3 class="sub">4–6. Complete Solved Time Series Code (Quiz + Lab 08 Tasks 1–5)</h3>
+      <div class="code-wrap">
+        <div class="code-bar"><span>Imports + Dual-Axis Combined Legend + Centered MA + LOWESS + Additive Decomposition</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python">import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+# Required for Lab 08 Task 4 & 5 (installed with statsmodels):
+# from statsmodels.nonparametric.smoothers_lowess import lowess
+# from statsmodels.tsa.seasonal import seasonal_decompose
+
+# Sample monthly ice-cream / energy data (tested locally with pandas + matplotlib)
+dates = pd.date_range("2022-01-01", periods=36, freq="MS")
+np.random.seed(1)
+temp = 20 + 10 * np.sin(2 * np.pi * np.arange(36) / 12)
+sales = 100 + 2 * np.arange(36) + 3 * temp + np.random.normal(0, 5, 36)
+df = pd.DataFrame({"sales": sales, "temp": temp}, index=dates)
+
+# 1. Dual-axis plot with COMBINED legend (Time Series Quiz Q2)
+fig, ax1 = plt.subplots(figsize=(10, 4))
+l1 = ax1.plot(df.index, df["sales"], color="steelblue", marker="o", label="Sales Units")
+ax1.set_ylabel("Sales Units")
+ax2 = ax1.twinx()
+l2 = ax2.plot(df.index, df["temp"], color="darkorange", linestyle="--", label="Avg Temp (C)")
+ax2.set_ylabel("Temp (C)")
+# Highlight an event window cleanly:
+ax1.axvspan(pd.Timestamp("2023-01-01"), pd.Timestamp("2023-03-31"), color="red", alpha=0.15, label="Tariff Event")
+lines = l1 + l2
+ax1.legend(lines, [l.get_label() for l in lines], loc="upper left")
+plt.title("Monthly Sales vs Temperature (Dual Axis)")
+plt.show()
+
+# 2. Centered Moving Averages (3-month & 12-month) over light grey series (Quiz Q3)
+df["ma3"]  = df["sales"].rolling(window=3, center=True).mean()
+df["ma12"] = df["sales"].rolling(window=12, center=True).mean()
+
+plt.figure(figsize=(10, 4))
+plt.plot(df.index, df["sales"], color="lightgrey", label="Original")
+plt.plot(df.index, df["ma3"],  color="royalblue", label="3-Month Centered MA")
+plt.plot(df.index, df["ma12"], color="crimson", linewidth=2, label="12-Month Centered MA (Trend)")
+plt.title("Sales Trend Smoothing"); plt.xlabel("Date"); plt.ylabel("Sales")
+plt.legend(); plt.grid(True); plt.show()
+
+# 3. Standardize (z-score), LOWESS & Additive Decomposition (Lab 08 Tasks 2, 4, 5):
+# z_sales = (df["sales"] - df["sales"].mean()) / df["sales"].std()
+# sm = lowess(df["sales"].values, np.arange(len(df)), frac=0.2)[:, 1]  # smaller frac = more wiggly!
+# decomp = seasonal_decompose(df["sales"], model="additive", period=12)
+# decomp.plot(); plt.show()
+# unusual = decomp.resid[decomp.resid.abs() > 2 * decomp.resid.std()]</code></pre>
+      </div>
+
+      <h3 class="sub">7–8. Common Mistakes &amp; Exam Revision Summary</h3>
+      <ul>
+        <li><strong>Mistake 1:</strong> <code>pd.to_datetime(df['date'])</code> on <code>dd/mm/yyyy</code> CSV (<code>01/03/2020</code>) WITHOUT <code>format="%d/%m/%Y"</code> (or <code>dayfirst=True</code>) swaps Jan 3 vs Mar 1! Always check <code>dayfirst=True</code>.</li>
+        <li><strong>Mistake 2:</strong> Calling <code>df.rolling(12).mean()</code> WITHOUT <code>center=True</code> shifts peak timing 6 months late!</li>
+        <li><strong>Mistake 3:</strong> Calling <code>ax1.legend()</code> on <code>twinx()</code> shows only Axis 1's lines—collect both <code>l1 + l2</code> and pass <code>labels</code> cleanly to <code>ax1.legend()</code>.</li>
+        <li><strong>Mistake 4:</strong> Passing DatetimeIndex directly to <code>lowess(y, x)</code> fails—<code>lowess</code> needs numeric <code>x = np.arange(len(df))</code> and returns a 2-column array <code>[:, 1]</code>!</li>
+      </ul>
+      <div class="summary-grid">
+        <div class="sum-box"><strong>Must Memorize</strong><code>pd.to_datetime(..., dayfirst=True)</code>, <code>df.sort_index()</code>, <code>.rolling(12, center=True).mean()</code>, <code>twinx()</code>, <code>axvspan</code>.</div>
+        <div class="sum-box"><strong>Must Understand</strong>12-month MA cancels annual seasonality; <code>center=True</code> aligns window midpoint; <code>frac</code> controls LOWESS smoothness.</div>
+        <div class="sum-box"><strong>Written Q Pattern</strong>State overall long-term direction (trend), repeating monthly peak/trough (seasonality), and co-movement/shock exceptions.</div>
+        <div class="sum-box"><strong>Trap</strong>Missing <code>period=12</code> in <code>seasonal_decompose</code> or forgetting <code>.dropna()</code> when inspecting residuals.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOPIC 6: POWER BI & DAX -->
+  <section id="t6-powerbi" class="section-card">
+    <div class="sec-head">
+      <h2>Topic 6 — Power BI, Power Query &amp; DAX Measures (Labs 05 &amp; 07 + Mid Q2)</h2>
+      <div style="display:flex;gap:8px;align-items:center;"><span class="tag imp">Important (Desktop Tool — Non-Python Syntax)</span><button class="collapse-toggle">Toggle</button></div>
+    </div>
+    <div class="sec-body">
+      <div class="callout info">
+        <strong>Jupyter vs Power BI Separation:</strong> Notice Power BI Desktop uses <strong>M / Power Query GUI clicks</strong> and <strong>DAX</strong>—NEVER mix DAX formulas (<code>SUM(Sales[Sales])</code>) into Python Jupyter cells! In the Midterm (<code>40/90</code> marks), students submitted both <code>.ipynb</code> and <code>.pbix</code>. If Power BI Desktop isn't open during a Python-only section, expect conceptual/DAX formula questions instead.
+      </div>
+      <h3 class="sub">1–3. What it is, Exam Wordings &amp; Clues</h3>
+      <p><strong>Power BI</strong> cleans imported tables in <em>Power Query Editor</em> (<code>Transform Data</code>), builds a Star Schema (<code>1:*</code> single-direction relationships from Dim tables to Fact <code>Sales</code>), computes dynamic <strong>DAX Measures</strong>, and builds interactive dashboards with slicers and filters (<code>Visual / Page / Report</code>).</p>
+      <p><strong>Midterm Q2 Evidence:</strong> Use First Row as Headers, set <code>Fixed decimal number</code>, trim/capitalize text, split <code>Location</code> by <code>'-'</code>, add Custom Column <code>[Quantity] * [UnitPrice]</code>, wire <code>Dim_Customer &rarr; Sales</code> and <code>Dim_Product &rarr; Sales</code> (<code>*:1</code>, Single filter), hide FKs, build 6 visuals + 3 insights.</p>
+
+      <h3 class="sub">4–5. Essential DAX Formulas &amp; Power Query Steps to Memorize (Labs 05 &amp; 07)</h3>
+      <div class="code-wrap">
+        <div class="code-bar"><span>Exact DAX Syntax Reference (NOT Python — Enter in Power BI Formula Bar)</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python"># Note: These are DAX formulas (commented cleanly for Python block readability)
+# 1. Calculated Date Table (Lab 05 Task 4):
+# Dim_Date = ADDCOLUMNS(
+#     CALENDAR(DATE(2025, 1, 1), DATE(2025, 12, 31)),
+#     "Year", YEAR([Date]),
+#     "Month Number", MONTH([Date]),
+#     "Month", FORMAT([Date], "mmm"),
+#     "Quarter", "Q" & ROUNDUP(MONTH([Date]) / 3, 0)
+# )
+# -> Then: Sort Month by [Month Number] AND Mark as Date Table!
+
+# 2. Core Measures (Lab 07 Task 1 — stored in Sales table):
+# Total Sales         = SUM(Sales[Sales])
+# Total Profit        = SUM(Sales[Profit])
+# Total Quantity      = SUM(Sales[Quantity])
+# Total Orders        = DISTINCTCOUNT(Sales[OrderID])
+# Average Order Value = DIVIDE([Total Sales], [Total Orders])
+# Profit Margin       = DIVIDE([Total Profit], [Total Sales])</code></pre>
+      </div>
+
+      <h3 class="sub">6–8. Calculated Column vs Measure Trap &amp; Revision Summary</h3>
+      <ul>
+        <li><strong>Lab 07 Classic Concept Question (<code>Q5.3</code>):</strong> Why does <code>AVERAGE(Sales[Profit per Unit])</code> (Calculated Column evaluated row-by-row once at load) differ from <code>Average Profit per Unit = DIVIDE([Total Profit], [Total Quantity])</code> (Measure)? Because averaging 200 row-level ratios weights a 1-unit order equally with a 50-unit order, whereas a <strong>Measure</strong> recomputes total profit over total units dynamically under every slicer/filter context!</li>
+        <li><strong>Filter Hierarchy:</strong> <code>Slicer</code> (on canvas, user clicks) vs <code>Filters on this visual</code> (e.g., Top-N Bottom 3) vs <code>Filters on this page</code> vs <code>Filters on all pages</code>.</li>
+        <li><strong>Power Query Ref vs Duplicate:</strong> Right-click <code>Sales &rarr; Reference</code> &rarr; keep key columns &rarr; <code>Remove Duplicates</code> builds <code>Dim_Product</code>/<code>Dim_Region</code> while inheriting Sales's cleaning steps!</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TOPIC 7: OFFLINE HTML PARSING & PLAYWRIGHT -->
+  <section id="t7-html" class="section-card">
+    <div class="sec-head">
+      <h2>Topic 7 — Offline HTML Parsing (<code>BeautifulSoup</code>) &amp; <code>Playwright</code> Concepts (Lab 01)</h2>
+      <div style="display:flex;gap:8px;align-items:center;"><span class="tag imp">Important (Local HTML File Offline + Conceptual Playwright)</span><button class="collapse-toggle">Toggle</button></div>
+    </div>
+    <div class="sec-body">
+      <div class="callout info">
+        <strong>Offline Exam Distinction:</strong> Official <strong>Lab 01 (<code>DAV_Lab01_F26.pdf</code>)</strong> taught <code>Playwright</code> (<code>playwright.sync_api</code>) against live sites. Because your final exam runs <strong>offline</strong>, web scraping won't take up a large mark share—instead the instructor warned you may receive a **saved <code>.html</code> file** locally. Knowing <strong><code>BeautifulSoup</code> (<code>bs4</code> — installed on your PC!)</strong> plus <code>pd.read_html()</code> handles static <code>.html</code> files cleanly in seconds, while knowing <code>Playwright</code>'s object hierarchy handles conceptual / missing-code questions!
+      </div>
+
+      <h3 class="sub">1–3. What it is, Static vs JS-Rendered HTML &amp; Clues</h3>
+      <p><strong>Static HTML parsing (<code>BeautifulSoup</code> / <code>pd.read_html</code>):</strong> Reads saved <code>.html</code> text from disk and extracts tags/classes/IDs/tables directly. <strong>Dynamic JS scraping (<code>Playwright</code>):</strong> Launches a real headless Chromium browser (<code>Playwright &rarr; Browser &rarr; BrowserContext &rarr; Page</code>) to execute JavaScript, scroll infinite feeds, wait for network-loaded DOM elements, click buttons, or type into search bars where <code>requests.get()</code> alone receives an empty shell.</p>
+
+      <h3 class="sub">4–6. Local HTML Parsing Code (BeautifulSoup) + Playwright Skeleton</h3>
+      <div class="code-wrap">
+        <div class="code-bar"><span>Pattern A: Offline Local HTML File Parsing with BeautifulSoup (Installed &amp; Tested!)</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python">from bs4 import BeautifulSoup
+import pandas as pd
+
+# 1. Open local HTML file (replace string with: with open("shop.html", encoding="utf-8") as f: html = f.read())
+html = """
+&lt;html&gt;&lt;body&gt;
+  &lt;h1 id="store-title"&gt;PakStore Deals&lt;/h1&gt;
+  &lt;div class="product-card" data-id="P1"&gt;
+    &lt;h2 class="title"&gt;Wireless Mouse&lt;/h2&gt;
+    &lt;span class="price"&gt;Rs. 1,500&lt;/span&gt;
+    &lt;a href="/items/p1"&gt;Details&lt;/a&gt;
+  &lt;/div&gt;
+  &lt;div class="product-card" data-id="P2"&gt;
+    &lt;h2 class="title"&gt;USB Hub&lt;/h2&gt;
+    &lt;span class="price"&gt;&lt;/span&gt;
+    &lt;a href="/items/p2"&gt;Details&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;
+"""
+
+soup = BeautifulSoup(html, "html.parser")
+print("Store:", soup.find("h1", id="store-title").get_text(strip=True))
+
+rows = []
+for card in soup.find_all("div", class_="product-card"):   # CSS selector alt: soup.select("div.product-card")
+    t_tag = card.find("h2", class_="title")
+    p_tag = card.find("span", class_="price")
+    a_tag = card.find("a")
+    # Safe missing-element handling: check tag before calling .get_text() or ["href"]!
+    price_txt = p_tag.get_text(strip=True) if p_tag else ""
+    rows.append({
+        "id": card.get("data-id"),
+        "title": t_tag.get_text(strip=True) if t_tag else None,
+        "price": price_txt if price_txt else None,
+        "link": a_tag["href"] if a_tag and a_tag.has_attr("href") else None,
+    })
+
+df_html = pd.DataFrame(rows)
+print(df_html)
+# Note: If HTML has &lt;table&gt;...&lt;/table&gt;, pandas reads it directly: tables = pd.read_html("page.html")</code></pre>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar"><span>Pattern B: Playwright Object Hierarchy &amp; Key Syntax (Lab 01 — Conceptual/Missing-Code Reference)</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python"># Playwright Object Hierarchy: sync_playwright -> browser -> context -> page
+# Offline tip: page.goto(Path("shop.html").resolve().as_uri()) loads a local HTML file!
+# Requires: pip install playwright (NOT installed in default env; shown for syntax study)
+"""
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    context = browser.new_context()
+    page = context.new_page()
+    page.goto("https://www.scrapingcourse.com/ecommerce/")
+    page.wait_for_selector(".product")
+    page.screenshot(path="home.png", full_page=True)
+
+    # Search form & defensive popup handling:
+    try:
+        page.locator("button#accept-cookies").click(timeout=2000)
+    except Exception:
+        pass
+    page.locator("input[name='s']").fill("shirt")
+    page.locator("input[name='s']").press("Enter")
+
+    # Infinite scroll loop until document.body.scrollHeight stops growing
+    # Extract locator text/attr -> list of dicts -> pd.DataFrame(items).to_csv("results.csv", index=False)
+    browser.close()
+"""
+print("Playwright hierarchy: Playwright -> Browser -> BrowserContext -> Page")</code></pre>
+      </div>
+
+      <h3 class="sub">7–8. Common Mistakes &amp; Memorization</h3>
+      <ul>
+        <li><strong>Mistake 1:</strong> Using Python reserved keyword <code>class="card"</code> instead of <code>class_="card"</code> inside <code>soup.find_all(...)</code> (<code>SyntaxError</code>!).</li>
+        <li><strong>Mistake 2:</strong> Calling <code>.get_text()</code> directly on <code>card.find(...)</code> without checking <code>if tag is not None</code> (<code>AttributeError: 'NoneType' has no attribute 'get_text'</code>).</li>
+        <li><strong>Mistake 3:</strong> Calling Playwright <code>click()</code> on a cookie popup without <code>try/except</code> (<code>TimeoutError</code> crashes script if banner doesn't appear!).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TOPIC 8: NETWORK GRAPHS (NETWORKX) -->
+  <section id="t8-networkx" class="section-card">
+    <div class="sec-head">
+      <h2>Topic 8 — Network Graphs, Centralities &amp; Communities with NetworkX (Lab 11)</h2>
+      <div style="display:flex;gap:8px;align-items:center;"><span class="tag imp">Important (100% Offline Ready — Post-Mid Lab 11)</span><button class="collapse-toggle">Toggle</button></div>
+    </div>
+    <div class="sec-body">
+      <h3 class="sub">1–3. What it is &amp; Exam Triggers</h3>
+      <p><strong>NetworkX</strong> analyzes connected entities (people, cities, teams) as <strong>Nodes</strong> and relationships as <strong>Edges</strong>. Built-in graphs (<code>nx.karate_club_graph()</code>, <code>nx.florentine_families_graph()</code>) AND DataFrame edgelists run <strong>100% offline</strong>! Notice Lab 11 teaches 5 core stages: (1) Graph basics (<code>Graph</code>/<code>DiGraph</code>, degree, density, components), (2) <code>from_pandas_edgelist</code> + node attributes, (3) 4 Layouts (<code>spring</code>, <code>circular</code>, <code>kamada_kawai</code>, <code>shell</code> + <code>seed=42</code>), (4) Paths (<code>shortest_path</code>, <code>weight='cost'</code>, <code>diameter</code>), (5) 5 Centralities &amp; Louvain/Greedy Communities.</p>
+
+      <h3 class="sub">4–6. Imports &amp; Complete Lab 11 Reference Pattern</h3>
+      <div class="code-wrap">
+        <div class="code-bar"><span>NetworkX Full Workflow: Pandas Edgelist, Inverse Cost Paths, 5 Centralities &amp; Communities</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python">import networkx as nx
+from networkx.algorithms import community
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# 1. Build weighted graph from Pandas DataFrame + attach node attributes
+edges = pd.DataFrame([
+    ("Ali", "Sara", 5), ("Ali", "Omar", 3), ("Sara", "Zoya", 4),
+    ("Zoya", "Bilal", 6), ("Bilal", "Usman", 4), ("Zoya", "Hina", 2), ("Hina", "Usman", 3)
+], columns=["source", "target", "weight"])
+dept = {"Ali": "Sales", "Sara": "Sales", "Omar": "IT", "Zoya": "HR", "Bilal": "IT", "Hina": "HR", "Usman": "IT"}
+
+G = nx.from_pandas_edgelist(edges, source="source", target="target", edge_attr="weight")
+nx.set_node_attributes(G, dept, name="dept")
+print("Nodes:", G.number_of_nodes(), "| Density:", round(nx.density(G), 3), "| Connected:", nx.is_connected(G))
+
+# 2. Inverse edge cost so stronger tie (higher weight) = shorter distance!
+for u, v, d in G.edges(data=True):
+    d["cost"] = 1.0 / d["weight"]
+print("Shortest hops Ali->Usman:", nx.shortest_path(G, "Ali", "Usman"))
+print("Cheapest cost Ali->Usman:", nx.shortest_path(G, "Ali", "Usman", weight="cost"))
+
+# 3. 5 Centralities in ONE DataFrame (Karate Club built-in graph!)
+K = nx.karate_club_graph()
+cent_df = pd.DataFrame({
+    "degree":      nx.degree_centrality(K),
+    "betweenness": nx.betweenness_centrality(K),
+    "closeness":   nx.closeness_centrality(K),
+    "eigenvector": nx.eigenvector_centrality(K),
+    "pagerank":    nx.pagerank(K),
+})
+print("Top 5 by betweenness:\n", cent_df.sort_values("betweenness", ascending=False).head(5))
+print("Centrality correlations:\n", cent_df.corr().round(2))
+
+# 4. Community Detection + Crosstab vs True Club
+comms = community.louvain_communities(K, seed=42)
+print("Louvain communities:", len(comms), "| Modularity:", round(community.modularity(K, comms), 3))
+comm_map = {node: cid for cid, members in enumerate(comms) for node in members}
+true_club = {n: K.nodes[n]["club"] for n in K.nodes()}
+print(pd.crosstab(pd.Series(true_club, name="TrueClub"), pd.Series(comm_map, name="Louvain")))
+
+# 5. Reproducible Layout Plot (always pass seed=42 for spring_layout!)
+pos = nx.spring_layout(G, seed=42)
+nx.draw(G, pos, with_labels=True, node_color="skyblue", node_size=[300 + 200*d for _, d in G.degree()])
+plt.title("Collaboration Network"); plt.show()</code></pre>
+      </div>
+
+      <h3 class="sub">7–8. Common Mistakes &amp; Memorize</h3>
+      <ul>
+        <li>Passing <code>weight="weight"</code> directly to <code>shortest_path</code> when <code>weight</code> means *strength* instead of *distance* (forces shortest path through weak ties unless you compute <code>cost = 1 / weight</code>!).</li>
+        <li>Calling <code>nx.spring_layout(G)</code> without <code>seed=42</code> rearranges the entire plot randomly on every run!</li>
+        <li>Passing <code>edges</code> column names wrong to <code>from_pandas_edgelist(..., source=..., target=..., edge_attr=...)</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TOPIC 9: GEOSPATIAL ANALYSIS -->
+  <section id="t9-geo" class="section-card">
+    <div class="sec-head">
+      <h2>Topic 9 — Geospatial Analysis: GeoPandas, Shapely &amp; Folium (Lab 09)</h2>
+      <div style="display:flex;gap:8px;align-items:center;"><span class="tag imp">Important (Offline Vector Files + Local Choropleth)</span><button class="collapse-toggle">Toggle</button></div>
+    </div>
+    <div class="sec-body">
+      <h3 class="sub">1–3. What it is &amp; Offline vs Online Boundary</h3>
+      <p><strong>GeoPandas</strong> adds a special <code>geometry</code> column (<code>Point</code>, <code>LineString</code>, <code>Polygon</code> from <code>shapely.geometry</code>) onto a Pandas DataFrame (<code>GeoDataFrame</code>). All file reads (<code>gpd.read_file</code>), CRS reprojections (<code>.to_crs()</code>), buffers, areas, static choropleths, and spatial joins (<code>gpd.sjoin</code>) work <strong>100% offline</strong> on local <code>.zip</code>/<code>.geojson</code>/<code>.shp</code> files. Only <code>Folium</code>'s OpenStreetMap background tiles need internet to render visually in a browser.</p>
+
+      <h3 class="sub">4–6. Exact Coordinate Order Rule + Code Template (Lab 09 Tasks 1–6)</h3>
+      <div class="code-wrap">
+        <div class="code-bar"><span>GeoPandas + Shapely CRS Reprojection, Buffer, Choropleth &amp; sjoin (Plus Folium Coordinate Flip)</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python">import pandas as pd
+import geopandas as gpd
+from shapely.geometry import Point, Polygon
+import matplotlib.pyplot as plt
+# import folium  # only for interactive leaflet maps
+
+# 1. CRITICAL ORDER: Shapely uses Point(longitude, latitude) == (x, y)!
+cities_df = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Islamabad"],
+    "lon":  [74.3587, 67.0011, 73.0479],
+    "lat":  [31.5204, 24.8607, 33.6844],
+})
+cities_gdf = gpd.GeoDataFrame(
+    cities_df,
+    geometry=[Point(xy) for xy in zip(cities_df["lon"], cities_df["lat"])],
+    crs="EPSG:4326"   # WGS84 degrees
+)
+
+# 2. Area & Buffer MUST reproject to a metric CRS first (NOT degrees EPSG:4326!)
+# Global equal-area: ESRI:54009 (Mollweide) or UTM/Web Mercator (EPSG:3857) for meter buffers
+cities_m = cities_gdf.to_crs("EPSG:3857")
+cities_m["buffer_300km"] = cities_m.geometry.buffer(300_000)   # 300,000 meters = 300 km
+
+# 3. Reading local shapefile/GeoJSON + Choropleth + Spatial Join (offline!)
+# countries = gpd.read_file("ne_110m_admin_0_countries.zip")
+# ax = countries.plot(column="POP_EST", cmap="YlOrRd", legend=True, figsize=(10, 5), edgecolor="black")
+# cities_gdf.to_crs(countries.crs).plot(ax=ax, color="blue", markersize=25)
+# joined = gpd.sjoin(cities_gdf.to_crs(countries.crs), countries, predicate="within")
+
+# 4. Folium expects [LATITUDE, LONGITUDE] -- OPPOSITE of Shapely Point(lon, lat)!
+# m = folium.Map(location=[31.5204, 74.3587], zoom_start=6)
+# folium.Marker([31.5204, 74.3587], popup="Lahore").add_to(m)
+# m.save("my_map.html")</code></pre>
+      </div>
+
+      <h3 class="sub">7–8. Common Mistakes</h3>
+      <ul>
+        <li><strong>Coordinate Swap Trap:</strong> <code>Shapely</code> = <code>Point(lon, lat)</code> (<code>x, y</code>); <code>Folium</code> = <code>[lat, lon]</code>! Swapping puts Lahore in the ocean off Somalia!</li>
+        <li>Calling <code>.area</code> or <code>.buffer(300)</code> directly on <code>EPSG:4326</code> computes square degrees instead of $m^2$ or meters—ALWAYS call <code>.to_crs(...)</code> first!</li>
+        <li>Calling <code>gpd.sjoin(a, b)</code> when <code>a.crs != b.crs</code> raises a CRS mismatch error—align via <code>.to_crs(b.crs)</code>!</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TOPIC 10: DATABRICKS, PYSPARK, SPARK SQL & DELTA LAKE (2-LAYER) -->
+  <section id="t10-spark" class="section-card">
+    <div class="sec-head">
+      <h2>Topic 10 — Databricks, PySpark, Spark SQL &amp; Delta Lake (Labs 02 &amp; 03 — 2-Layer Prep)</h2>
+      <div style="display:flex;gap:8px;align-items:center;"><span class="tag add">Additional Offline (Concepts + Missing-Code Syntax)</span><button class="collapse-toggle">Toggle</button></div>
+    </div>
+    <div class="sec-body">
+      <h3 class="sub">Layer 1: Conceptual Understanding (Tested Even Without Databricks!)</h3>
+      <p>Although Databricks is unavailable offline, your Midterm Q1 Part D tested <strong>Gold Tables &amp; Full Overwrite vs Incremental Append</strong> cleanly in Pandas! Know these exact concepts from Labs 02 &amp; 03:</p>
+      <ul>
+        <li><strong>Databricks / Apache Spark / PySpark:</strong> Databricks is a managed cloud analytics platform built on <strong>Apache Spark</strong> (a distributed multi-node engine). <strong>PySpark</strong> is its Python API, storing distributed immutable data in a <strong>Spark DataFrame</strong> (<code>spark.createDataFrame</code> / <code>spark.read</code>).</li>
+        <li><strong>Spark vs Pandas:</strong> Pandas runs single-machine in-memory and executes eagerly right away (<code>mutable</code>). Spark distributes across worker nodes using <strong>Lazy Evaluation</strong>—transformations (<code>select</code>, <code>filter</code>, <code>withColumn</code>, <code>groupBy</code>) only build a DAG plan; nothing runs until an <strong>Action</strong> (<code>.show()</code>, <code>.count()</code>, <code>display()</code>, <code>.write</code>) triggers execution!</li>
+        <li><strong>Medallion Architecture:</strong> <strong>Bronze</strong> = raw untouched ingestion log (+ <code>ingestion_time</code>, <code>source</code>); <strong>Silver</strong> = cleaned, deduplicated, casted, business-rule filtered (<code>col("price") > 0</code>); <strong>Gold</strong> = business aggregates (<code>groupBy("category").agg(...)</code>).</li>
+        <li><strong>Delta Lake &amp; Schema Drift:</strong> Delta adds <strong>ACID transactions</strong>, time travel, <code>MERGE INTO</code> upserts, and <strong>Schema Enforcement</strong> (rejects mismatched incoming types) vs <strong>Schema Evolution</strong> (<code>mergeSchema=True</code>). In Lab 03, when Day 4 corrupted a JSON field into <code>"connection_error"</code>, Spark threw <code>AnalysisException</code> until we used explicit <strong>Schema-on-Read</strong> forcing <code>metadata</code> to <code>StringType</code> + <code>get_json_object()</code>!</li>
+      </ul>
+
+      <h3 class="sub">Layer 2: PySpark &amp; Delta Syntax Patterns to Recognize in Missing-Code Questions (DO NOT Mix with Pandas!)</h3>
+      <div class="code-wrap">
+        <div class="code-bar"><span>PySpark &amp; Delta Lake Missing-Code Reference (Labs 02 &amp; 03 — Requires Spark Runtime)</span><button class="copy-btn">Copy</button></div>
+        <pre><code class="language-python"># DO NOT mix these into Pandas code! Keep PySpark vs Pandas strictly separate:
+from pyspark.sql.types import StructType, StructField, IntegerType, StringType, DoubleType
+from pyspark.sql.functions import col, when, round, current_timestamp, lit, upper, get_json_object, count, avg, sum as _sum
+from delta.tables import DeltaTable
+
+# 1. Explicit Schema-on-Read (handles schema drift by forcing StringType)
+schema = StructType([
+    StructField("event_id", StringType(), True),
+    StructField("metadata", StringType(), True),    # corrupted struct/string safe!
+    StructField("price", DoubleType(), True),
+])
+# df = spark.read.schema(schema).json("/path/raw_clicks/")
+
+# 2. Transformations (Lazy) + Action (.count())
+# silver = (df
+#     .filter(col("price") > 0)
+#     .withColumn("os", get_json_object(col("metadata"), "$.os"))
+#     .withColumn("status", when(col("stock") == 0, "Out").otherwise("In Stock"))
+#     .withColumn("ingestion_time", current_timestamp())
+# )
+# print(silver.count())
+
+# 3. Write Bronze (append) vs Gold (overwrite) vs Silver Upsert (MERGE INTO)
+# bronze_df.write.format("delta").mode("append").saveAsTable("bronze_products")
+# silver_tbl = DeltaTable.forName(spark, "silver_incremental_products")
+# (silver_tbl.alias("target")
+#     .merge(day2_df.alias("source"), "target.product_id = source.product_id")
+#     .whenMatchedUpdateAll()
+#     .whenNotMatchedInsertAll()
+#     .execute())
+# spark.sql("SELECT COUNT(*) FROM bronze_products").show()</code></pre>
+      </div>
+      <p><strong>Pandas vs PySpark Traps:</strong> Pandas uses <code>df['col']</code> &amp; <code>inplace=True</code> &amp; <code>groupby()</code>; PySpark uses <code>df.filter(col('price') > 0)</code> (NO <code>&</code> without parens around each condition!), <code>.withColumn(...)</code>, <code>.groupBy().agg()</code>, and NEVER <code>.inplace</code> because Spark DataFrames are immutable!</p>
+    </div>
+  </section>
+
+  <!-- SECTION: MISSING-CODE PRACTICE BANK -->
+  <section id="missing-code" class="section-card">
+    <div class="sec-head">
+      <h2>Progressive Missing-Code Practice Bank (Easy &rarr; Exam Level)</h2>
+      <button class="collapse-toggle">Toggle</button>
+    </div>
+    <div class="sec-body">
+      <p>Fill every <code>________</code> blank mentally before opening the collapsible solution. Questions span Pandas, MultiIndex, JSON, HTML, Visualization, Time Series, Geospatial, NetworkX, Playwright, and PySpark.</p>
+
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">MC-1 (Easy — Pandas Cleaning): Remove Rs. Prefix &amp; Convert Date</div><span class="tag actual">Pandas</span></div>
+        <pre><code class="language-python">df["UnitPrice"] = df["UnitPrice"].________(r"Rs\.?\s*|,", "", regex=True).________(float)
+df["Month"] = pd.________(df["OrderDate"]).________.to_period("M").astype(str)</code></pre>
+        <details><summary>Show Answer &amp; Clue</summary>
+          <p><strong>Answer:</strong> <code>str.replace</code>, <code>astype</code>, <code>to_datetime</code>, <code>dt</code><br>
+          <strong>Why:</strong> Regex replacement needs <code>.str.replace(..., regex=True)</code> before casting to <code>float</code>; period formatting requires the datetime accessor <code>.dt</code>.</p>
+        </details>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">MC-2 (Medium — MultiIndex Share Payoff): Unsorted Slice &amp; Within-Group Share</div><span class="tag crit">Lab 04</span></div>
+        <pre><code class="language-python">idx = pd.________
+summary = summary.________()   # avoids UnsortedIndexError!
+q = summary.loc[idx["France":"Germany", :, "2010-12"], :]
+summary["Share"] = summary["TotalRevenue"] / summary.groupby(________=["Country", "Month"])["TotalRevenue"].________("sum")</code></pre>
+        <details><summary>Show Answer &amp; Clue</summary>
+          <p><strong>Answer:</strong> <code>IndexSlice</code>, <code>sort_index</code>, <code>level</code>, <code>transform</code><br>
+          <strong>Clue:</strong> Computing row-by-row shares requires broadcasting group sums back onto the same MultiIndex shape using <code>.transform("sum")</code> (NOT <code>.agg()</code>).</p>
+        </details>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">MC-3 (Medium — Nested JSON &amp; Local HTML): Flatten Nested Key &amp; Parse Class</div><span class="tag crit">Lab 06 + HTML</span></div>
+        <pre><code class="language-python"># JSON: 1 row per item inside orders, carrying customer id + nested address.city
+df_o = pd.________(customers, ________="orders", meta=["id", ["address", "city"]])
+# Local HTML (BeautifulSoup): find every &lt;div class="card"&gt;
+cards = soup.find_all("div", ________="card")</code></pre>
+        <details><summary>Show Answer &amp; Clue</summary>
+          <p><strong>Answer:</strong> <code>json_normalize</code>, <code>record_path</code>, <code>class_</code> (trailing underscore because <code>class</code> is a Python keyword; valid alternative: <code>soup.select("div.card")</code>).</p>
+        </details>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">MC-4 (Exam-Level — Plotly 2x2 Subplots &amp; Time Series Centered MA): Parameters Test</div><span class="tag crit">Labs 08 &amp; 10</span></div>
+        <pre><code class="language-python"># Overall OLS line across colored continents:
+fig1 = px.scatter(gm, x="gdpPercap", y="lifeExp", color="continent", trendline="ols", ________="overall")
+# Time series 12-month centered moving average + event highlight:
+df["ma12"] = df["elec"].________(12, ________=True).mean()
+ax.________(start_dt, end_dt, color="red", alpha=0.2)</code></pre>
+        <details><summary>Show Answer &amp; Clue</summary>
+          <p><strong>Answer:</strong> <code>trendline_scope</code>, <code>rolling</code>, <code>center</code>, <code>axvspan</code>.</p>
+        </details>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">MC-5 (Exam-Level — GeoPandas, NetworkX &amp; PySpark Delta): Library Syntax</div><span class="tag imp">Labs 02/03/09/11</span></div>
+        <pre><code class="language-python"># GeoPandas: spatial join after aligning CRS
+joined = gpd.________(cities.________(countries.crs), countries, predicate="within")
+# NetworkX: detect communities with reproducible seed
+from networkx.algorithms import community
+comms = community.________(G, seed=42)
+# PySpark: parse corrupted JSON metadata field forced to StringType
+df2 = bronze_df.________("os", ________(col("metadata"), "$.os"))
+# Delta Upsert:
+silver_tbl.alias("t").________(updates.alias("s"), "t.id = s.id").whenMatchedUpdateAll().________().execute()</code></pre>
+        <details><summary>Show Answer &amp; Clue</summary>
+          <p><strong>Answer:</strong> <code>sjoin</code>, <code>to_crs</code>, <code>louvain_communities</code> (or <code>greedy_modularity_communities(G)</code> without seed), <code>withColumn</code>, <code>get_json_object</code>, <code>merge</code>, <code>whenNotMatchedInsertAll</code>.</p>
+        </details>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">MC-6 (Playwright Concept): Wait &amp; Export</div><span class="tag add">Lab 01</span></div>
+        <pre><code class="language-python">page.________(".product")       # wait until product cards appear in DOM
+page.screenshot(path="home.png", ________=True)</code></pre>
+        <details><summary>Show Answer</summary><p><code>wait_for_selector</code>, <code>full_page</code></p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTUAL ASSESSMENTS SECTION -->
+  <section id="actual-assessments" class="section-card">
+    <div class="sec-head">
+      <h2>Questions From My Actual Course Assessments (Midterm + Quizzes)</h2>
+      <span class="tag actual">100% Authentic Course Material</span>
+      <button class="collapse-toggle">Toggle</button>
+    </div>
+    <div class="sec-body">
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">Actual Midterm Q1 (Fall 2026, Oct 14 — Total 50 Marks Across Parts A–D)</div><span class="tag actual">DAV_Lab_BDS5B_mid_F26.pdf</span></div>
+        <ul>
+          <li><strong>Part A (10m):</strong> Load <code>orders_raw_A.csv</code>, inspect <code>head()</code>/<code>info()</code>, normalize <code>Region</code> (<code>Lahore</code>), clean <code>'Rs. 1,850'</code> &rarr; float, parse <code>OrderDate</code>, drop duplicates &amp; print removed count, drop missing <code>Quantity</code> &rarr; int, add <code>Revenue</code>, print shape. <em>(Worked code: Topic 1 Section 5.)</em></li>
+          <li><strong>Part B (15m):</strong> Load <code>customers_orders_A.json</code>, inspect <code>data.keys()</code> / <code>data["data"].keys()</code> / <code>customers[0].keys()</code>, complete recursive <code># TODO 1 & TODO 2</code> (<code>results.extend(find_all(...))</code>), flatten orders with <code>pd.json_normalize(..., record_path="orders", meta=["id", "name", ["address", "city"]])</code>, sum order values per city. <em>(Worked code: Topic 3 Section 5.)</em></li>
+          <li><strong>Part C (15m):</strong> MultiIndex <code>df_mi</code> on <code>(Region, Category)</code> sorted, <code>.loc[('Lahore','Electronics')]</code>, <code>.xs('Electronics', level='Category')</code>, groupby both levels <code>agg(['sum','mean'])</code>, <code>.unstack().reset_index()</code>. <em>(Code below!)</em></li>
+          <li><strong>Part D (10m):</strong> Build Gold summary CSV (<code>to_csv("gold_summary.csv", index=False)</code>), load <code>orders_new_A.csv</code>, append unseen <code>OrderID</code>s (<code>~new["OrderID"].isin(df["OrderID"])</code> + <code>pd.concat</code>), rebuild Gold CSV, explain Full Overwrite vs Incremental Append in 1–2 sentences.</li>
+        </ul>
+        <details><summary>Show Worked Solution for Midterm Part C &amp; Part D Incremental Append</summary>
+          <pre><code class="language-python"># Part C Solution
+df_mi = df.set_index(["Region", "Category"]).sort_index()
+print(df_mi.loc[("Lahore", "Electronics")])
+print(df_mi.xs("Electronics", level="Category"))
+grp = df_mi.groupby(level=["Region", "Category"])["Revenue"].agg(["sum", "mean"])
+wide_df = grp["sum"].unstack().reset_index()
+
+# Part D Incremental Append + Overwrite Solution
+df["Month"] = df["OrderDate"].dt.to_period("M").astype(str)
+gold = df.groupby(["Region", "Month"], as_index=False)["Revenue"].sum()
+gold.to_csv("gold_summary.csv", index=False)
+
+# Load orders_new_A.csv, prep derived cols, filter new IDs:
+new_rows = new_orders[~new_orders["OrderID"].isin(df["OrderID"])].copy()
+print("Before:", len(df))
+df = pd.concat([df, new_rows], ignore_index=True)
+print("After:", len(df))
+df.groupby(["Region", "Month"], as_index=False)["Revenue"].sum().to_csv("gold_summary.csv", index=False)
+# Markdown Answer: Full overwrite replaces the entire target table from scratch on every run,
+# whereas incremental append adds only unseen new records before updating downstream summaries.</code></pre>
+        </details>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">Actual Midterm Q2 (Fall 2026 — Total 40 Marks: Power BI Task 1–4)</div><span class="tag actual">DAV_Lab_BDS5B_mid_F26.pdf</span></div>
+        <p><strong>Tasks Tested:</strong> Power Query (<code>10m</code>: remove top junk row + Promote Headers, types, remove dups/nulls, Trim+Capitalize, split <code>Location</code> on <code>'-'</code>, Custom Column <code>[Quantity]*[UnitPrice]</code>), Star Model (<code>10m</code>: <code>*:1</code> Single direction, hide IDs), Visuals (<code>15m</code>: 2 KPI cards, Category bar, Monthly line, Segment donut, Province slicer), Insights + neat non-overlapping layout (<code>5m</code>).</p>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">Actual Course Quizzes (Plotly Quiz Q1–Q2 + Time Series Quiz [20 Marks])</div><span class="tag actual">QUIZES.txt</span></div>
+        <p>Full worked runnable answers for <strong>Plotly Quiz Q1 &amp; Q2</strong> (<code>px.data.gapminder()</code> + <code>go</code> <code>make_subplots</code> 2x2 on <code>tips()</code>) are in <strong>Topic 4 Section 5</strong>, and <strong>Time Series Quiz <code>[5+6+6+3]</code></strong> (ice cream dual-axis combined legend + 3-mo/12-mo centered MA + 3-mark interpretation) is in <strong>Topic 5 Section 5</strong>. Remember: quizzes show the <em>floor</em> of expected fluency—expect multi-step combinations in the Final!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORIGINAL REALISTIC FINAL EXAM PRACTICE -->
+  <section id="mock-final" class="section-card">
+    <div class="sec-head">
+      <h2>Original Realistic Final Examination Practice (Midterm-Matched + Post-Midterm Labs)</h2>
+      <span class="tag orig">Original Final Practice (With Collapsible Solutions)</span>
+      <button class="collapse-toggle">Toggle</button>
+    </div>
+    <div class="sec-body">
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">Practice 1 (Integrated Multi-Lab — 30 Marks Equivalent): Offline HTML/JSON &rarr; MultiIndex &rarr; Plotly Interactive</div><span class="tag orig">Integrated Practice</span></div>
+        <p>You are given an offline nested JSON response <code>reviews</code> (customers with <code>region</code> and nested <code>orders: [{sku, qty, price}]</code>) plus a local HTML snippet <code>catalog</code> mapping <code>sku &rarr; category</code>. Extract SKU categories using <code>BeautifulSoup</code>, flatten JSON with <code>pd.json_normalize</code>, merge them, compute <code>revenue</code>, build a MultiIndex <code>(region, category)</code> sorted with <code>idxmax()</code> top category per region, and create an interactive Plotly <code>px.bar</code> figure.</p>
+        <details><summary>Reveal Complete Python Solution</summary>
+          <pre><code class="language-python">import pandas as pd
+from bs4 import BeautifulSoup
+# import plotly.express as px
+
+html = "&lt;ul&gt;&lt;li data-sku='S1'&gt;Electronics&lt;/li&gt;&lt;li data-sku='S2'&gt;Home&lt;/li&gt;&lt;/ul&gt;"
+soup = BeautifulSoup(html, "html.parser")
+cat_df = pd.DataFrame([{"sku": li["data-sku"], "category": li.get_text(strip=True)} for li in soup.find_all("li")])
+
+raw_json = [
+    {"cid": 1, "region": "Lahore", "orders": [{"sku": "S1", "qty": 2, "price": 500}, {"sku": "S2", "qty": 1, "price": 900}]},
+    {"cid": 2, "region": "Karachi", "orders": [{"sku": "S1", "qty": 4, "price": 500}]},
+]
+orders = pd.json_normalize(raw_json, record_path="orders", meta=["cid", "region"])
+merged = orders.merge(cat_df, on="sku", how="left")
+merged["revenue"] = merged["qty"] * merged["price"]
+
+mi = merged.groupby(["region", "category"])["revenue"].sum().sort_index()
+print("Top category per region:\n", mi.groupby(level="region").idxmax())
+# px.bar(mi.reset_index(), x="region", y="revenue", color="category", barmode="group", title="Revenue by Region & Category").show()</code></pre>
+        </details>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">Practice 2 (Post-Mid Lab 08 Time Series — 20 Marks Equivalent): Decomposition &amp; Unusual Residual Flagging</div><span class="tag orig">Medium Practical</span></div>
+        <p>Given monthly sales <code>df</code> indexed by <code>DatetimeIndex</code> (<code>freq="MS"</code>), run additive <code>seasonal_decompose(..., period=12)</code>, identify every month whose absolute residual exceeds <code>2 * resid.std()</code>, and write a 2-sentence interpretation explaining why a centered 12-month MA isolates trend while removing yearly peaks.</p>
+        <details><summary>Reveal Solution &amp; Written Interpretation</summary>
+          <pre><code class="language-python">from statsmodels.tsa.seasonal import seasonal_decompose
+res = seasonal_decompose(df["sales"], model="additive", period=12)
+resid = res.resid.dropna()
+anomalies = resid[resid.abs() &gt; 2 * resid.std()]
+print("Unusual months:\n", anomalies)
+# Written answer (2 marks): A centered 12-month moving average spans one complete annual cycle around
+# each point, canceling out repeating seasonal highs/lows without lagging the curve forward in time.
+# Large residuals (&gt; 2 std) isolate unexpected shocks (e.g., lockdowns or tariff hikes) that neither trend nor seasonality explain.</code></pre>
+        </details>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">Practice 3 (Post-Mid Lab 11 NetworkX + Lab 09 Geo — 15 Marks Equivalent): Debug Broken Code + Interpret</div><span class="tag orig">Debug + Short Practical</span></div>
+        <p>Find the <strong>two deliberate bugs</strong> in this exam answer and fix them:</p>
+        <pre><code class="language-python">cities = gpd.GeoDataFrame(df, geometry=[Point(lat, lon) for lat, lon in zip(df.lat, df.lon)], crs="EPSG:4326")
+cities["area"] = cities.geometry.buffer(50000).area   # expects m^2 around 50km!</code></pre>
+        <details><summary>Reveal Bug Fixes</summary>
+          <p><strong>Bug 1:</strong> <code>Point(lat, lon)</code> swaps latitude &amp; longitude! Shapely MUST use <code>Point(lon, lat)</code>.<br>
+          <strong>Bug 2:</strong> <code>EPSG:4326</code> is in **degrees**, so <code>.buffer(50000)</code> buffers by 50,000 degrees! Reproject to a metric CRS first: <code>cities.to_crs("EPSG:3857").geometry.buffer(50000).area</code>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK-ORGANIZED PYTHON SYNTAX BANK -->
+  <section id="syntax-bank" class="section-card">
+    <div class="sec-head">
+      <h2>Python Syntax and Code I Must Memorize (Organized by Task)</h2>
+      <button class="collapse-toggle">Toggle</button>
+    </div>
+    <div class="sec-body">
+      <table>
+        <thead><tr><th>Exam Task</th><th>Required Import</th><th>Exact Code Pattern</th><th>What to Change Safely</th></tr></thead>
+        <tbody>
+          <tr><td>Load &amp; Inspect CSV</td><td><code>pandas as pd</code></td><td><code>df = pd.read_csv("f.csv"); df.head(); df.info()</code></td><td>Filename (<code>practice.csv</code>)</td></tr>
+          <tr><td>Clean Currency &amp; Text</td><td><code>pandas as pd</code></td><td><code>df["P"] = pd.to_numeric(df["P"].str.replace(r"Rs\.?\s*|,", "", regex=True)); df["R"] = df["R"].str.strip().str.title()</code></td><td>Prefix regex (<code>\$</code> / <code>Rs</code>), casing (<code>.upper()</code>)</td></tr>
+          <tr><td>Deduplicate &amp; Drop NaN</td><td><code>pandas as pd</code></td><td><code>df = df.drop_duplicates().dropna(subset=["Qty"]).copy()</code></td><td><code>subset=[...]</code> column list</td></tr>
+          <tr><td>Incremental Unseen Append</td><td><code>pandas as pd</code></td><td><code>fresh = new_df[~new_df["ID"].isin(df["ID"])]; df = pd.concat([df, fresh], ignore_index=True)</code></td><td>ID key column name</td></tr>
+          <tr><td>Create &amp; Sort MultiIndex</td><td><code>pandas as pd</code></td><td><code>mi = df.set_index(["Region","Cat"]).sort_index()</code></td><td>Level names</td></tr>
+          <tr><td>Fill Missing Grid Combinations</td><td><code>pandas as pd</code></td><td><code>grid = pd.MultiIndex.from_product([u1, u2], names=[...]); mi.reindex(grid, fill_value=0)</code></td><td>Lists of unique level values</td></tr>
+          <tr><td>Select Inner / Slice MultiIndex</td><td><code>pandas as pd</code></td><td><code>idx = pd.IndexSlice; mi.loc[idx[:, "A":"C"], :]</code> or <code>mi.xs("Elec", level="Cat")</code></td><td>Range strings &amp; level name</td></tr>
+          <tr><td>Reshape Long &harr; Wide</td><td><code>pandas as pd</code></td><td><code>s.unstack("Month", fill_value=0)</code> / <code>w.stack()</code> / <code>df.pivot_table(index=, columns=, values=, aggfunc="sum", margins=True)</code> / <code>.melt(id_vars=...)</code></td><td>Index/column target name</td></tr>
+          <tr><td>Load &amp; Flatten Local JSON</td><td><code>json, pandas as pd</code></td><td><code>data = json.load(open("a.json")); pd.json_normalize(data["items"], record_path="orders", meta=["id", ["addr","city"]])</code></td><td><code>record_path</code> list key, <code>meta</code> path lists</td></tr>
+          <tr><td>Parse Local HTML File</td><td><code>from bs4 import BeautifulSoup</code></td><td><code>soup = BeautifulSoup(open("p.html", encoding="utf-8"), "html.parser"); soup.find_all("div", class_="item")</code></td><td>Tag (<code>tr</code>, <code>a</code>, <code>span</code>), <code>class_</code>, <code>id</code></td></tr>
+          <tr><td>Plotly 2x2 Dashboard</td><td><code>plotly.graph_objects as go, make_subplots</code></td><td><code>fig = make_subplots(rows=2, cols=2); fig.add_trace(go.Bar(...), row=1, col=2)</code></td><td>Trace type (<code>Histogram</code>, <code>Box</code>, <code>Heatmap</code>)</td></tr>
+          <tr><td>Moving Avg &amp; Decomposition</td><td><code>statsmodels.tsa.seasonal.seasonal_decompose</code></td><td><code>df["s"].rolling(12, center=True).mean()</code> / <code>seasonal_decompose(df["s"], model="additive", period=12)</code></td><td>Window <code>3</code> or <code>12</code>; keep <code>center=True</code></td></tr>
+          <tr><td>GeoPoints, Reproject &amp; sjoin</td><td><code>geopandas as gpd, Point</code></td><td><code>gpd.GeoDataFrame(df, geometry=[Point(x,y) for x,y in zip(df.lon, df.lat)], crs="EPSG:4326").to_crs("EPSG:3857")</code></td><td>Target metric CRS; <code>sjoin</code> predicate</td></tr>
+          <tr><td>NetworkX Weighted Path + Cent</td><td><code>networkx as nx</code></td><td><code>G = nx.from_pandas_edgelist(df, "s", "t", "w"); nx.shortest_path(G, a, b, weight="cost"); nx.betweenness_centrality(G)</code></td><td>Edge attr name (<code>cost = 1/w</code>)</td></tr>
+          <tr><td>Spark / Delta (Syntax Only)</td><td><code>pyspark.sql.functions as F, DeltaTable</code></td><td><code>df.withColumn("x", F.get_json_object(F.col("m"), "$.os"))</code> / <code>tbl.alias("t").merge(s.alias("s"), ...).whenMatchedUpdateAll().execute()</code></td><td>Table alias, join key condition</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HOW TO SCORE MAXIMUM MARKS -->
+  <section id="max-marks" class="section-card">
+    <div class="sec-head">
+      <h2>How to Score Maximum Marks in DAV Lab</h2>
+      <button class="collapse-toggle">Toggle</button>
+    </div>
+    <div class="sec-body">
+      <div class="summary-grid">
+        <div class="sum-box">
+          <strong>10-Step Exam Notebook Checklist</strong>
+          1. Read all sub-parts &amp; <strong>Hints</strong> line.<br>
+          2. Identify exact output (table / plot / <code>.csv</code> / comment).<br>
+          3. Identify input file (<code>.csv</code>/<code>.json</code>/<code>.html</code>).<br>
+          4. Put clean imports at Cell 1.<br>
+          5. Load data.<br>
+          6. Inspect structure first (<code>.info()</code>, <code>keys()</code>, <code>.dtypes</code>, <code>head()</code>).<br>
+          7. Apply cleaning BEFORE calculations.<br>
+          8. Verify shapes, null counts &amp; types.<br>
+          9. Label every plot (<code>title</code>, <code>xlabel</code>, <code>ylabel</code>, <code>legend</code>).<br>
+          10. Restart &amp; Run All cleanly before submission.
+        </div>
+        <div class="sum-box">
+          <strong>Top Offline Recovery Tricks</strong>
+          &bull; Forgot an exact parameter in Jupyter (no internet!)? Place cursor inside <code>pd.json_normalize(</code> and press <strong><code>Shift + Tab</code></strong>, or run <code>help(nx.shortest_path)</code>!<br>
+          &bull; Use <code>.to_csv(..., index=False)</code> on exported Gold/cleaned summaries.<br>
+          &bull; Never write <code>pd.DataFrame.withColumn</code> (that's PySpark!) or <code>df.sort_index(inplace=...)</code> on Spark!
+        </div>
+        <div class="sum-box">
+          <strong>Observed Mark Allocation Evidence</strong>
+          In Midterm Q1 (<code>50m</code>) and Q2 (<code>40m</code>), EVERY tiny sub-step (<code>drop ID</code>, <code>parse date</code>, <code>print duplicates count</code>, <code>add month</code>, <code>write 1–2 sentence interpretation</code>) carried 1–5 marks individually. Never skip an easy verification <code>print()</code> or written markdown explanation!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL REVISION SECTION -->
+  <section id="final-revision" class="section-card">
+    <div class="sec-head">
+      <h2>Final Revision Section — Checklist, Priority Table, One-Day Plan &amp; Self-Test</h2>
+      <button class="collapse-toggle">Toggle</button>
+    </div>
+    <div class="sec-body">
+      <h3 class="sub">A. Complete Lab 01–11 Interactive Topic Checklist (Saved in Browser)</h3>
+      <ul class="check-list" id="topicChecklist">
+        <li><label><input type="checkbox" data-chk="c1"> <strong>Pandas &amp; Cleaning (Mid Q1A/D):</strong> <code>str.strip/title/replace</code>, <code>to_datetime</code>, dedup, incremental append <code>~isin + concat</code>.</label></li>
+        <li><label><input type="checkbox" data-chk="c2"> <strong>MultiIndex &amp; Reshaping (Lab 04 / Mid Q1C):</strong> <code>from_product + reindex</code>, <code>IndexSlice</code>, <code>xs</code>, <code>sort_index</code>, <code>unstack/stack</code>, <code>pivot_table/melt</code>, <code>transform('sum')</code>, <code>idxmax()</code>.</label></li>
+        <li><label><input type="checkbox" data-chk="c3"> <strong>Local JSON &amp; Recursion (Lab 06 / Mid Q1B):</strong> <code>json.load</code>, inspect keys, recursive <code>find_all</code> with <code>extend</code>, <code>pd.json_normalize(record_path, meta)</code>.</label></li>
+        <li><label><input type="checkbox" data-chk="c4"> <strong>Interactive Plotly (Lab 10 / Quiz):</strong> <code>px.scatter(trendline='ols', trendline_scope='overall', hover_name)</code>, <code>px.box(points='all')</code>, stock normalize + rangeslider, animated HTML, <code>go<code> 2x2 </code>make_subplots<code> + </code>Heatmap(texttemplate)</code>.</label></li>
+        <li><label><input type="checkbox" data-chk="c5"> <strong>Time Series (Lab 08 / Quiz):</strong> <code>DatetimeIndex</code>, <code>twinx()</code> combined legend, <code>axvspan</code>, 3/12-month <code>rolling(center=True).mean()</code>, <code>lowess</code>, <code>seasonal_decompose</code> + <code>2*std</code> residuals.</label></li>
+        <li><label><input type="checkbox" data-chk="c6"> <strong>Power BI &amp; DAX (Labs 05 &amp; 07 / Mid Q2):</strong> Power Query Transform, Star <code>*:1</code> single-dir, <code>Dim_Date</code> DAX + Sort-by-MonthNumber, Measures (<code>SUM</code>, <code>DISTINCTCOUNT</code>, <code>DIVIDE</code>), Slicers &amp; Filters.</label></li>
+        <li><label><input type="checkbox" data-chk="c7"> <strong>Local HTML Parsing &amp; Playwright (Lab 01 + Exam Prep):</strong> <code>BeautifulSoup</code> (<code>find_all</code>, <code>class_</code>, <code>id</code>, safe missing check), <code>pd.read_html</code>, Playwright hierarchy (<code>Browser &rarr; Context &rarr; Page</code>).</label></li>
+        <li><label><input type="checkbox" data-chk="c8"> <strong>NetworkX (Lab 11):</strong> <code>Graph/DiGraph</code>, <code>from_pandas_edgelist</code>, <code>cost=1/weight</code> shortest path, <code>seed=42</code> layouts, 5 centralities DataFrame + <code>corr()</code>, Louvain communities + <code>modularity</code>.</label></li>
+        <li><label><input type="checkbox" data-chk="c9"> <strong>GeoPandas &amp; Folium (Lab 09):</strong> <code>Point(lon, lat)</code> vs Folium <code>[lat, lon]</code>, <code>to_crs()</code> metric area/buffer, <code>sjoin(predicate='within')</code>, static choropleth.</label></li>
+        <li><label><input type="checkbox" data-chk="c10"> <strong>Databricks / PySpark / Delta (Labs 02–03):</strong> Bronze/Silver/Gold, lazy eval, <code>StructType</code> + <code>StringType</code> + <code>get_json_object</code>, <code>DeltaTable.merge()</code> upsert.</label></li>
+      </ul>
+
+      <h3 class="sub">B. Priority Revision Table</h3>
+      <table>
+        <thead><tr><th>Topic</th><th>Priority</th><th>Why It Matters</th><th>What I Must Be Able to Write</th></tr></thead>
+        <tbody>
+          <tr><td>Pandas Cleaning + MultiIndex + Local JSON</td><td><span class="tag crit">Critical</span></td><td>Combined for 50/90 marks on Midterm Q1; foundation of every offline CSV/JSON question.</td><td>Regex price clean, recursive JSON, <code>json_normalize(record_path, meta)</code>, <code>IndexSlice</code>, <code>xs</code>, <code>unstack</code>, <code>transform('sum')</code>.</td></tr>
+          <tr><td>Plotly (<code>px</code> &amp; <code>go</code>) + Time Series (<code>Lab 08, 10</code>)</td><td><span class="tag crit">Critical</span></td><td>Directly tested in BOTH post-midterm quizzes (<code>QUIZES.txt</code>); 100% offline-executable.</td><td><code>px.scatter</code> + overall OLS, <code>make_subplots(2,2)</code> heatmap, <code>twinx()</code> dual axis legend, <code>rolling(12, center=True).mean()</code>, <code>seasonal_decompose</code>.</td></tr>
+          <tr><td>NetworkX + Offline GeoPandas + Local HTML</td><td><span class="tag imp">Important</span></td><td>Major post-midterm labs (<code>09</code>, <code>11</code>) plus offline adaptation of Lab 01 HTML files.</td><td><code>BeautifulSoup</code> safe extraction, <code>shortest_path(weight='cost')</code>, 5 centralities, <code>to_crs</code> + <code>sjoin</code>.</td></tr>
+          <tr><td>Power BI / DAX (<code>Labs 05, 07</code>)</td><td><span class="tag imp">Important</span></td><td>40/90 marks on Midterm; core conceptual/DAX formula knowledge if Power BI is in scope.</td><td><code>SUM</code>, <code>DISTINCTCOUNT</code>, <code>DIVIDE</code>, <code>ADDCOLUMNS(CALENDAR(...))</code>, Column vs Measure explanation.</td></tr>
+          <tr><td>Databricks / PySpark / Delta + Playwright (<code>Labs 01–03</code>)</td><td><span class="tag add">Additional</span></td><td>Cannot run Databricks or live internet scraping offline, yet concepts &amp; <code># TODO</code> blanks can appear.</td><td>Medallion + Overwrite vs Append, <code>StructType</code> schema drift fix, <code>DeltaTable.merge()</code>, Playwright hierarchy.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">C. One-Day Final Revision Plan (~7 Hours Realistic Sequence)</h3>
+      <ol>
+        <li><strong>Hours 1–2 (Offline Core Pandas + MultiIndex):</strong> Practice Midterm Q1A + Q1C + Lab 04 <code>from_product().reindex()</code> and <code>transform('sum')</code> shares cleanly without hints.</li>
+        <li><strong>Hours 2–3.5 (JSON + Local HTML Parsing):</strong> Trace Midterm Q1B recursive <code>find_all</code> (<code>extend</code>) + <code>json_normalize(record_path, meta)</code> + <code>BeautifulSoup</code> missing-tag extraction.</li>
+        <li><strong>Hours 3.5–5 (Visualization + Time Series):</strong> Run through both quizzes (<code>QUIZES.txt</code>): Plotly <code>gapminder</code>/<code>tips</code> 2x2 GO dashboard + Ice Cream <code>twinx()</code> combined legend, <code>rolling(center=True)</code>, and <code>seasonal_decompose</code>.</li>
+        <li><strong>Hours 5–6.25 (Post-Mid NetworkX + GeoPandas):</strong> Drill <code>from_pandas_edgelist</code>, <code>cost=1/weight</code>, 5 centralities, <code>Point(lon, lat)</code>, <code>.to_crs()</code>, and <code>sjoin</code>.</li>
+        <li><strong>Hours 6.25–7 (Power BI DAX + Databricks <code># TODO</code> Missing Code):</strong> Review <code>DIVIDE</code> vs Calculated Column, Overwrite vs Append, <code>get_json_object</code>, and <code>DeltaTable.merge()</code>.</li>
+      </ol>
+
+      <h3 class="sub">D. Last-Minute Syntax Sheet &amp; Final Mixed Self-Test</h3>
+      <div class="qa-card">
+        <div class="qa-head"><div class="qa-title">Self-Test Question: Integrated Mixed Drill (Attempt Before Opening!)</div><span class="tag orig">Self-Test</span></div>
+        <ol>
+          <li>Given <code>df</code> indexed by <code>(Region, Category)</code>, write ONE line returning all <code>'Electronics'</code> rows across every region without dropping <code>'Region'</code>.</li>
+          <li>In Plotly Express, what argument stops <code>trendline="ols"</code> from drawing separate lines per <code>color</code> group?</li>
+          <li>Why does <code>cities.geometry.buffer(10000)</code> fail on <code>EPSG:4326</code>, and what one method fixes it?</li>
+          <li>Convert <code>col("metadata")</code> holding <code>'{"os":"ios"}'</code> or <code>'error'</code> safely in PySpark: which schema type &amp; function?</li>
+        </ol>
+        <details><summary>Reveal Self-Test Answers</summary>
+          <ol>
+            <li><code>df.xs("Electronics", level="Category", drop_level=True)</code> (wait—keeping <code>'Region'</code> happens automatically when <code>'Category'</code> is dropped; passing <code>drop_level=False</code> keeps BOTH levels!).</li>
+            <li><code>trendline_scope="overall"</code></li>
+            <li>Because <code>EPSG:4326</code> uses degrees, not meters; call <code>.to_crs("EPSG:3857")</code> (or a metric equal-area CRS) first!</li>
+            <li>Read with explicit schema using <code>StringType()</code> and extract via <code>get_json_object(col("metadata"), "$.os")</code>.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+(function () {
+  const kwRe = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|break|continue|with|try|except|None|True|False|lambda|print)\b/g;
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function highlightPython(code) {
+    return code.split("\n").map(line => {
+      const h = line.indexOf("#");
+      let codePart = line, comPart = "";
+      if (h !== -1 && (line.slice(0, h).match(/"/g) || []).length % 2 === 0 && (line.slice(0, h).match(/'/g) || []).length % 2 === 0) {
+        codePart = line.slice(0, h);
+        comPart = line.slice(h);
+      }
+      let out = esc(codePart)
+        .replace(/(".*?"|'.*?')/g, '<span class="tok-str">$1</span>')
+        .replace(kwRe, '<span class="tok-kw">$1</span>')
+        .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+      if (comPart) out += '<span class="tok-com">' + esc(comPart) + '</span>';
+      return out;
+    }).join("\n");
+  }
+
+  document.querySelectorAll("pre code.language-python").forEach(el => {
+    const raw = el.textContent;
+    el.dataset.raw = raw;
+    el.innerHTML = highlightPython(raw);
+  });
+
+  document.addEventListener("click", (e) => {
+    const copyBtn = e.target.closest(".copy-btn");
+    if (copyBtn) {
+      const wrap = copyBtn.closest(".code-wrap");
+      const codeEl = wrap && wrap.querySelector("code");
+      const text = codeEl ? (codeEl.dataset.raw || codeEl.textContent) : "";
+      if (navigator.clipboard && text) {
+        navigator.clipboard.writeText(text).then(() => {
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+        });
+      }
+      return;
+    }
+    const tog = e.target.closest(".collapse-toggle");
+    if (tog) {
+      const sec = tog.closest(".section-card");
+      if (sec) sec.classList.toggle("collapsed");
+    }
+  });
+
+  document.getElementById("expandAllBtn").addEventListener("click", () => {
+    document.querySelectorAll(".section-card").forEach(s => s.classList.remove("collapsed"));
+  });
+  document.getElementById("collapseAllBtn").addEventListener("click", () => {
+    document.querySelectorAll(".section-card").forEach(s => s.classList.add("collapsed"));
+  });
+
+  const searchInput = document.getElementById("searchBox");
+  const sections = Array.from(document.querySelectorAll(".section-card"));
+  const statusEl = document.getElementById("searchStatus");
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.trim().toLowerCase();
+    let count = 0;
+    sections.forEach(s => {
+      const hit = !q || s.textContent.toLowerCase().includes(q);
+      s.classList.toggle("hidden", !hit);
+      if (hit && q) s.classList.remove("collapsed");
+      if (hit) count++;
+    });
+    statusEl.textContent = q ? `Matched ${count} / ${sections.length} sections` : "Showing all sections";
+  });
+
+  const STORE = "dav_lab_final_walkthrough_chk_v1";
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch {}
+  const boxes = Array.from(document.querySelectorAll("input[data-chk]"));
+  function updateProg() {
+    const done = boxes.filter(b => b.checked).length;
+    document.getElementById("progSummary").textContent = `Checklist: ${done} / ${boxes.length}`;
+  }
+  boxes.forEach(b => {
+    b.checked = !!state[b.dataset.chk];
+    b.addEventListener("change", () => {
+      state[b.dataset.chk] = b.checked;
+      try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {}
+      updateProg();
+    });
+  });
+  updateProg();
+})();
+</script>
+</body>
+</html>

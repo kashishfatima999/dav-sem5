@@ -1,0 +1,203 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline Scraping</title>
+<meta name="description" content="Scraping a downloaded HTML/JSON file, explained"><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--card:#ffffff;--line:#e4e1d8;--accent:#1f5f8b;
+--code-bg:#f4f2ec;--kw:#8a3ffc;--str:#0b7a3e;--com:#b4530a;--num:#a3165c;--edit:#fff1c2;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;
+--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;
+--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .6em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.5em 0 .4em}
+a{color:var(--accent)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:.6em 0 1.4em}
+pre code{background:none;padding:0;font-size:inherit}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--str)}.cm{color:var(--com);font-style:italic}.nu{color:var(--num)}
+.edit{background:var(--edit);display:inline-block;min-width:100%}
+.tbl{overflow-x:auto;margin:.6em 0 1em}
+table{border-collapse:collapse;font-size:.92rem;min-width:60%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+ul{padding-left:1.3em}li{margin:.2em 0}
+.md{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 18px;margin:1.2em 0 .4em}
+.md h1,.md h2{border-top:none;margin-top:.6em;padding-top:0}
+.legend{font-size:.85rem;color:var(--muted)}
+nav.toc{font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin-bottom:1em}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0}
+</style></head>
+<body><main><nav class="toc"><strong>Jump to:</strong><br><a href="#offline-scraping-given-json-html-file-fully-explained">OFFLINE SCRAPING — given JSON / HTML file (fully explained)</a><a href="#a-json-file-dataframe">A) JSON file → DataFrame</a><a href="#b-html-file-list-of-dicts-dataframe-beautifulsoup">B) HTML file → list of dicts → DataFrame (BeautifulSoup)</a><a href="#d-html-table-dataframe">D) HTML &lt;table&gt; → DataFrame</a><a href="#e-nested-items-e-g-each-product-has-several-reviews-attributes">E) Nested items (e.g. each product has several reviews) + attributes</a><a href="#f-several-downloaded-pages-page1-html-page2-html">F) Several downloaded pages (page1.html, page2.html, ...)</a><a href="#c-same-with-playwright-only-if-they-demand-playwright">C) Same with Playwright (only if they demand Playwright)</a></nav>
+<p class="legend">Colours: <span class="cm">orange italic = explanation comments</span> · <span class="edit">yellow line = change this in the exam</span></p>
+<div class="md"><h1 id="offline-scraping-given-json-html-file-fully-explained">OFFLINE SCRAPING — given JSON / HTML file (fully explained)</h1>
+<p><strong>Steps in the exam:</strong></p>
+<ol><li>Open the given file in Notepad (right-click → Open with) or the browser (F12 → Elements).</li><li>Find the <strong>repeating block</strong> (one per product/review) and the tag + class of each field inside it.</li><li>Edit the <code># &lt;-- EDIT</code> selectors, run.</li></ol>
+<p><strong>CSS selector cheat-sheet</strong> (used by <code>soup.select</code> and Playwright):</p>
+<div class="tbl"><table><tr><th>Selector</th><th>Matches</th></tr><tr><td><code>div</code></td><td>every <code>&lt;div&gt;</code></td></tr><tr><td><code>.price</code></td><td>anything with <code>class="price"</code> (class may contain more words)</td></tr><tr><td><code>#main</code></td><td>element with <code>id="main"</code></td></tr><tr><td><code>li.product</code></td><td><code>&lt;li&gt;</code> that has class product</td></tr><tr><td><code>div.card h2</code></td><td><code>&lt;h2&gt;</code> anywhere INSIDE <code>div.card</code></td></tr><tr><td><code>div.card &gt; h2</code></td><td><code>&lt;h2&gt;</code> directly inside</td></tr><tr><td><code>a[href]</code></td><td><code>&lt;a&gt;</code> that has an href attribute</td></tr><tr><td><code>span.price:not(.old)</code></td><td>price spans without class old</td></tr></table></div></div>
+<div class="md"><h2 id="a-json-file-dataframe">A) JSON file → DataFrame</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>open(path, encoding='utf-8')</code></td><td>file path</td><td>file handle (<code>with</code> closes it automatically)</td></tr><tr><td><code>json.load(f)</code></td><td>open file</td><td>Python dict / list</td></tr><tr><td><code>isinstance(x, dict)</code></td><td>object, type</td><td>True/False</td></tr><tr><td><code>pd.json_normalize(records, sep='.')</code></td><td>list of dicts (nested OK)</td><td>flat DataFrame; nested keys become <code>parent.child</code> columns</td></tr><tr><td><code>df.to_csv(path, index=False)</code> / <code>df.to_json(path, orient='records', indent=2)</code></td><td>file name</td><td>saved file</td></tr></table></div>
+<p><strong>Variants:</strong></p>
+<ul><li>Data is nested deeper: <code>data['data']['items']</code> → keep indexing keys until you reach the list.</li><li>Each product has a list inside (e.g. reviews) and you need one row per review → <code>pd.json_normalize(records, record_path='reviews', meta=['id', 'title'])</code></li><li>JSON-lines file (one object per line) → <code>pd.read_json('file.json', lines=True)</code></li><li>Simple flat JSON array → <code>pd.read_json('file.json')</code></li><li>Get one nested value in a loop → <code>p.get('dimensions', {}).get('width')</code> (no crash if missing)</li></ul></div>
+<pre><code><span class="kw">import</span> json
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># practice JSON (DELETE in exam - they give you the file)</span>
+json.dump({<span class="st">&#x27;products&#x27;</span>: [{<span class="st">&#x27;id&#x27;</span>: <span class="nu">1</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Mascara&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">9.99</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">2.1</span>}},
+                        {<span class="st">&#x27;id&#x27;</span>: <span class="nu">2</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Palette&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">19.99</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">3</span>}}]},
+          open(<span class="st">&#x27;products.json&#x27;</span>, <span class="st">&#x27;w&#x27;</span>))
+
+<span class="edit"><span class="kw">with</span> open(<span class="st">&#x27;products.json&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>) <span class="kw">as</span> f:   <span class="cm"># &lt;-- EDIT file name</span></span>
+    data = json.load(f)
+
+<span class="kw">print</span>(type(data))                        <span class="cm"># list or dict?</span>
+<span class="kw">if</span> isinstance(data, dict):
+    <span class="kw">print</span>(data.keys())                   <span class="cm"># find the key holding the list, e.g. &#x27;products&#x27;</span>
+<span class="edit">    records = data[<span class="st">&#x27;products&#x27;</span>]           <span class="cm"># &lt;-- EDIT key</span></span>
+<span class="kw">else</span>:
+    records = data
+
+df = pd.json_normalize(records)          <span class="cm"># nested {&quot;dimensions&quot;: {&quot;width&quot;: 1}} -&gt; column &#x27;dimensions.width&#x27;</span>
+<span class="kw">print</span>(df.shape)
+df.head()</code></pre>
+<pre><code><span class="cm"># typical follow-ups</span>
+<span class="edit">df = df[[<span class="st">&#x27;id&#x27;</span>, <span class="st">&#x27;title&#x27;</span>, <span class="st">&#x27;price&#x27;</span>, <span class="st">&#x27;category&#x27;</span>]]          <span class="cm"># &lt;-- EDIT columns to keep</span></span>
+df = df.dropna()                                        <span class="cm"># remove rows with any missing value</span>
+df = df[df[<span class="st">&#x27;price&#x27;</span>] &gt; <span class="nu">0</span>]                                <span class="cm"># filter rows by a condition</span>
+df.to_csv(<span class="st">&#x27;results.csv&#x27;</span>, index=<span class="kw">False</span>)
+df.to_json(<span class="st">&#x27;results.json&#x27;</span>, orient=<span class="st">&#x27;records&#x27;</span>, indent=<span class="nu">2</span>)</code></pre>
+<div class="md"><h2 id="b-html-file-list-of-dicts-dataframe-beautifulsoup">B) HTML file → list of dicts → DataFrame (BeautifulSoup)</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>BeautifulSoup(html_text, 'html.parser')</code></td><td>the HTML as text</td><td><code>soup</code> (searchable page)</td></tr><tr><td><code>soup.select('css')</code></td><td>CSS selector</td><td>LIST of all matches (empty list if none)</td></tr><tr><td><code>el.select_one('css')</code></td><td>CSS selector</td><td>FIRST match or <code>None</code></td></tr><tr><td><code>el.get_text(strip=True)</code></td><td>—</td><td>visible text without spaces/newlines around it</td></tr><tr><td><code>el.get('src')</code> / <code>el['href']</code></td><td>attribute name</td><td>attribute value (<code>get</code> returns None if missing; <code>[ ]</code> crashes)</td></tr><tr><td><code>json.dumps(obj, indent=2)</code></td><td>Python object</td><td>pretty JSON TEXT (for "print as formatted JSON")</td></tr><tr><td><code>.str.replace(r'[^0-9.]', '', regex=True).astype(float)</code></td><td>regex: remove everything except digits and dot</td><td>number column</td></tr></table></div>
+<p><strong>Variants:</strong></p>
+<ul><li>Rating as stars count → <code>len(card.select('.star.filled'))</code> ; rating from class <code>"star-rating Three"</code> → <code>card.select_one('.star-rating')['class'][1]</code></li><li>Only products under a section → put the parent in the selector: <code>'div#featured li.product'</code></li><li>Text of a table → <code>pd.read_html('page.html')[0]</code> (needs lxml) or loop <code>tr</code> then <code>td</code></li><li>Count items → <code>len(soup.select('li.product'))</code></li><li>Links absolute → <code>'https://site.com' + link</code></li><li>Filter results (e.g. price &lt; 50) → after DataFrame: <code>df[df['price'] &lt; 50]</code></li></ul></div>
+<pre><code><span class="kw">from</span> bs4 <span class="kw">import</span> BeautifulSoup
+
+<span class="cm"># practice HTML (DELETE in exam - they give you the file)</span>
+open(<span class="st">&#x27;page.html&#x27;</span>, <span class="st">&#x27;w&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>).write(<span class="st">&#x27;&#x27;</span><span class="st">&#x27;&lt;ul&gt;</span>
+&lt;li class=<span class="st">&quot;product&quot;</span>&gt;&lt;a href=<span class="st">&quot;/p/1&quot;</span>&gt;&lt;img src=<span class="st">&quot;a.jpg&quot;</span>&gt;&lt;h2 class=<span class="st">&quot;product-name&quot;</span>&gt;Abominable Hoodie&lt;/h2&gt;&lt;span class=<span class="st">&quot;price&quot;</span>&gt;$<span class="nu">69.00</span>&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;li class=<span class="st">&quot;product&quot;</span>&gt;&lt;a href=<span class="st">&quot;/p/2&quot;</span>&gt;&lt;h2 class=<span class="st">&quot;product-name&quot;</span>&gt;Tee&lt;/h2&gt;&lt;span class=<span class="st">&quot;price&quot;</span>&gt;$<span class="nu">1</span>,<span class="nu">234.50</span>&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;<span class="st">&#x27;&#x27;</span><span class="st">&#x27;)</span>
+
+<span class="edit"><span class="kw">with</span> open(<span class="st">&#x27;page.html&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>) <span class="kw">as</span> f:          <span class="cm"># &lt;-- EDIT file name</span></span>
+    soup = BeautifulSoup(f.read(), <span class="st">&#x27;html.parser&#x27;</span>)
+
+<span class="kw">def</span> text_of(parent, selector):
+    <span class="st">&quot;&quot;&quot;safe: returns None instead of crashing if the tag is missing&quot;&quot;&quot;</span>
+    el = parent.select_one(selector)
+    <span class="kw">return</span> el.get_text(strip=<span class="kw">True</span>) <span class="kw">if</span> el <span class="kw">else</span> <span class="kw">None</span>
+
+rows = []
+<span class="edit"><span class="kw">for</span> card <span class="kw">in</span> soup.select(<span class="st">&#x27;li.product&#x27;</span>):                  <span class="cm"># &lt;-- EDIT: the repeating card</span></span>
+    img = card.select_one(<span class="st">&#x27;img&#x27;</span>)
+    link = card.select_one(<span class="st">&#x27;a&#x27;</span>)
+    rows.append({
+<span class="edit">        <span class="st">&#x27;name&#x27;</span>:  text_of(card, <span class="st">&#x27;.product-name&#x27;</span>),          <span class="cm"># &lt;-- EDIT selector</span></span>
+<span class="edit">        <span class="st">&#x27;price&#x27;</span>: text_of(card, <span class="st">&#x27;.price&#x27;</span>),                 <span class="cm"># &lt;-- EDIT selector</span></span>
+        <span class="st">&#x27;image&#x27;</span>: img.get(<span class="st">&#x27;src&#x27;</span>) <span class="kw">if</span> img <span class="kw">else</span> <span class="kw">None</span>,         <span class="cm"># attribute, safe if no &lt;img&gt;</span>
+        <span class="st">&#x27;link&#x27;</span>:  link.get(<span class="st">&#x27;href&#x27;</span>) <span class="kw">if</span> link <span class="kw">else</span> <span class="kw">None</span>,
+    })
+
+<span class="kw">print</span>(json.dumps(rows, indent=<span class="nu">2</span>))                        <span class="cm"># &quot;print as formatted JSON&quot;</span>
+df = pd.DataFrame(rows)                                  <span class="cm"># list of dicts -&gt; table</span>
+
+<span class="cm"># clean price &quot;$1,234.50&quot; -&gt; 1234.5</span>
+df[<span class="st">&#x27;price&#x27;</span>] = df[<span class="st">&#x27;price&#x27;</span>].str.replace(r<span class="st">&#x27;[^0-9.]&#x27;</span>, <span class="st">&#x27;&#x27;</span>, regex=<span class="kw">True</span>).astype(float)
+df.to_csv(<span class="st">&#x27;results.csv&#x27;</span>, index=<span class="kw">False</span>)
+df.to_json(<span class="st">&#x27;results.json&#x27;</span>, orient=<span class="st">&#x27;records&#x27;</span>, indent=<span class="nu">2</span>)
+df</code></pre>
+<div class="md"><h2 id="d-html-table-dataframe">D) HTML <code>&lt;table&gt;</code> → DataFrame</h2>
+<p><strong>Situation:</strong> the downloaded page has a real table (<code>&lt;table&gt;&lt;tr&gt;&lt;th&gt;..&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;..&lt;/td&gt;&lt;/tr&gt;</code>).</p>
+<div class="tbl"><table><tr><th>Way</th><th>Code</th><th>Note</th></tr><tr><td>Shortcut</td><td><code>pd.read_html(io.StringIO(html_text))</code></td><td>returns a LIST of every table; take <code>[0]</code>. Needs lxml (or bs4+html5lib)</td></tr><tr><td>Manual (always works with bs4)</td><td>loop <code>table.select('tr')</code> → <code>td</code></td><td>full control, use when shortcut fails</td></tr></table></div>
+<p><strong>Variants:</strong> pick a specific table → <code>soup.select_one('table#stats')</code> or <code>pd.read_html(..., match='Population')</code> ; skip header row → <code>rows[1:]</code> ; numbers with commas → <code>.str.replace(',', '').astype(float)</code>.</p></div>
+<pre><code><span class="kw">import</span> io
+open(<span class="st">&#x27;table.html&#x27;</span>, <span class="st">&#x27;w&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>).write(<span class="st">&#x27;&#x27;</span><span class="st">&#x27;&lt;table id=</span><span class="st">&quot;stats&quot;</span>&gt;
+&lt;tr&gt;&lt;th&gt;Country&lt;/th&gt;&lt;th&gt;Population&lt;/th&gt;&lt;th&gt;Area&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Pakistan&lt;/td&gt;&lt;td&gt;<span class="nu">241</span>,<span class="nu">499</span>,<span class="nu">431</span>&lt;/td&gt;&lt;td&gt;<span class="nu">881</span>,<span class="nu">913</span>&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;France&lt;/td&gt;&lt;td&gt;<span class="nu">68</span>,<span class="nu">170</span>,<span class="nu">228</span>&lt;/td&gt;&lt;td&gt;<span class="nu">643</span>,<span class="nu">801</span>&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;<span class="st">&#x27;&#x27;</span><span class="st">&#x27;)     # practice file (DELETE in exam)</span>
+
+<span class="edit">html_text = open(<span class="st">&#x27;table.html&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>).read()                   <span class="cm"># &lt;-- EDIT file name</span></span>
+
+<span class="cm"># manual way (works whenever bs4 works)</span>
+tsoup = BeautifulSoup(html_text, <span class="st">&#x27;html.parser&#x27;</span>)
+<span class="edit">table = tsoup.select_one(<span class="st">&#x27;table&#x27;</span>)                                        <span class="cm"># &lt;-- EDIT e.g. &#x27;table#stats&#x27;</span></span>
+headers = [th.get_text(strip=<span class="kw">True</span>) <span class="kw">for</span> th <span class="kw">in</span> table.select(<span class="st">&#x27;tr th&#x27;</span>)]      <span class="cm"># header texts</span>
+data_rows = [[td.get_text(strip=<span class="kw">True</span>) <span class="kw">for</span> td <span class="kw">in</span> tr.select(<span class="st">&#x27;td&#x27;</span>)]         <span class="cm"># one list per row</span>
+             <span class="kw">for</span> tr <span class="kw">in</span> table.select(<span class="st">&#x27;tr&#x27;</span>) <span class="kw">if</span> tr.select(<span class="st">&#x27;td&#x27;</span>)]           <span class="cm"># skip the header row (it has no td)</span>
+tdf = pd.DataFrame(data_rows, columns=headers)
+tdf[<span class="st">&#x27;Population&#x27;</span>] = tdf[<span class="st">&#x27;Population&#x27;</span>].str.replace(<span class="st">&#x27;,&#x27;</span>, <span class="st">&#x27;&#x27;</span>).astype(int)   <span class="cm"># &#x27;241,499,431&#x27; -&gt; 241499431</span>
+<span class="kw">print</span>(tdf)
+
+<span class="cm"># shortcut way (may fail if lxml missing -&gt; then use the manual way above)</span>
+<span class="kw">try</span>:
+    <span class="kw">print</span>(pd.read_html(io.StringIO(html_text))[<span class="nu">0</span>])
+<span class="kw">except</span> Exception <span class="kw">as</span> e:
+    <span class="kw">print</span>(<span class="st">&#x27;read_html not available:&#x27;</span>, type(e).__name__)</code></pre>
+<div class="md"><h2 id="e-nested-items-e-g-each-product-has-several-reviews-attributes">E) Nested items (e.g. each product has several reviews) + attributes</h2>
+<p><strong>Situation:</strong> one card contains a LIST of sub-items. Make one row per sub-item and copy the parent's name onto it.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>card.select('.review')</code></td><td>selector inside the card</td><td>list of sub-items</td></tr><tr><td><code>el.get('data-rating')</code></td><td>any attribute name (<code>href</code>, <code>src</code>, <code>data-id</code>, <code>class</code>)</td><td>value or None</td></tr><tr><td><code>el['class']</code></td><td>—</td><td>LIST of class words, e.g. <code>['star-rating', 'Three']</code></td></tr><tr><td><code>soup.find('h2', string='Reviews')</code></td><td>tag + exact text</td><td>element with that text</td></tr><tr><td><code>el.find_next('p')</code> / <code>el.parent</code></td><td>—</td><td>next element / the container</td></tr></table></div>
+<p><strong>Variants:</strong> star rating written as a word in class → <code>{'One':1,'Two':2,'Three':3,'Four':4,'Five':5}[el['class'][1]]</code> ; count stars → <code>len(card.select('svg.star'))</code> ; date text to real date → <code>pd.to_datetime(df['date'])</code> ; average rating per product → <code>df.groupby('product')['rating'].mean()</code>.</p></div>
+<pre><code>open(<span class="st">&#x27;reviews.html&#x27;</span>, <span class="st">&#x27;w&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>).write(<span class="st">&#x27;&#x27;</span><span class="st">&#x27;&lt;div class=</span><span class="st">&quot;product&quot;</span> data-id=<span class="st">&quot;7&quot;</span>&gt;&lt;h3&gt;Hoodie&lt;/h3&gt;
+  &lt;div class=<span class="st">&quot;review&quot;</span> data-rating=<span class="st">&quot;5&quot;</span>&gt;&lt;p class=<span class="st">&quot;text&quot;</span>&gt;Love it&lt;/p&gt;&lt;span class=<span class="st">&quot;date&quot;</span>&gt;<span class="nu">2026</span>-<span class="nu">01</span>-<span class="nu">02</span>&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=<span class="st">&quot;review&quot;</span> data-rating=<span class="st">&quot;3&quot;</span>&gt;&lt;p class=<span class="st">&quot;text&quot;</span>&gt;Okay&lt;/p&gt;&lt;span class=<span class="st">&quot;date&quot;</span>&gt;<span class="nu">2026</span>-<span class="nu">02</span>-<span class="nu">10</span>&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=<span class="st">&quot;product&quot;</span> data-id=<span class="st">&quot;8&quot;</span>&gt;&lt;h3&gt;Tee&lt;/h3&gt;
+  &lt;div class=<span class="st">&quot;review&quot;</span> data-rating=<span class="st">&quot;4&quot;</span>&gt;&lt;p class=<span class="st">&quot;text&quot;</span>&gt;Nice&lt;/p&gt;&lt;span class=<span class="st">&quot;date&quot;</span>&gt;<span class="nu">2026</span>-<span class="nu">03</span>-<span class="nu">05</span>&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;<span class="st">&#x27;&#x27;</span><span class="st">&#x27;)   # practice (DELETE)</span>
+
+<span class="edit">rsoup = BeautifulSoup(open(<span class="st">&#x27;reviews.html&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>).read(), <span class="st">&#x27;html.parser&#x27;</span>)   <span class="cm"># &lt;-- EDIT</span></span>
+review_rows = []
+<span class="edit"><span class="kw">for</span> card <span class="kw">in</span> rsoup.select(<span class="st">&#x27;div.product&#x27;</span>):                     <span class="cm"># &lt;-- EDIT parent card</span></span>
+    product = text_of(card, <span class="st">&#x27;h3&#x27;</span>)                            <span class="cm"># parent info</span>
+<span class="edit">    <span class="kw">for</span> rv <span class="kw">in</span> card.select(<span class="st">&#x27;.review&#x27;</span>):                        <span class="cm"># &lt;-- EDIT sub-item</span></span>
+        review_rows.append({<span class="st">&#x27;product_id&#x27;</span>: card.get(<span class="st">&#x27;data-id&#x27;</span>),
+                            <span class="st">&#x27;product&#x27;</span>: product,
+                            <span class="st">&#x27;rating&#x27;</span>: int(rv.get(<span class="st">&#x27;data-rating&#x27;</span>)),     <span class="cm"># attribute -&gt; number</span>
+                            <span class="st">&#x27;text&#x27;</span>: text_of(rv, <span class="st">&#x27;.text&#x27;</span>),
+                            <span class="st">&#x27;date&#x27;</span>: text_of(rv, <span class="st">&#x27;.date&#x27;</span>)})
+rdf = pd.DataFrame(review_rows)
+rdf[<span class="st">&#x27;date&#x27;</span>] = pd.to_datetime(rdf[<span class="st">&#x27;date&#x27;</span>])
+<span class="kw">print</span>(rdf)
+<span class="kw">print</span>(rdf.groupby(<span class="st">&#x27;product&#x27;</span>)[<span class="st">&#x27;rating&#x27;</span>].mean())               <span class="cm"># typical follow-up question</span></code></pre>
+<div class="md"><h2 id="f-several-downloaded-pages-page1-html-page2-html">F) Several downloaded pages (page1.html, page2.html, ...)</h2>
+<p><strong>Situation:</strong> "the site had pagination; we saved every page". Loop over the files, reuse the same card code, stack the results.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>glob.glob('page*.html')</code></td><td>pattern (<code>*</code> = anything)</td><td>list of file names</td></tr><tr><td><code>sorted(list)</code></td><td>—</td><td>page1, page2... in order</td></tr><tr><td><code>rows.extend(list)</code></td><td>another list</td><td>adds all items</td></tr><tr><td><code>df.drop_duplicates()</code></td><td>(optional <code>subset=['name']</code>)</td><td>removes repeated rows</td></tr></table></div></div>
+<pre><code><span class="kw">import</span> glob
+<span class="kw">for</span> i, names <span class="kw">in</span> enumerate([[<span class="st">&#x27;A&#x27;</span>, <span class="st">&#x27;B&#x27;</span>], [<span class="st">&#x27;C&#x27;</span>]], start=<span class="nu">1</span>):                  <span class="cm"># practice pages (DELETE)</span>
+    items = <span class="st">&#x27;&#x27;</span>.join(f<span class="st">&#x27;&lt;li class=&quot;product&quot;&gt;&lt;h2 class=&quot;product-name&quot;&gt;{n}&lt;/h2&gt;&lt;span class=&quot;price&quot;&gt;${i}0.00&lt;/span&gt;&lt;/li&gt;&#x27;</span> <span class="kw">for</span> n <span class="kw">in</span> names)
+    open(f<span class="st">&#x27;page{i}.html&#x27;</span>, <span class="st">&#x27;w&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>).write(f<span class="st">&#x27;&lt;ul&gt;{items}&lt;/ul&gt;&#x27;</span>)
+
+<span class="kw">def</span> scrape_file(path):
+    <span class="st">&quot;&quot;&quot;Same card logic as part B, for one file.&quot;&quot;&quot;</span>
+    s = BeautifulSoup(open(path, encoding=<span class="st">&#x27;utf-8&#x27;</span>).read(), <span class="st">&#x27;html.parser&#x27;</span>)
+    <span class="kw">return</span> [{<span class="st">&#x27;name&#x27;</span>: text_of(c, <span class="st">&#x27;.product-name&#x27;</span>), <span class="st">&#x27;price&#x27;</span>: text_of(c, <span class="st">&#x27;.price&#x27;</span>), <span class="st">&#x27;page&#x27;</span>: path}
+<span class="edit">            <span class="kw">for</span> c <span class="kw">in</span> s.select(<span class="st">&#x27;li.product&#x27;</span>)]                               <span class="cm"># &lt;-- EDIT selectors</span></span>
+
+all_rows = []
+<span class="edit"><span class="kw">for</span> path <span class="kw">in</span> sorted(glob.glob(<span class="st">&#x27;page*.html&#x27;</span>)):                               <span class="cm"># &lt;-- EDIT pattern</span></span>
+    all_rows.extend(scrape_file(path))
+pages_df = pd.DataFrame(all_rows).drop_duplicates(subset=[<span class="st">&#x27;name&#x27;</span>])
+pages_df[<span class="st">&#x27;price&#x27;</span>] = pages_df[<span class="st">&#x27;price&#x27;</span>].str.replace(r<span class="st">&#x27;[^0-9.]&#x27;</span>, <span class="st">&#x27;&#x27;</span>, regex=<span class="kw">True</span>).astype(float)
+pages_df</code></pre>
+<div class="md"><h2 id="c-same-with-playwright-only-if-they-demand-playwright">C) Same with Playwright (only if they demand Playwright)</h2>
+<p><strong>Jupyter already runs an event loop → <code>sync_playwright</code> crashes. Use the async version + <code>await</code>.</strong></p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>p.chromium.launch(headless=True)</code></td><td>headless = no window</td><td>browser</td></tr><tr><td><code>page.goto(url)</code></td><td>url; local file → <code>pathlib.Path('page.html').resolve().as_uri()</code></td><td>loads page</td></tr><tr><td><code>page.set_content(html_text)</code></td><td>HTML string</td><td>loads it without a file</td></tr><tr><td><code>page.screenshot(path=, full_page=True)</code></td><td>file name</td><td>png</td></tr><tr><td><code>page.query_selector_all(css)</code> / <code>el.query_selector(css)</code></td><td>selector</td><td>list / first element or None</td></tr><tr><td><code>el.inner_text()</code> / <code>el.get_attribute('href')</code></td><td>—</td><td>text / attribute</td></tr><tr><td><code>page.wait_for_selector(css)</code></td><td>selector</td><td>waits until it appears</td></tr></table></div>
+<p>This cell needs <code>playwright</code> installed + browsers (<code>playwright install</code>). If not installed, use part B.</p></div>
+<pre><code><span class="kw">from</span> playwright.async_api <span class="kw">import</span> async_playwright
+<span class="kw">import</span> pathlib
+
+<span class="kw">async</span> <span class="kw">def</span> scrape():
+    <span class="kw">async</span> <span class="kw">with</span> async_playwright() <span class="kw">as</span> p:
+        browser = <span class="kw">await</span> p.chromium.launch(headless=<span class="kw">True</span>)
+        page = <span class="kw">await</span> browser.new_page()
+<span class="edit">        <span class="kw">await</span> page.goto(pathlib.Path(<span class="st">&#x27;page.html&#x27;</span>).resolve().as_uri())   <span class="cm"># &lt;-- EDIT file; works offline</span></span>
+        <span class="kw">await</span> page.screenshot(path=<span class="st">&#x27;home.png&#x27;</span>, full_page=<span class="kw">True</span>)
+        out = []
+<span class="edit">        <span class="kw">for</span> card <span class="kw">in</span> <span class="kw">await</span> page.query_selector_all(<span class="st">&#x27;li.product&#x27;</span>):          <span class="cm"># &lt;-- EDIT</span></span>
+<span class="edit">            name = <span class="kw">await</span> card.query_selector(<span class="st">&#x27;.product-name&#x27;</span>)            <span class="cm"># &lt;-- EDIT</span></span>
+<span class="edit">            price = <span class="kw">await</span> card.query_selector(<span class="st">&#x27;.price&#x27;</span>)                  <span class="cm"># &lt;-- EDIT</span></span>
+            out.append({<span class="st">&#x27;name&#x27;</span>: <span class="kw">await</span> name.inner_text() <span class="kw">if</span> name <span class="kw">else</span> <span class="kw">None</span>,
+                        <span class="st">&#x27;price&#x27;</span>: <span class="kw">await</span> price.inner_text() <span class="kw">if</span> price <span class="kw">else</span> <span class="kw">None</span>})
+        <span class="kw">await</span> browser.close()
+        <span class="kw">return</span> out
+
+rows = <span class="kw">await</span> scrape()          <span class="cm"># top-level await works in Jupyter (NOT asyncio.run)</span>
+pd.DataFrame(rows)</code></pre></main></body></html>

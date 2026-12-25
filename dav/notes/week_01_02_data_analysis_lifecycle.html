@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 02 — The Data Analysis Lifecycle · DAV Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622;
+    --bg-2:#0e1c2b;
+    --surface:#122536;
+    --surface-2:#173049;
+    --line:#24435f;
+    --text:#e9eef2;
+    --text-dim:#8fa4b5;
+    --teal:#4fb8ae;
+    --teal-dim:#2c5c58;
+    --bronze:#b3814b;
+    --silver:#b9c3cb;
+    --gold:#d9a441;
+    --danger:#e0685a;
+    --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 90px;}
+  h1,h2,h3,h4{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+
+  /* Masthead */
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--bg);background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));
+    padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap;
+  }
+  .brand h1{font-size:28px;line-height:1.2;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:4px;max-width:640px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:28px 0;opacity:.55;}
+  .crumbs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px;letter-spacing:.02em;}
+  .crumbs a{color:var(--teal);text-decoration:none;}
+  .crumbs a:hover{text-decoration:underline;}
+
+  /* Table of contents */
+  .toc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:16px 20px;margin-bottom:8px;}
+  .toc h4{font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-weight:500;letter-spacing:.04em;margin-bottom:10px;}
+  .toc ol{margin:0;padding-left:20px;color:var(--text-dim);font-size:14.5px;}
+  .toc li{margin:5px 0;}
+  .toc a{color:var(--text);text-decoration:none;}
+  .toc a:hover{color:var(--teal);}
+
+  /* Section shells */
+  section.block{margin-top:44px;scroll-margin-top:18px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--bg);
+    background:var(--teal);padding:3px 8px;border-radius:3px;font-weight:600;
+  }
+  .sec-head h2{font-size:23px;}
+  .sec-head .sub{color:var(--text-dim);font-size:13.5px;width:100%;margin-top:2px;}
+  .block h3{font-size:19px;margin:30px 0 10px;color:var(--text);}
+  .block h4{font-size:15.5px;margin:20px 0 8px;color:var(--teal);}
+  .block p{font-size:15px;color:#cfdae3;margin:10px 0;}
+  .block ul,.block ol{font-size:15px;color:#cfdae3;padding-left:22px;margin:10px 0;}
+  .block li{margin:6px 0;}
+  .block strong{color:var(--text);}
+  .block em{color:var(--silver);font-style:italic;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:3px;color:#a8e0d8;}
+
+  /* Callouts */
+  .callout{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--surface);
+    border-radius:var(--radius);padding:14px 18px;margin:18px 0;font-size:14.5px;color:#cfdae3;}
+  .callout .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;
+    color:var(--teal);margin-bottom:6px;font-weight:600;}
+  .callout p{margin:6px 0;font-size:14.5px;}
+  .callout.exam{border-left-color:var(--gold);}
+  .callout.exam .lbl{color:var(--gold);}
+  .callout.trap{border-left-color:var(--danger);}
+  .callout.trap .lbl{color:var(--danger);}
+  .callout.key{border-left-color:var(--success);}
+  .callout.key .lbl{color:var(--success);}
+
+  /* Concept cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;border-top:3px solid var(--teal);}
+  .card.bronze{border-top-color:var(--bronze);}
+  .card.silver{border-top-color:var(--silver);}
+  .card.gold{border-top-color:var(--gold);}
+  .card h4{margin:0 0 6px;font-size:16px;color:var(--text);font-family:'Source Serif 4',Georgia,serif;}
+  .card p{margin:0;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:.05em;display:block;margin-bottom:8px;}
+
+  /* Tables */
+  .tbl-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;min-width:460px;}
+  table.breakdown th,table.breakdown td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.breakdown thead th{color:var(--text-dim);font-weight:600;font-size:12px;background:var(--bg-2);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;text-transform:uppercase;}
+  table.breakdown tbody tr:last-child td{border-bottom:none;}
+  table.breakdown tbody tr:nth-child(even){background:rgba(23,48,73,0.35);}
+  table.breakdown td strong{color:var(--text);}
+
+  /* Diagrams */
+  pre.diagram{
+    background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--silver);
+    border-radius:var(--radius);padding:16px 18px;overflow-x:auto;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;color:#b7cbd8;margin:18px 0;
+  }
+  .svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:18px 0;overflow-x:auto;}
+  .svg-wrap svg{display:block;width:100%;height:auto;min-width:430px;}
+  .fig-cap{font-size:12.5px;color:var(--text-dim);margin-top:8px;font-style:italic;}
+
+  /* Code blocks */
+  .code-block{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);}
+  .code-block .code-head{
+    background:var(--surface-2);padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--text-dim);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .code-block .code-head .lang{color:var(--gold);font-weight:600;}
+  .code-block pre{margin:0;padding:15px 18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;
+    font-size:12.8px;line-height:1.62;color:#d6e3ec;}
+  .code-block pre .c{color:#6f8a9c;font-style:italic;}
+  .code-block pre .k{color:#d9a441;}
+  .code-block pre .s{color:#7fd3a4;}
+  .code-block pre .f{color:#6fc9de;}
+  .code-block pre .n{color:#e0968a;}
+  .code-note{font-size:13.5px;color:var(--text-dim);margin:-8px 0 18px;padding-left:12px;border-left:2px solid var(--line);}
+
+  /* Line-by-line breakdown */
+  ol.linebreak{list-style:none;padding-left:0;}
+  ol.linebreak li{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;margin:8px 0;font-size:14px;color:#cfdae3;
+  }
+  ol.linebreak li code{background:var(--bg);}
+
+  /* Flashcards */
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0;}
+  .fcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;min-height:126px;display:flex;flex-direction:column;justify-content:center;
+    transition:border-color .12s ease, transform .12s ease, background .12s ease;position:relative;
+  }
+  .fcard:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+  .fcard .fq{font-size:15px;font-weight:600;line-height:1.45;padding-right:36px;}
+  .fcard .fa{font-size:14px;color:#bfeee4;line-height:1.5;}
+  .fcard .fa .term{color:var(--success);font-family:'IBM Plex Mono',monospace;font-size:12px;display:block;margin-bottom:6px;letter-spacing:.03em;}
+  .fcard .flip-hint{position:absolute;top:10px;right:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.65;}
+  .fcard.flipped{background:var(--surface-2);border-color:var(--teal-dim);}
+  .flash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+
+  /* Quiz */
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px;}
+  .q-text{font-size:16px;line-height:1.5;margin-bottom:16px;font-weight:600;}
+  .q-text .qn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option{
+    display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);font-size:14.5px;color:#cfdae3;
+    transition:border-color .1s ease, background .1s ease;
+  }
+  .option:hover{border-color:var(--teal-dim);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option.disabled{cursor:default;}
+  .feedback{margin-top:16px;padding:13px 16px;border-radius:var(--radius);font-size:14px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:120px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;
+    border:1px solid var(--line);color:var(--text-dim);letter-spacing:.02em;display:inline-block;
+  }
+  .badge.t{border-color:var(--teal-dim);color:var(--teal);}
+  .badge.g{border-color:var(--bronze);color:#e0be8b;}
+  .badge.d{border-color:rgba(224,104,90,.5);color:var(--danger);}
+
+  /* Collapsible answer keys */
+  .qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;}
+  .qa > .qa-q{
+    padding:15px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;
+    font-size:15px;font-weight:600;line-height:1.5;background:var(--surface);
+    transition:background .12s ease;
+  }
+  .qa > .qa-q:hover{background:var(--surface-2);}
+  .qa > .qa-q .chev{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:13px;flex:0 0 auto;transition:transform .15s ease;margin-top:2px;}
+  .qa.open > .qa-q .chev{transform:rotate(90deg);}
+  .qa > .qa-q .marks{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:400;flex:0 0 auto;
+  }
+  .qa-a{display:none;padding:2px 18px 18px;border-top:1px solid var(--line);background:var(--bg-2);}
+  .qa.open .qa-a{display:block;}
+  .qa-a .model{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--success);
+    margin:14px 0 8px;font-weight:600;
+  }
+  .qa-a p,.qa-a li{font-size:14.5px;color:#cfdae3;}
+  .qa-a h4{font-size:15px;margin:16px 0 6px;color:var(--teal);}
+
+  /* Buttons */
+  button.primary{
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;
+    font-weight:700;font-size:14px;padding:10px 18px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    font-size:13px;padding:8px 15px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+
+  /* Score box */
+  .score-block{display:flex;align-items:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+  .score-circle{
+    width:104px;height:104px;border-radius:50%;flex:0 0 104px;
+    background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-circle .inner{width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;}
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.03em;}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;}
+  .score-meta strong{color:var(--text);}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--text-dim);font-size:12.5px;text-align:center;line-height:1.7;}
+  footer a{color:var(--teal);text-decoration:none;}
+
+  .totop{position:fixed;right:18px;bottom:18px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s ease;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);border-radius:var(--radius);
+    padding:8px 13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .totop.show{opacity:1;pointer-events:auto;}
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 80px;}
+    .brand h1{font-size:23px;}
+    .sec-head h2{font-size:20px;}
+    .code-block pre{font-size:12px;}
+  }
+  @media print{
+    body{background:#fff;color:#000;}
+    .qa-a{display:block !important;}
+    .totop{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="DAV_00_Index.html">DAV Study Hub</a> &nbsp;/&nbsp; Module 02 &nbsp;/&nbsp; Week 2</div>
+
+<div class="brand"><span class="mark">MODULE 02</span><h1>The Data Analysis Lifecycle</h1></div>
+<p class="tagline">The full DSLC stage by stage &mdash; question formulation, data collection, cleaning, intrinsic structure, modelling, evaluation, communication &mdash; plus the three-realm alignment test applied to each model family.</p>
+
+<div class="divider"></div>
+
+<div class="toc">
+  <h4>IN THIS MODULE</h4>
+  <ol>
+    <li><a href="#s1">Core conceptual notes</a> &mdash; the eight DSLC stages, iteration, realm alignment, evaluation</li>
+    <li><a href="#s2">Coding templates</a> &mdash; a DSLC-shaped Spark pipeline, train/val/test, negative controls</li>
+    <li><a href="#s3">Active-recall flashcards</a> &mdash; 20 cards</li>
+    <li><a href="#s4">Interactive quiz</a> &mdash; 15 MCQs in past-quiz style</li>
+    <li><a href="#s5">Past-paper practice</a> &mdash; model answers + scenarios</li>
+  </ol>
+</div>
+
+<div class="callout exam">
+  <span class="lbl">PAST-PAPER SIGNAL</span>
+  <p>Quiz 1 asked <strong>four separate DSLC questions</strong> across its two versions: what comes first (Q&nbsp;A3), what follows data acquisition (Q&nbsp;B3), what to do when the data cannot answer the question (Q&nbsp;A4), and whether the lifecycle is linear (Q&nbsp;B4). Plus one question on which two phases are bridged by summary statistics + distribution checks (Q&nbsp;A10). <strong>Ordering and iteration are the two things being tested.</strong></p>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section class="block" id="s1">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 1</span>
+    <h2>Core Conceptual Notes</h2>
+    <span class="sub">Sources: Lecture 02 deck &ldquo;Data Analysis Lifecycle&rdquo;, Veridical Data Science Ch.&nbsp;1&ndash;2.</span>
+  </div>
+
+  <h3>2.1 What the DSLC is &mdash; and what it is not</h3>
+  <p>The <strong>Data Science Life Cycle (DSLC)</strong> is the sequence of stages a project passes through from a domain question to an updated real-world decision. Two properties define it, and both are examined:</p>
+
+  <div class="cards">
+    <div class="card"><span class="tag">PROPERTY 1</span><h4>It starts with a question, not with data</h4><p>The first stage is <strong>question formulation</strong> in collaboration with domain experts &mdash; not EDA, not cleaning, not modelling.</p></div>
+    <div class="card"><span class="tag">PROPERTY 2</span><h4>It is highly iterative</h4><p>It is <strong>not</strong> a strictly linear process. Data scientists routinely loop back to earlier stages as hidden errors, anomalies or dead ends are discovered.</p></div>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 660 300" role="img" aria-label="The data science lifecycle as eight stages arranged in a loop, with feedback arrows returning from later stages to earlier ones">
+      <style>
+        .st{fill:#122536;stroke:#24435f;stroke-width:1.2}
+        .st1{stroke:#b3814b}.st2{stroke:#b9c3cb}.st3{stroke:#d9a441}.st4{stroke:#4fb8ae}
+        .sn{fill:#8fa4b5;font-family:'IBM Plex Mono',monospace;font-size:9px}
+        .sl{fill:#e9eef2;font-family:'Inter',sans-serif;font-size:11px;font-weight:600}
+        .fw{stroke:#4fb8ae;stroke-width:1.5;fill:none;marker-end:url(#fa)}
+        .bk{stroke:#e0685a;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ba)}
+        .lb{fill:#e0685a;font-family:'IBM Plex Mono',monospace;font-size:9px}
+      </style>
+      <defs>
+        <marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#4fb8ae"/></marker>
+        <marker id="ba" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#e0685a"/></marker>
+      </defs>
+
+      <rect class="st st1" x="12"  y="60" width="112" height="52" rx="6"/>
+      <text class="sn" x="22" y="78">STAGE 1</text><text class="sl" x="22" y="94">Question</text><text class="sl" x="22" y="106">formulation</text>
+
+      <rect class="st st1" x="148" y="60" width="112" height="52" rx="6"/>
+      <text class="sn" x="158" y="78">STAGE 2</text><text class="sl" x="158" y="94">Data collection</text><text class="sl" x="158" y="106">/ acquisition</text>
+
+      <rect class="st st2" x="284" y="60" width="112" height="52" rx="6"/>
+      <text class="sn" x="294" y="78">STAGE 3</text><text class="sl" x="294" y="94">Cleaning &amp;</text><text class="sl" x="294" y="106">preprocessing</text>
+
+      <rect class="st st2" x="420" y="60" width="112" height="52" rx="6"/>
+      <text class="sn" x="430" y="78">STAGE 4</text><text class="sl" x="430" y="94">Exploratory</text><text class="sl" x="430" y="106">data analysis</text>
+
+      <rect class="st st2" x="420" y="164" width="112" height="52" rx="6"/>
+      <text class="sn" x="430" y="182">STAGE 5</text><text class="sl" x="430" y="198">Intrinsic</text><text class="sl" x="430" y="210">structure (opt.)</text>
+
+      <rect class="st st3" x="284" y="164" width="112" height="52" rx="6"/>
+      <text class="sn" x="294" y="182">STAGE 6</text><text class="sl" x="294" y="198">Modelling &amp;</text><text class="sl" x="294" y="210">inference (opt.)</text>
+
+      <rect class="st st3" x="148" y="164" width="112" height="52" rx="6"/>
+      <text class="sn" x="158" y="182">STAGE 7</text><text class="sl" x="158" y="198">Evaluation</text><text class="sl" x="158" y="210">(critical + PCS)</text>
+
+      <rect class="st st4" x="12"  y="164" width="112" height="52" rx="6"/>
+      <text class="sn" x="22" y="182">STAGE 8</text><text class="sl" x="22" y="198">Communication</text><text class="sl" x="22" y="210">&amp; domain update</text>
+
+      <path class="fw" d="M124,86 L144,86"/>
+      <path class="fw" d="M260,86 L280,86"/>
+      <path class="fw" d="M396,86 L416,86"/>
+      <path class="fw" d="M476,112 L476,160"/>
+      <path class="fw" d="M416,190 L400,190"/>
+      <path class="fw" d="M284,190 L264,190"/>
+      <path class="fw" d="M148,190 L128,190"/>
+
+      <path class="bk" d="M340,164 C340,140 200,142 196,116"/>
+      <text class="lb" x="214" y="140">back to cleaning</text>
+
+      <path class="bk" d="M200,164 C120,148 70,140 66,116"/>
+      <text class="lb" x="72" y="148">refine the question</text>
+
+      <path class="bk" d="M68,164 C22,140 10,120 12,92" transform="translate(0,0)"/>
+
+      <text class="lb" x="252" y="260">Dashed red = the loops that make the DSLC iterative, not linear.</text>
+      <text class="lb" x="252" y="275" style="fill:#8fa4b5">Domain knowledge is required at every single stage.</text>
+    </svg>
+    <p class="fig-cap">Figure 2-1. The DSLC. Bronze = framing, silver = understanding the data, gold = producing results, teal = returning value to the real world.</p>
+  </div>
+
+  <h3>2.2 Stage by stage</h3>
+
+  <h4>Stage 1 &mdash; Formulating the right question</h4>
+  <ul>
+    <li><strong>Collaborate with domain experts:</strong> translate broad domain goals into precise, answerable data questions.</li>
+    <li><strong>Identify the core objective:</strong> clarify the <em>why</em> behind the question &mdash; predicting patient risk is a different project from uncovering systemic hospital flaws, even when both use the same dataset.</li>
+    <li><strong>Align with available data:</strong> continually refine and adapt the project scope based on what data is actually accessible.</li>
+  </ul>
+  <div class="callout">
+    <span class="lbl">THE DECK&rsquo;S WORKED CONTRAST</span>
+    <p>&ldquo;<em>Which features of our website can we change that will make our customers less likely to cancel their subscription?</em>&rdquo; &mdash; narrow, actionable, implies an intervention.<br>
+    versus &ldquo;<em>Why do customers tend to cancel our product subscription?</em>&rdquo; &mdash; broad, explanatory, may not lead to any action you can take. Neither is wrong; they are <strong>different projects</strong>, and you must know which one you are doing before you touch data.</p>
+  </div>
+
+  <h4>Stage 2 &mdash; Data collection protocol</h4>
+  <ul>
+    <li><strong>Assess data sources:</strong> is existing public/internal data sufficient, or is new manual collection required?</li>
+    <li><strong>Involve analysts early:</strong> data scientists must help <em>design</em> the collection protocol. Data collected without their input is often poorly suited for analysis &mdash; the flaw is baked in before any code is written.</li>
+    <li><strong>Understand data structure:</strong> anticipate tabular (rectangular) layouts; distinguish <strong>observational units (rows)</strong> from <strong>variables / features (columns)</strong>.</li>
+  </ul>
+
+  <h4>Stage 2b &mdash; Making a plan for evaluating predictability</h4>
+  <p>This is planned <em>now</em>, not after modelling. The rule:</p>
+  <pre class="diagram">
+  Can you collect additional data that resembles the FUTURE data
+  to which you will apply your results?
+        │
+        ├── YES ──►  Collect it now, or write a concrete plan to collect it later.
+        │
+        └── NO  ──►  Split your existing data into a TRAINING set and a
+                     VALIDATION set (and a TEST set, if relevant).
+
+  Either way the plan exists BEFORE you look at results — otherwise
+  the "P" of PCS cannot be evidenced afterwards.
+  </pre>
+
+  <h4>Stage 3 &mdash; Data cleaning &amp; preprocessing</h4>
+  <ul>
+    <li><strong>Format conversion:</strong> transform raw text, images or unstructured formats into structured, rectangular datasets.</li>
+    <li><strong>Standardise variable types:</strong> categorise into numeric, categorical, date/time, and structured/unstructured text features.</li>
+    <li><strong>Iterative:</strong> revisit this stage frequently as hidden errors, missing values or anomalies are discovered <em>later</em> in the cycle.</li>
+  </ul>
+  <p>Full treatment in <a href="DAV_Module_03_Data_Preparation.html" style="color:var(--teal);">Module&nbsp;03</a>.</p>
+
+  <h4>Stage 4 &mdash; Exploratory data analysis</h4>
+  <p>Full treatment in <a href="DAV_Module_04_Exploratory_Data_Analysis.html" style="color:var(--teal);">Module&nbsp;04</a>. The exam-relevant point here is the <strong>boundary</strong>: examining summary statistics and visualising a distribution to check for errors is the activity that <em>bridges</em> data cleaning and EDA.</p>
+
+  <h4>Stage 5 &mdash; Uncovering intrinsic data structures</h4>
+  <ul>
+    <li><strong>Optional but powerful:</strong> not every project needs this stage &mdash; its use depends entirely on the complexity of the data and the initial question.</li>
+    <li><strong>Dimensionality reduction:</strong> project data onto a lower-dimensional subspace that summarises the most informative parts of the original data (e.g. PCA).</li>
+    <li><strong>Clustering:</strong> discover natural, hidden groupings within observational units, identifying patterns without relying on pre-labelled categories.</li>
+  </ul>
+
+  <h4>Stage 6 &mdash; Building models &amp; drawing inferences</h4>
+  <ul>
+    <li><strong>Predictive modelling:</strong> train algorithms (least squares, logistic regression, random forests, decision trees) to forecast continuous or binary outcomes.</li>
+    <li><strong>Data-driven inference:</strong> draw robust statistical conclusions about underlying population mechanisms or relationships.</li>
+    <li><strong>Question-driven applicability:</strong> like Stage&nbsp;5, modelling is <em>optional</em> &mdash; strictly dictated by whether the initial domain question requires prediction or inference at all.</li>
+  </ul>
+
+  <h4>Stage 7 &mdash; Evaluation of results</h4>
+  <div class="cards">
+    <div class="card"><span class="tag">QUALITATIVELY</span><h4>Critical thinking</h4><p>Do the results mean something in the context of reality? Do they answer the primary question? Are the assumptions reasonable?</p></div>
+    <div class="card"><span class="tag">QUANTITATIVELY</span><h4>The PCS framework</h4><p>Predictability on held-out data, computability/reproducibility of the pipeline, stability under perturbation.</p></div>
+    <div class="card"><span class="tag">EXTERNALLY</span><h4>Present to domain experts</h4><p>People who know the phenomenon can spot a result that is statistically clean but physically impossible.</p></div>
+    <div class="card"><span class="tag">ADVERSARIALLY</span><h4>Use a negative control</h4><p>Run the same pipeline on data where you <em>know</em> there is no effect. If it still finds one, the pipeline is manufacturing results.</p></div>
+  </div>
+
+  <h4>Stage 8 &mdash; Communication &amp; updating domain knowledge</h4>
+  <ul>
+    <li><strong>Bridge the gap:</strong> translate technical and mathematical findings back into accessible language for domain experts and stakeholders.</li>
+    <li><strong>Update the field:</strong> use the veridical insights gained to update collective domain knowledge and influence practical decision-making.</li>
+    <li><strong>Acknowledge the non-linear path:</strong> present findings not as a straight line but as the result of a dynamic, iterative lifecycle &mdash; this supports future reproducibility.</li>
+  </ul>
+
+  <h3>2.3 Realm alignment &mdash; the assumption audit for every model</h3>
+  <p>The deck applies a repeating three-part test to each model family: what the <strong>algorithmic realm</strong> assumes, what that requires of the <strong>data realm</strong>, when it aligns with the <strong>real-world realm</strong>, and the characteristic <strong>pitfall</strong>. This is high-value long-answer material.</p>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Model family</th><th>Algorithmic realm assumes</th><th>Data realm alignment</th><th>Real-world realm alignment</th><th>Pitfall</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Statistical inference</strong> (general)</td>
+        <td>Probabilistic data-generating processes &mdash; normal distribution, i.i.d. sampling, well-defined hypothesis boundaries.</td>
+        <td>The observed dataset is an unbiased random sample, free from latent confounding, continuous measurement error, or systematic missingness.</td>
+        <td>The underlying system operates under stable physical, biological or social mechanisms that remain invariant to the measurement method.</td>
+        <td>Every layer of the assumption stack can fail silently; p-values remain computable regardless.</td>
+      </tr>
+      <tr>
+        <td><strong>Linear / logistic regression</strong></td>
+        <td>Direct linearity; independence of errors.</td>
+        <td>Highly sensitive to outliers and measurement noise in tabular datasets.</td>
+        <td>Works best where physical or economic laws exhibit approximately proportional relationships &mdash; dosage vs physiological response, supply vs price elasticity.</td>
+        <td>If the real world has <strong>non-linear threshold effects or complex interactions</strong>, a linear model enforces a mathematical construct that fails to capture reality.</td>
+      </tr>
+      <tr>
+        <td><strong>Tree ensembles</strong><br>(Random Forest, XGBoost)</td>
+        <td>Non-parametric recursive partitioning; minimises loss by grouping regions of feature space.</td>
+        <td>Handles mixed data types, missing values and high dimensionality effectively without formal transformations.</td>
+        <td>Suitable for complex phenomena with threshold behaviours &mdash; medical triage guidelines, risk scoring.</td>
+        <td>Step-function estimators: they <strong>cannot extrapolate</strong> continuous trend lines beyond the training distribution.</td>
+      </tr>
+      <tr>
+        <td><strong>Deep neural networks</strong><br>(CNNs, Transformers, LLMs)</td>
+        <td>High-capacity non-linear function approximators; overparameterised manifolds; self-attention.</td>
+        <td>Excels at extracting structure from high-dimensional unstructured data &mdash; pixels, raw audio, token streams.</td>
+        <td>Effective when physical relationships are hierarchical or local &mdash; visual feature composition, spatial dependencies in climate modelling.</td>
+        <td>Easily fits <strong>non-causal spurious correlations</strong> &mdash; the classic example being classifying a hospital&rsquo;s watermark instead of the pathology on an X-ray.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout trap">
+    <span class="lbl">THE WATERMARK EXAMPLE IS EXAMINABLE</span>
+    <p>If asked &ldquo;give an example of a deep learning model failing on realm alignment&rdquo;, the deck&rsquo;s own example is the strongest answer: a CNN trained to detect pathology on chest X-rays learns to detect <strong>the hospital&rsquo;s watermark</strong>, because sicker patients were imaged at the specialist hospital. The model is accurate in the data realm and useless in the real-world realm.</p>
+  </div>
+
+  <h3>2.4 The role of domain knowledge</h3>
+  <div class="callout key">
+    <span class="lbl">ONE-LINE ANSWER, ASKED IN QUIZ 1-B Q9</span>
+    <p>Domain knowledge is <strong>crucial at every stage</strong> &mdash; from guiding cleaning decisions (is a salary of 0 a missing value or an unpaid intern?) to interpreting model results (is this coefficient physically plausible?). It is <em>not</em> confined to question formulation, and it is <em>not</em> irrelevant.</p>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section class="block" id="s2">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 2</span>
+    <h2>Coding Templates &amp; Problem-Solving Patterns</h2>
+    <span class="sub">A DSLC-shaped Spark pipeline you can adapt to any exam scenario, stage by stage.</span>
+  </div>
+
+  <h3>2.5 The master template &mdash; a lifecycle-shaped pipeline</h3>
+  <p>Structure any &ldquo;write the pipeline&rdquo; answer as <strong>one function per DSLC stage</strong>. This earns structure marks even where the detail is imperfect, and it makes the stability loop in Stage&nbsp;7 trivial to add.</p>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>dslc_pipeline.py &mdash; adapt the bodies, keep the skeleton</span></div>
+<pre><span class="c">"""</span>
+<span class="c">DSLC-shaped pipeline. Every judgment call is an explicit PARAMETER,</span>
+<span class="c">so Stage 7 can loop over alternatives and test stability.</span>
+<span class="c">"""</span>
+<span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession, DataFrame
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+
+spark = (SparkSession.builder
+         .appName(<span class="s">"DSLC"</span>)
+         .config(<span class="s">"spark.sql.shuffle.partitions"</span>, <span class="n">8</span>)
+         .getOrCreate())
+
+<span class="c"># ---- STAGE 1: the question (written down, in code, as a docstring) ---</span>
+QUESTION = <span class="s">"""Which observable patient features predict 30-day readmission,</span>
+<span class="s">              so the discharge team can prioritise follow-up calls?"""</span>
+<span class="c"># Narrow + actionable. If the question were "why are patients readmitted?"</span>
+<span class="c"># this would be an inference project with a different design.</span>
+
+<span class="c"># ---- STAGE 2: acquisition — explicit schema, never inferSchema --------</span>
+<span class="k">def</span> <span class="f">load_raw</span>(path: str) -&gt; DataFrame:
+    schema = (<span class="s">"patient_id STRING, admit_date DATE, discharge_date DATE, "</span>
+              <span class="s">"age INT, sex STRING, los_days INT, prior_admits INT, "</span>
+              <span class="s">"readmit_30d INT"</span>)
+    <span class="k">return</span> (spark.read.format(<span class="s">"csv"</span>)
+            .option(<span class="s">"header"</span>, <span class="s">"true"</span>)
+            .option(<span class="s">"mode"</span>, <span class="s">"PERMISSIVE"</span>)       <span class="c"># keep bad rows, do not drop silently</span>
+            .schema(schema)
+            .load(path))
+
+<span class="c"># ---- STAGE 2b: predictability plan, made BEFORE looking at results ----</span>
+<span class="k">def</span> <span class="f">split_for_predictability</span>(df, cutoff=<span class="s">"2024-01-01"</span>):
+    <span class="s">"""Time-based split: the test set must resemble FUTURE data.</span>
+<span class="s">       A random split would leak future information into training."""</span>
+    train = df.filter(F.col(<span class="s">"admit_date"</span>) &lt;  F.lit(cutoff))
+    test  = df.filter(F.col(<span class="s">"admit_date"</span>) &gt;= F.lit(cutoff))
+    <span class="k">return</span> train, test
+
+<span class="c"># ---- STAGE 3: cleaning — every judgment call is a parameter -----------</span>
+<span class="k">def</span> <span class="f">clean</span>(df, *, missing_age=<span class="s">"median"</span>, drop_negative_los=<span class="k">True</span>):
+    out = df
+    <span class="k">if</span> drop_negative_los:
+        out = out.filter((F.col(<span class="s">"los_days"</span>).isNull()) | (F.col(<span class="s">"los_days"</span>) &gt;= <span class="n">0</span>))
+    <span class="k">if</span> missing_age == <span class="s">"median"</span>:
+        med = out.approxQuantile(<span class="s">"age"</span>, [<span class="n">0.5</span>], <span class="n">0.0</span>)[<span class="n">0</span>]
+        out = out.fillna({<span class="s">"age"</span>: med})
+    <span class="k">elif</span> missing_age == <span class="s">"drop"</span>:
+        out = out.dropna(subset=[<span class="s">"age"</span>])
+    <span class="c"># 'missing_age="keep"' leaves nulls for a model that handles them</span>
+    <span class="k">return</span> out
+
+<span class="c"># ---- STAGE 4: EDA — the cleaning/EDA bridge --------------------------</span>
+<span class="k">def</span> <span class="f">eda_integrity_check</span>(df):
+    <span class="s">"""Summary stats + distribution checks: this is the activity that</span>
+<span class="s">       BRIDGES data cleaning and EDA (asked in Quiz 1-A Q10)."""</span>
+    df.describe(<span class="s">"age"</span>, <span class="s">"los_days"</span>, <span class="s">"prior_admits"</span>).show()
+    df.groupBy(<span class="s">"sex"</span>).count().orderBy(F.desc(<span class="s">"count"</span>)).show()
+    <span class="c"># null audit across every column, in one pass</span>
+    df.select([F.sum(F.col(c).isNull().cast(<span class="s">"int"</span>)).alias(c)
+               <span class="k">for</span> c <span class="k">in</span> df.columns]).show()
+    <span class="c"># impossible values are CLEANING findings discovered during EDA</span>
+    df.filter((F.col(<span class="s">"age"</span>) &lt; <span class="n">0</span>) | (F.col(<span class="s">"age"</span>) &gt; <span class="n">120</span>)).show(<span class="n">5</span>)
+
+<span class="c"># ---- STAGE 6: model (only if the QUESTION requires one) --------------</span>
+<span class="k">def</span> <span class="f">fit_model</span>(train, family=<span class="s">"logistic"</span>):
+    <span class="k">from</span> pyspark.ml.feature <span class="k">import</span> VectorAssembler
+    <span class="k">from</span> pyspark.ml.classification <span class="k">import</span> LogisticRegression, RandomForestClassifier
+    <span class="k">from</span> pyspark.ml <span class="k">import</span> Pipeline
+
+    assembler = VectorAssembler(inputCols=[<span class="s">"age"</span>, <span class="s">"los_days"</span>, <span class="s">"prior_admits"</span>],
+                                outputCol=<span class="s">"features"</span>)
+    clf = (LogisticRegression(labelCol=<span class="s">"readmit_30d"</span>, maxIter=<span class="n">20</span>)
+           <span class="k">if</span> family == <span class="s">"logistic"</span> <span class="k">else</span>
+           RandomForestClassifier(labelCol=<span class="s">"readmit_30d"</span>, numTrees=<span class="n">100</span>))
+    <span class="k">return</span> Pipeline(stages=[assembler, clf]).fit(train)
+
+<span class="c"># ---- STAGE 7: evaluation — PCS, not just an accuracy number ----------</span>
+<span class="k">def</span> <span class="f">evaluate_pcs</span>(raw):
+    <span class="k">from</span> pyspark.ml.evaluation <span class="k">import</span> BinaryClassificationEvaluator
+    ev = BinaryClassificationEvaluator(labelCol=<span class="s">"readmit_30d"</span>,
+                                       metricName=<span class="s">"areaUnderROC"</span>)
+    results = []
+    <span class="c"># S: loop over BOTH cleaning judgment calls AND algorithmic choices</span>
+    <span class="k">for</span> miss <span class="k">in</span> (<span class="s">"median"</span>, <span class="s">"drop"</span>):
+        <span class="k">for</span> fam <span class="k">in</span> (<span class="s">"logistic"</span>, <span class="s">"forest"</span>):
+            tr, te = split_for_predictability(clean(raw, missing_age=miss))
+            auc = ev.evaluate(fit_model(tr, fam).transform(te))   <span class="c"># P: held-out</span>
+            results.append((miss, fam, auc))
+    <span class="k">for</span> miss, fam, auc <span class="k">in</span> results:
+        print(<span class="s">f"clean={miss:&lt;7} model={fam:&lt;9} AUC={auc:.3f}"</span>)
+    spread = max(r[<span class="n">2</span>] <span class="k">for</span> r <span class="k">in</span> results) - min(r[<span class="n">2</span>] <span class="k">for</span> r <span class="k">in</span> results)
+    print(<span class="s">f"STABLE"</span> <span class="k">if</span> spread &lt; <span class="n">0.05</span> <span class="k">else</span> <span class="s">f"UNSTABLE (spread {spread:.3f})"</span>)
+
+<span class="c"># ---- STAGE 8: communication -------------------------------------------</span>
+<span class="c"># Export the small result table, not the model object. Report the</span>
+<span class="c"># stability spread alongside the headline metric — never the headline alone.</span>
+</pre>
+  </div>
+
+  <ol class="linebreak">
+    <li><code>QUESTION</code> as a module docstring &mdash; trivial, but it forces Stage&nbsp;1 to exist in the artefact. Examiners reward pipelines that show the question shaped the design.</li>
+    <li><code>option("mode","PERMISSIVE")</code> &mdash; the default. <code>DROPMALFORMED</code> silently discards bad rows, which destroys your ability to audit data quality; <code>FAILFAST</code> aborts on the first bad row. Know all three.</li>
+    <li><code>split_for_predictability</code> uses a <strong>time cutoff, not a random split.</strong> If the model will be applied to future patients, a random split leaks future information and inflates the reported score. This is the commonest predictability mistake.</li>
+    <li><code>clean(df, *, missing_age=...)</code> &mdash; keyword-only judgment calls. This is what makes the Stage&nbsp;7 stability loop a four-line <code>for</code> rather than a rewrite.</li>
+    <li><code>approxQuantile(col, [0.5], 0.0)</code> &mdash; relative error <code>0.0</code> gives the <em>exact</em> median at higher cost. Use a small value like <code>0.01</code> on genuinely large data.</li>
+    <li>The null-audit <code>select([...])</code> comprehension counts nulls in every column in <strong>one pass</strong> rather than one job per column &mdash; a real performance difference on wide tables.</li>
+  </ol>
+
+  <h3>2.6 Template &mdash; the negative control</h3>
+  <p>Stage&nbsp;7 lists &ldquo;use a negative control&rdquo;. The implementation: shuffle the label, re-run everything, and confirm performance collapses to chance.</p>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>negative control by label permutation</span></div>
+<pre><span class="k">from</span> pyspark.sql.window <span class="k">import</span> Window
+
+<span class="k">def</span> <span class="f">negative_control</span>(df, label=<span class="s">"readmit_30d"</span>, seed=<span class="n">42</span>):
+    <span class="s">"""Break the link between features and label. A trustworthy</span>
+<span class="s">       pipeline must now score at chance (AUC ~ 0.50)."""</span>
+    w = Window.orderBy(F.rand(seed))
+    shuffled_label = (df.select(F.col(label).alias(<span class="s">"shuffled"</span>))
+                        .withColumn(<span class="s">"rn"</span>, F.row_number().over(w)))
+    features = (df.drop(label)
+                  .withColumn(<span class="s">"rn"</span>, F.row_number().over(Window.orderBy(F.lit(<span class="n">1</span>)))))
+    <span class="k">return</span> (features.join(shuffled_label, <span class="s">"rn"</span>)
+                    .drop(<span class="s">"rn"</span>)
+                    .withColumnRenamed(<span class="s">"shuffled"</span>, label))
+
+<span class="c"># AUC ~ 0.50  -> pipeline is honest.</span>
+<span class="c"># AUC &gt;&gt; 0.50 -> the pipeline is manufacturing signal: leakage,</span>
+<span class="c">#                a target-derived feature, or over-tuned selection.</span>
+</pre>
+  </div>
+  <p class="code-note"><strong>Edge case:</strong> <code>Window.orderBy(F.lit(1))</code> with no partition forces all rows into a single partition &mdash; fine for a control on a sample, catastrophic on full data. On large data, shuffle by joining on a random-ranked key within partitions instead.</p>
+
+  <h3>2.7 Which stages are optional? &mdash; a decision table you can quote</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Stage</th><th>Optional?</th><th>Condition</th></tr></thead>
+    <tbody>
+      <tr><td>1. Question formulation</td><td><strong>No</strong></td><td>Always. The project is defined by it.</td></tr>
+      <tr><td>2. Data collection / acquisition</td><td><strong>No</strong></td><td>Always, though it may be &ldquo;use existing data&rdquo;.</td></tr>
+      <tr><td>3. Cleaning &amp; preprocessing</td><td><strong>No</strong></td><td>Always, and revisited repeatedly.</td></tr>
+      <tr><td>4. Exploratory data analysis</td><td><strong>No</strong></td><td>Always &mdash; this is how errors are found.</td></tr>
+      <tr><td>5. Intrinsic structure (PCA, clustering)</td><td><strong>Yes</strong></td><td>Only if data complexity and the question warrant it.</td></tr>
+      <tr><td>6. Modelling &amp; inference</td><td><strong>Yes</strong></td><td>Only if the domain question requires prediction or inference.</td></tr>
+      <tr><td>7. Evaluation</td><td><strong>No</strong></td><td>Always &mdash; qualitatively and via PCS.</td></tr>
+      <tr><td>8. Communication</td><td><strong>No</strong></td><td>Always. An uncommunicated result changes nothing.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section class="block" id="s3">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 3</span>
+    <h2>Active-Recall Flashcards</h2>
+    <span class="sub">Click any card to flip. 20 cards.</span>
+  </div>
+
+  <div class="flash-tools">
+    <button class="ghost" onclick="flipAll(true)">Reveal all</button>
+    <button class="ghost" onclick="flipAll(false)">Hide all</button>
+    <button class="ghost" onclick="shuffleCards()">Shuffle</button>
+  </div>
+
+  <div class="flash-grid" id="flashGrid">
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;QUESTION FORMULATION&lt;/span&gt;Not EDA, not cleaning, not modelling. The project is defined by the question.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is typically the first step in a data science project?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DATA CLEANING&lt;/span&gt;Acquisition → cleaning → EDA. Modelling comes much later and may not be needed at all.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which phase immediately follows data discovery / acquisition?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;HIGHLY ITERATIVE&lt;/span&gt;It often requires looping back to previous stages. It is NOT strictly linear and does NOT end when data is cleaned.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Is the DSLC linear? What is its key structural characteristic?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;REFINE THE QUESTION OR ACQUIRE NEW DATA&lt;/span&gt;Never force an answer with a more powerful model, and never skip to explanatory analysis.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">The available data cannot answer the research question. What next?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DATA CLEANING AND EDA&lt;/span&gt;Examining summary statistics and visualising a distribution to check for errors is the bridge between the two phases.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Checking summary stats + a distribution for errors bridges which two DSLC phases?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;CRUCIAL AT EVERY STAGE&lt;/span&gt;From guiding cleaning decisions to interpreting model results — not confined to question formulation.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What role does domain knowledge play across the DSLC?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;ROWS = OBSERVATIONAL UNITS · COLUMNS = VARIABLES / FEATURES&lt;/span&gt;Anticipating this rectangular structure is part of the data collection protocol.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">In a tabular layout, what do rows and columns represent?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DATA SCIENTISTS MUST HELP DESIGN IT&lt;/span&gt;Data collected without analyst input is often poorly suited for analysis — the flaw is baked in before any code runs.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Why must analysts be involved early in the data collection protocol?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;SPLIT INTO TRAINING + VALIDATION (+ TEST)&lt;/span&gt;Do this if you cannot collect additional data resembling the future data. Plan it before seeing results.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">How do you plan for evaluating predictability when no new data can be collected?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DIMENSIONALITY REDUCTION AND CLUSTERING&lt;/span&gt;Stage 5 — optional, used only when data complexity and the question warrant it.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the two techniques for uncovering intrinsic data structures.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;STAGE 5 (INTRINSIC STRUCTURE) AND STAGE 6 (MODELLING)&lt;/span&gt;Both are dictated by whether the domain question actually requires them.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which two DSLC stages are explicitly optional?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;QUALITATIVELY · QUANTITATIVELY · DOMAIN EXPERTS · NEGATIVE CONTROL&lt;/span&gt;Critical thinking, the PCS framework, expert presentation, and a control where you know there is no effect.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Four ways results are evaluated in the DSLC?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;RUN THE PIPELINE WHERE YOU KNOW THERE IS NO EFFECT&lt;/span&gt;If it still finds one, the pipeline is manufacturing results (leakage, over-tuning, target-derived features).&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is a negative control and what does it detect?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;NON-LINEAR THRESHOLD EFFECTS OR COMPLEX INTERACTIONS&lt;/span&gt;A linear model then enforces a mathematical construct that fails to capture the underlying reality.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Linear regression&rsquo;s realm-alignment pitfall?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;THEY CANNOT EXTRAPOLATE&lt;/span&gt;Tree ensembles are step-function estimators; they struggle outside the training distribution.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Tree ensembles&rsquo; characteristic pitfall?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;FITTING SPURIOUS, NON-CAUSAL CORRELATIONS&lt;/span&gt;e.g. classifying a hospital&rsquo;s watermark instead of the pathology feature on an X-ray.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Deep neural networks&rsquo; realm-alignment pitfall, with the deck&rsquo;s example?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;MIXED TYPES, MISSING VALUES, HIGH DIMENSIONALITY&lt;/span&gt;Handled effectively without requiring formal transformations — the data-realm strength of tree ensembles.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What does the tree-ensemble family handle well in the data realm?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;NORMALITY · I.I.D. SAMPLING · WELL-DEFINED HYPOTHESIS BOUNDARIES&lt;/span&gt;Plus the data-realm requirement of an unbiased sample free from latent confounding and systematic missingness.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What does statistical inference assume in the algorithmic realm?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;TRANSLATE FINDINGS INTO ACCESSIBLE LANGUAGE AND UPDATE DOMAIN KNOWLEDGE&lt;/span&gt;And present the work as an iterative cycle, not a straight line, to support reproducibility.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What are the goals of DSLC Stage 8 (communication)?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;A TIME-BASED SPLIT, NOT A RANDOM ONE&lt;/span&gt;If the model will be applied to future cases, a random split leaks future information and inflates the reported score.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">A model will score future patients. How should you split the data &mdash; and why?</div></div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section class="block" id="s4">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 4</span>
+    <h2>Interactive Quiz</h2>
+    <span class="sub">15 MCQs in DAV Quiz 1 style, including code-behaviour prediction.</span>
+  </div>
+  <div id="quizHost"></div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section class="block" id="s5">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 5</span>
+    <h2>Past-Paper Practice &amp; Exam Scenarios</h2>
+    <span class="sub">Click a question to reveal a model high-scoring answer.</span>
+  </div>
+
+  <div class="flash-tools" style="margin-bottom:14px;">
+    <button class="ghost" onclick="openAllQA(true)">Open all answers</button>
+    <button class="ghost" onclick="openAllQA(false)">Close all</button>
+  </div>
+
+  <h3>5.1 Short conceptual questions</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>List the stages of the Data Science Life Cycle in order and state which are optional.</span>
+      <span class="marks">6 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <ol>
+        <li><strong>Question formulation</strong> &mdash; with domain experts, aligned to available data. <em>Required.</em></li>
+        <li><strong>Data collection / acquisition</strong> &mdash; assess sources, involve analysts in protocol design, understand structure. <em>Required.</em></li>
+        <li><strong>Data cleaning &amp; preprocessing</strong> &mdash; format conversion, variable typing. <em>Required, and revisited repeatedly.</em></li>
+        <li><strong>Exploratory data analysis</strong> &mdash; question-and-answer visual workflow. <em>Required.</em></li>
+        <li><strong>Uncovering intrinsic data structures</strong> &mdash; dimensionality reduction, clustering. <strong><em>Optional</em></strong> &mdash; depends on data complexity and the question.</li>
+        <li><strong>Building models &amp; drawing inferences</strong> &mdash; prediction or statistical inference. <strong><em>Optional</em></strong> &mdash; strictly dictated by whether the question requires it.</li>
+        <li><strong>Evaluation of results</strong> &mdash; qualitatively via critical thinking, quantitatively via PCS, plus domain-expert presentation and negative controls. <em>Required.</em></li>
+        <li><strong>Communication &amp; updating domain knowledge</strong> &mdash; translate back to accessible language, update the field. <em>Required.</em></li>
+      </ol>
+      <p><strong>Crucially, the cycle is not linear.</strong> It is highly iterative: discovering an anomaly during EDA sends you back to cleaning; discovering the data cannot answer the question sends you back to Stage&nbsp;1 to refine the question or acquire new data. Domain knowledge is required at every stage.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Explain what is meant by &ldquo;realm alignment&rdquo; and apply it to linear regression.</span>
+      <span class="marks">6 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>Realm alignment is the audit of whether a model&rsquo;s mathematical assumptions (algorithmic realm) are actually satisfied by the recorded data (data realm) and by the phenomenon being studied (real-world realm). A model can be internally valid and still produce a non-veridical result if any link fails.</p>
+      <p><strong>Applied to linear / logistic regression:</strong></p>
+      <ul>
+        <li><em>Algorithmic realm:</em> assumes direct linearity between predictors and response, and independence of errors.</li>
+        <li><em>Data realm alignment:</em> the method is highly sensitive to outliers and to measurement noise in tabular datasets &mdash; a single mis-recorded value can dominate the fitted coefficients.</li>
+        <li><em>Real-world realm alignment:</em> it works best where physical or economic laws exhibit approximately proportional relationships &mdash; dosage versus baseline physiological response, or supply versus price elasticity.</li>
+        <li><em>Pitfall:</em> if the real world possesses non-linear threshold effects or complex interactions, a linear model <strong>enforces a mathematical construct that fails to capture the underlying reality</strong>. The fit statistics will still be computable and may look acceptable, which is what makes the failure dangerous.</li>
+      </ul>
+      <p><em>Mitigation:</em> plot residuals against fitted values to detect curvature; check influence diagnostics for outliers; compare against a non-parametric model as a stability check.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Why is it a problem when data is collected without any input from the data scientists who will analyse it?</span>
+      <span class="marks">4 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p>Because the analytical limitations become <strong>unfixable</strong> once collection is complete. Specifically:</p>
+      <ul>
+        <li><strong>Missing variables:</strong> confounders that were never recorded cannot be adjusted for afterwards. No algorithm recovers a measurement that was not taken.</li>
+        <li><strong>Wrong observational unit:</strong> if data is aggregated at the wrong level (e.g. stored per department when the question is per patient), the granularity the question needs is permanently lost.</li>
+        <li><strong>Sampling bias:</strong> a collection protocol that systematically excludes part of the population violates the data-realm assumption of an unbiased sample, undermining any inference.</li>
+        <li><strong>No predictability plan:</strong> without an analyst involved, no hold-out or future-resembling data is planned, so the &ldquo;P&rdquo; of PCS cannot be evidenced later.</li>
+      </ul>
+      <p>This is why the deck states analysts must help <em>design</em> the collection protocol: the cheapest time to fix a data problem is before the data exists.</p>
+    </div>
+  </div>
+
+  <h3>5.2 Analytical scenarios</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A hospital asks you to &ldquo;use AI to reduce readmissions&rdquo;. Six weeks in, you discover the discharge-notes field &mdash; your strongest predictor &mdash; is only filled in for patients seen by one particular ward. Walk through what the DSLC requires you to do, stage by stage.</span>
+      <span class="marks">10 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>1. Recognise this as an iteration, not a failure</h4>
+      <p>The DSLC is explicitly non-linear: hidden errors and anomalies discovered late are expected to send you back to earlier stages. The correct response is to loop, not to patch forward.</p>
+      <h4>2. Stage 3 (cleaning) &mdash; characterise the problem precisely</h4>
+      <p>The field is not missing at random; it is <strong>systematically missing</strong> conditional on ward. Quantify it: fill rate by ward, by month, by patient type. Document the finding as a judgment-call item rather than silently imputing.</p>
+      <h4>3. Stage 2 (data realm) &mdash; assess the alignment failure</h4>
+      <p>Statistical inference assumes the dataset is free from <em>systematic missingness</em>. It is not. Any model using this feature learns &ldquo;was this patient on Ward&nbsp;X&rdquo;, which is a proxy for case mix &mdash; the same structural error as the X-ray watermark example. The model would be accurate in the data realm and misleading in the real-world realm.</p>
+      <h4>4. Stage 1 &mdash; return to the question</h4>
+      <p>&ldquo;Use AI to reduce readmissions&rdquo; was never a data question. With domain experts, refine it to something answerable with the data that exists, e.g. <em>&ldquo;Which routinely-collected discharge variables, available for all wards, predict 30-day readmission well enough to prioritise follow-up calls?&rdquo;</em> Note the scope is now aligned with available data, as Stage&nbsp;1 requires.</p>
+      <h4>5. Decide between the two legitimate paths</h4>
+      <ul>
+        <li><strong>Refine the question</strong> &mdash; restrict scope to Ward&nbsp;X (a valid, smaller project, clearly labelled as such), or drop the feature and model on universally-available variables.</li>
+        <li><strong>Acquire new data</strong> &mdash; work with the hospital to make discharge notes mandatory going forward, and plan a project that starts once coverage is complete.</li>
+      </ul>
+      <p>What you must <em>not</em> do is the Quiz-1 distractor: apply a more powerful machine learning model in the hope it finds an answer anyway.</p>
+      <h4>6. Stage 7 &mdash; evidence the decision</h4>
+      <p>Run the stability check: fit with the feature (Ward&nbsp;X only), without the feature (all wards), and with the feature imputed. If the conclusion changes across these, the finding is driven by your judgment call and must be reported as unstable. Add a negative control to confirm the pipeline is not manufacturing signal.</p>
+      <h4>7. Stage 8 &mdash; communicate honestly</h4>
+      <p>Present the path as it actually happened &mdash; a dynamic, iterative cycle &mdash; including the six weeks that led to the discovery. Documenting the loop is what makes the work reproducible and is explicitly required by the communication stage.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> Two teams model the same retail dataset. Team A uses logistic regression and reports that promotion depth drives conversion linearly. Team B uses XGBoost and reports a sharp threshold at 20% discount. Both report good accuracy. Using realm alignment, explain how both can be &ldquo;right&rdquo; and how you would resolve it.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>Both models are internally valid in the algorithmic realm</h4>
+      <p>Logistic regression assumes direct linearity; within its own assumption set the fit is correct. Tree ensembles perform non-parametric recursive partitioning; within theirs, so is the threshold. Accuracy alone cannot adjudicate, because each metric is computed under the model&rsquo;s own assumptions.</p>
+      <h4>The disagreement is a real-world realm question</h4>
+      <p>The substantive question is whether consumer response to discount is <em>proportional</em> or <em>threshold-driven</em>. Domain theory favours thresholds: shoppers respond to psychological price points, and a 20% breakpoint is a plausible mechanism. That makes Team&nbsp;B&rsquo;s structure the better real-world match, and reveals Team&nbsp;A&rsquo;s characteristic pitfall &mdash; <strong>a linear model enforcing a mathematical construct on a phenomenon with threshold effects</strong>.</p>
+      <h4>But Team B has its own pitfall</h4>
+      <p>Tree ensembles are step-function estimators and <strong>cannot extrapolate</strong>. If the data contains no discounts above 40%, Team&nbsp;B&rsquo;s model must not be used to price a 60% promotion &mdash; it will flatly predict the last observed step. Team&nbsp;A&rsquo;s model <em>will</em> extrapolate, but on an assumption there is no evidence for.</p>
+      <h4>Resolution &mdash; a PCS-shaped procedure</h4>
+      <ol>
+        <li><strong>Plot it.</strong> Conversion rate against discount depth, binned. If there is a visible kink, the linear model is mis-specified &mdash; this is the Anscombe lesson applied to a modelling dispute.</li>
+        <li><strong>Stability.</strong> Fit a third family (a spline or piecewise-linear model) that can represent both shapes. If it recovers the threshold, Team&nbsp;B is corroborated by an independent algorithmic choice.</li>
+        <li><strong>Predictability.</strong> Evaluate both on a held-out <em>future</em> period, not a random split &mdash; promotions are time-structured.</li>
+        <li><strong>Domain presentation.</strong> Show the fitted curves to merchandising staff; a threshold they recognise from experience is real-world corroboration.</li>
+        <li><strong>Report the operating range.</strong> Whichever model is chosen, state explicitly the discount range over which it is trustworthy.</li>
+      </ol>
+      <p><strong>Conclusion:</strong> the disagreement is not a tie to be split but a diagnostic. It signals that the functional form is a live judgment call, and under PCS an unstable judgment call must be reported, not silently resolved in favour of whichever model the analyst prefers.</p>
+    </div>
+  </div>
+
+  <h3>5.3 Hands-on coding problem</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Coding.</strong> Given <code>admissions.csv</code> (<code>patient_id, admit_date, age, los_days, prior_admits, readmit_30d</code>), write a Spark script implementing DSLC Stages 2&ndash;4 and 7: load with an explicit schema, split for predictability, clean with a parameterised judgment call, run the cleaning/EDA integrity check, and evaluate stability across two cleaning options. Describe the expected output.</span>
+      <span class="marks">12 marks</span></div>
+    <div class="qa-a">
+      <div class="model">REFERENCE SOLUTION</div>
+      <div class="code-block">
+        <div class="code-head"><span class="lang">PySpark</span><span>DSLC stages 2, 2b, 3, 4, 7</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+
+spark = (SparkSession.builder.appName(<span class="s">"ReadmitDSLC"</span>)
+         .config(<span class="s">"spark.sql.shuffle.partitions"</span>, <span class="n">8</span>).getOrCreate())
+
+<span class="c"># ---------- STAGE 2: acquisition --------------------------------------</span>
+SCHEMA = (<span class="s">"patient_id STRING, admit_date DATE, age INT, "</span>
+          <span class="s">"los_days INT, prior_admits INT, readmit_30d INT"</span>)
+
+raw = (spark.read.format(<span class="s">"csv"</span>)
+         .option(<span class="s">"header"</span>, <span class="s">"true"</span>)
+         .schema(SCHEMA)                <span class="c"># no inferSchema: no extra job, early errors</span>
+         .load(<span class="s">"admissions.csv"</span>)
+         .cache())                      <span class="c"># reused by the stability loop</span>
+
+print(<span class="s">f"rows loaded: {raw.count()}"</span>)
+
+<span class="c"># ---------- STAGE 4: the cleaning/EDA bridge --------------------------</span>
+<span class="k">def</span> <span class="f">integrity_check</span>(df, label):
+    print(<span class="s">f"\n===== integrity check: {label} ====="</span>)
+    df.describe(<span class="s">"age"</span>, <span class="s">"los_days"</span>, <span class="s">"prior_admits"</span>).show()
+    <span class="c"># null audit for every column in ONE pass</span>
+    df.select([F.sum(F.col(c).isNull().cast(<span class="s">"int"</span>)).alias(c)
+               <span class="k">for</span> c <span class="k">in</span> df.columns]).show()
+    <span class="c"># impossible values -> cleaning action items discovered during EDA</span>
+    bad = df.filter((F.col(<span class="s">"age"</span>) &lt; <span class="n">0</span>) | (F.col(<span class="s">"age"</span>) &gt; <span class="n">120</span>) |
+                    (F.col(<span class="s">"los_days"</span>) &lt; <span class="n">0</span>))
+    print(<span class="s">f"impossible-value rows: {bad.count()}"</span>)
+    <span class="c"># class balance: a 5% positive rate makes raw accuracy meaningless</span>
+    df.groupBy(<span class="s">"readmit_30d"</span>).count().show()
+
+integrity_check(raw, <span class="s">"RAW"</span>)
+
+<span class="c"># ---------- STAGE 3: cleaning, judgment call as a parameter -----------</span>
+<span class="k">def</span> <span class="f">clean</span>(df, *, missing_age):
+    out = df.filter((F.col(<span class="s">"los_days"</span>).isNull()) | (F.col(<span class="s">"los_days"</span>) &gt;= <span class="n">0</span>))
+    out = out.filter((F.col(<span class="s">"age"</span>).isNull()) |
+                     ((F.col(<span class="s">"age"</span>) &gt;= <span class="n">0</span>) &amp; (F.col(<span class="s">"age"</span>) &lt;= <span class="n">120</span>)))
+    <span class="k">if</span> missing_age == <span class="s">"median"</span>:
+        med = out.approxQuantile(<span class="s">"age"</span>, [<span class="n">0.5</span>], <span class="n">0.0</span>)[<span class="n">0</span>]
+        out = out.fillna({<span class="s">"age"</span>: med})
+    <span class="k">elif</span> missing_age == <span class="s">"drop"</span>:
+        out = out.dropna(subset=[<span class="s">"age"</span>])
+    <span class="k">return</span> out
+
+<span class="c"># ---------- STAGE 2b: predictability plan ------------------------------</span>
+<span class="k">def</span> <span class="f">split_by_time</span>(df, cutoff=<span class="s">"2024-01-01"</span>):
+    <span class="c"># TIME split, not random: the model scores FUTURE admissions.</span>
+    <span class="k">return</span> (df.filter(F.col(<span class="s">"admit_date"</span>) &lt;  F.lit(cutoff)),
+            df.filter(F.col(<span class="s">"admit_date"</span>) &gt;= F.lit(cutoff)))
+
+<span class="c"># ---------- STAGE 7: stability across the judgment call ---------------</span>
+<span class="k">from</span> pyspark.ml.feature <span class="k">import</span> VectorAssembler
+<span class="k">from</span> pyspark.ml.classification <span class="k">import</span> LogisticRegression
+<span class="k">from</span> pyspark.ml.evaluation <span class="k">import</span> BinaryClassificationEvaluator
+<span class="k">from</span> pyspark.ml <span class="k">import</span> Pipeline
+
+ev = BinaryClassificationEvaluator(labelCol=<span class="s">"readmit_30d"</span>,
+                                   metricName=<span class="s">"areaUnderROC"</span>)
+aucs = {}
+<span class="k">for</span> option <span class="k">in</span> (<span class="s">"median"</span>, <span class="s">"drop"</span>):
+    cleaned    = clean(raw, missing_age=option)
+    train, test = split_by_time(cleaned)
+    model = Pipeline(stages=[
+        VectorAssembler(inputCols=[<span class="s">"age"</span>, <span class="s">"los_days"</span>, <span class="s">"prior_admits"</span>],
+                        outputCol=<span class="s">"features"</span>),
+        LogisticRegression(labelCol=<span class="s">"readmit_30d"</span>, maxIter=<span class="n">20</span>),
+    ]).fit(train)
+    aucs[option] = ev.evaluate(model.transform(test))
+    print(<span class="s">f"clean={option:&lt;7} train={train.count():&gt;6} "</span>
+          <span class="s">f"test={test.count():&gt;6} AUC={aucs[option]:.3f}"</span>)
+
+spread = max(aucs.values()) - min(aucs.values())
+print(<span class="s">f"\nstability spread = {spread:.3f} -&gt; "</span>
+      + (<span class="s">"STABLE"</span> <span class="k">if</span> spread &lt; <span class="n">0.05</span> <span class="k">else</span> <span class="s">"UNSTABLE, report both"</span>))
+
+spark.stop()
+</pre>
+      </div>
+      <h4>Expected output</h4>
+      <ul>
+        <li><code>rows loaded: N</code>.</li>
+        <li>A <code>describe</code> table for the three numeric columns, where a <strong>min age below 0 or max above 120</strong> is the finding that drives the cleaning rule &mdash; discovered during EDA, actioned in cleaning. That is precisely the cleaning/EDA bridge.</li>
+        <li>A single-row null audit naming which columns have missing values.</li>
+        <li><code>impossible-value rows: k</code>.</li>
+        <li>A class-balance table. If positives are ~5%, note in the write-up that accuracy is uninformative and AUC (or precision/recall) is the correct metric.</li>
+        <li>Two lines of the form <code>clean=median train=... test=... AUC=0.71</code> and <code>clean=drop ... AUC=0.69</code>.</li>
+        <li>A verdict line: <code>stability spread = 0.020 -&gt; STABLE</code>.</li>
+      </ul>
+      <h4>Marking notes / edge cases</h4>
+      <ul>
+        <li><strong>Explicit schema</strong> rather than <code>inferSchema</code> &mdash; avoids a separate inference job and surfaces type errors immediately.</li>
+        <li><strong><code>.cache()</code> before the loop</strong> &mdash; otherwise the CSV is re-read for every cleaning option.</li>
+        <li><strong>Time split, not <code>randomSplit</code></strong> &mdash; the single most-rewarded design decision here. A random split leaks future information.</li>
+        <li><strong>Null-safe filters:</strong> <code>F.col("age") &lt; 0</code> evaluates to <code>null</code> (not <code>false</code>) for null ages, so a naive filter silently drops them. The solution guards with <code>isNull() |</code> explicitly.</li>
+        <li>A solution that reports a single AUC has completed Stages&nbsp;2&ndash;6 but not Stage&nbsp;7: without the loop there is no stability evidence.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+const QUIZ = [
+  {tag:"Sequence", q:"According to the Data Science Life Cycle, what is typically the first step in a data science project?",
+   o:["Exploratory Data Analysis","Data Cleaning","Question Formulation","Modeling"], a:2,
+   e:"Question formulation, in collaboration with domain experts. The project is defined by the question; data work that precedes a question has nothing to aim at."},
+
+  {tag:"Sequence", q:"In the DSLC, the phase immediately following Data Discovery/Acquisition is typically:",
+   o:["Explanatory Data Analysis","Data Cleaning","Advanced Modeling","Formulating the initial question"], a:1,
+   e:"Acquisition &rarr; cleaning &rarr; EDA. Note the trap: <em>explanatory</em> analysis is the final communication activity, not an early stage."},
+
+  {tag:"Direct Textbook", q:"Which of the following is a key characteristic of the DSLC as described in the text?",
+   o:["It is highly iterative, often requiring data scientists to loop back to previous stages","It is a strictly linear process that never repeats","It entirely ignores the domain context in favor of algorithmic purity","It ends immediately once a dataset is cleaned"],
+   a:0,
+   e:"Iteration is the defining structural property. Hidden errors and anomalies found in EDA or modelling routinely send you back to cleaning or to the question itself."},
+
+  {tag:"Scenario", q:"During the DSLC, a data scientist discovers the available data cannot answer the original research question. What is the most appropriate next step?",
+   o:["Use a powerful machine learning model to find an answer","Refine the question or acquire new, appropriate data","Skip directly to Explanatory Data Analysis","Delete the missing values and proceed"],
+   a:1,
+   e:"Loop back to Stage 1. A more powerful model cannot extract information the data does not contain; deleting missing values changes nothing about the mismatch."},
+
+  {tag:"Relationship", q:"A data scientist examines the summary statistics of a variable and visualizes its distribution to check for errors. They are bridging which two phases of the DSLC?",
+   o:["Question Formulation and Data Acquisition","Data Cleaning and Exploratory Data Analysis","Modeling and Reporting","Data Acquisition and Modeling"],
+   a:1,
+   e:"Error-checking via summaries and distributions is where cleaning and EDA meet: you explore in order to find what needs cleaning, and you clean in order to explore reliably."},
+
+  {tag:"Purpose", q:"What role does domain knowledge play across the Data Science Life Cycle?",
+   o:["It is only useful during the Question Formulation stage","It is irrelevant; data science is purely about algorithms","It is crucial at every stage, from guiding cleaning decisions to interpreting model results","It is only used to make the final report look more professional"],
+   a:2,
+   e:"Every stage. Domain knowledge decides whether a zero is a real value or a missing one, whether a coefficient is physically plausible, and whether the question is worth asking."},
+
+  {tag:"Exception", q:"Which pair of DSLC stages is explicitly described as OPTIONAL?",
+   o:["Data cleaning and EDA","Uncovering intrinsic data structures, and modelling/inference","Question formulation and communication","Evaluation and communication"],
+   a:1,
+   e:"Stage 5 (dimensionality reduction / clustering) and Stage 6 (modelling / inference) are both described as dictated by whether the data complexity and the domain question require them. Everything else is required."},
+
+  {tag:"Direct Textbook", q:"In the data collection protocol, what does the text say about analyst involvement?",
+   o:["Analysts should only be brought in after data collection is complete, to stay objective","Data scientists must help design collection protocols; data collected without their input is often poorly suited for analysis","Analysts should collect all data personally","Involving analysts early biases the sample"],
+   a:1,
+   e:"The flaw is baked in before any code is written: missing confounders, the wrong observational unit and sampling bias are all unfixable after collection."},
+
+  {tag:"Terminology", q:"In an anticipated tabular (rectangular) layout, rows and columns correspond to:",
+   o:["Variables and observational units respectively","Observational units and variables/features respectively","Records and files respectively","Features and labels respectively"],
+   a:1,
+   e:"Rows = observational units, columns = variables/features. This is the same structure that &ldquo;tidy data&rdquo; formalises in Chapter 4."},
+
+  {tag:"Purpose", q:"You can collect additional data resembling the future data your results will be applied to. According to the plan for evaluating predictability, you should:",
+   o:["Collect it now, or make a concrete plan to collect it later","Ignore it and rely on cross-validation instead","Merge it with the training data immediately to improve accuracy","Wait until after modelling to decide"],
+   a:0,
+   e:"Future-resembling data is the strongest predictability evidence. Only if it cannot be collected do you fall back to splitting existing data into training/validation (and test) sets. Merging the new data straight into training destroys the hold-out."},
+
+  {tag:"Architecture", q:"Which model family&rsquo;s stated pitfall is that it is a step-function estimator that struggles to extrapolate beyond the training distribution?",
+   o:["Linear regression","Tree-based ensembles such as Random Forests and XGBoost","Deep neural networks","Statistical hypothesis testing"],
+   a:1,
+   e:"Tree ensembles partition feature space into regions and predict a constant within each, so outside the observed range they simply repeat the last step. Linear models extrapolate freely &mdash; on an assumption that may be unjustified."},
+
+  {tag:"Scenario", q:"A CNN achieves excellent accuracy detecting pathology on X-rays, but is later found to be keying on the imaging hospital&rsquo;s watermark. This illustrates:",
+   o:["A computability failure","Deep networks fitting non-causal spurious correlations present in the data realm","A stability failure caused by a random seed","An error in the loss function"],
+   a:1,
+   e:"The model is accurate in the data realm and useless in the real-world realm &mdash; the canonical realm-alignment failure for deep networks."},
+
+  {tag:"Direct Textbook", q:"Which of the following is NOT one of the four ways the DSLC describes evaluating results?",
+   o:["Qualitatively, using critical thinking","Quantitatively, using the PCS framework","Presenting to domain experts and using a negative control","Maximising accuracy on the training set"],
+   a:3,
+   e:"Training-set accuracy is exactly what predictability is designed to replace. Note the NOT/EXCEPT construction, used in both Quiz 2 papers."},
+
+  {tag:"Code Output", q:"A model will be used to score <em>future</em> admissions. Which split does the predictability requirement imply?",
+   o:["df.randomSplit([0.8, 0.2]) with a fixed seed","A time-based split: train on admissions before a cutoff date, test on those after","An 80/20 split stratified on the label only","No split; evaluate on all the data to use every row"],
+   a:1,
+   e:"A random split lets rows from the future appear in training, leaking information and inflating the reported score. The test set must resemble the data the model will actually meet."},
+
+  {tag:"Code Output", q:"In PySpark, what does <code>df.filter(F.col(\"age\") &lt; 0)</code> do to rows where <code>age</code> is NULL?",
+   o:["Keeps them, because NULL is treated as 0","Excludes them, because the comparison evaluates to NULL rather than true","Throws a NullPointerException","Converts them to 0 automatically"],
+   a:1,
+   e:"SQL three-valued logic: <code>NULL &lt; 0</code> is NULL, not true, so those rows are silently excluded. When auditing data quality this hides exactly the rows you are looking for &mdash; guard with <code>isNull() |</code> explicitly."},
+];
+</script>
+<footer>
+  <p><strong>DS-3001 Data Analysis and Visualization</strong> &middot; generated study guide &middot; Module 02 · Week 2 · Veridical Data Science Ch.1–2</p>
+  <p>Built from the local syllabus, lecture decks, set texts and past quiz/mid papers in this folder.
+     Always verify against your own course material before the exam.</p>
+  <p><a href="DAV_00_Index.html">&larr; Back to study hub</a></p>
+</footer>
+</div>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr; TOP</button>
+
+<script>
+/* ============ COLLAPSIBLE ANSWER KEYS ============ */
+function toggleQA(el){ el.parentElement.classList.toggle('open'); }
+function openAllQA(open){
+  document.querySelectorAll('.qa').forEach(function(q){ q.classList.toggle('open', open); });
+}
+
+/* ============ FLASHCARDS ============ */
+function flipCard(el){
+  var flipped = el.classList.toggle('flipped');
+  el.querySelector('.face').innerHTML = flipped ? el.dataset.back : el.dataset.front;
+  el.querySelector('.flip-hint').textContent = flipped ? 'BACK' : 'FRONT';
+}
+function flipAll(open){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    var isFlipped = c.classList.contains('flipped');
+    if(isFlipped !== open) flipCard(c);
+  });
+}
+function shuffleCards(){
+  var grid = document.getElementById('flashGrid');
+  if(!grid) return;
+  var kids = Array.prototype.slice.call(grid.children);
+  for(var i=kids.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = kids[i]; kids[i] = kids[j]; kids[j] = t;
+  }
+  kids.forEach(function(k){ grid.appendChild(k); });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    c.dataset.front = c.querySelector('.face').innerHTML;
+    c.querySelector('.flip-hint').textContent = 'FRONT';
+  });
+});
+
+/* ============ QUIZ ENGINE ============ */
+/* QUIZ is defined per page: [{q, o:[...], a:index, e:"explanation", tag:"category"}] */
+var qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:[] };
+
+function qStart(shuffleIt){
+  /* Always randomise OPTION order so position carries no signal,
+     even when the question order itself is kept. */
+  var pool = QUIZ.map(randomiseOptions);
+  if(shuffleIt) shuffleArr(pool);
+  qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:pool };
+  qRender();
+}
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function randomiseOptions(q){
+  var idx = q.o.map(function(_,i){ return i; });
+  shuffleArr(idx);
+  return {
+    q: q.q,
+    tag: q.tag,
+    e: q.e,
+    o: idx.map(function(i){ return q.o[i]; }),
+    a: idx.indexOf(q.a)
+  };
+}
+function qRender(){
+  var host = document.getElementById('quizHost');
+  if(!host) return;
+  if(qState.i >= qState.pool.length){ qResults(); return; }
+  var q = qState.pool[qState.i];
+  var total = qState.pool.length;
+  var pct = Math.round((qState.i/total)*100);
+
+  var opts = q.o.map(function(opt,i){
+    var cls = 'option';
+    if(qState.submitted){
+      cls += ' disabled';
+      if(i===q.a) cls += ' correct';
+      else if(i===qState.picked) cls += ' incorrect';
+    }
+    return '<div class="'+cls+'" onclick="qPick('+i+')">'+
+           '<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+opt+'</span></div>';
+  }).join('');
+
+  var fb = '';
+  if(qState.submitted){
+    var ok = qState.picked===q.a;
+    fb = '<div class="feedback '+(ok?'correct':'incorrect')+'">'+
+         '<span class="verdict">'+(ok?'Correct.':'Not quite — answer is '+String.fromCharCode(65+q.a)+'.')+'</span>'+
+         q.e+'</div>';
+  }
+
+  host.innerHTML =
+    '<div class="quiz-bar">'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%;"></div></div>'+
+      '<span class="q-counter">Q '+(qState.i+1)+' / '+total+' &nbsp;&middot;&nbsp; SCORE '+qState.score+'/'+qState.answered+'</span>'+
+    '</div>'+
+    '<div style="margin-bottom:12px;"><span class="badge t">'+(q.tag||'Concept')+'</span></div>'+
+    '<div class="q-card">'+
+      '<div class="q-text"><span class="qn">'+(qState.i+1)+'.</span>'+q.q+'</div>'+
+      '<div class="options">'+opts+'</div>'+
+      fb+
+      '<div style="display:flex;justify-content:flex-end;margin-top:20px;gap:10px;">'+
+        '<button class="primary" id="qBtn" onclick="'+(qState.submitted?'qNext()':'qSubmit()')+'" '+
+          (qState.picked===null?'disabled':'')+'>'+
+          (qState.submitted ? (qState.i+1<total?'Next question':'See results') : 'Submit answer')+
+        '</button>'+
+      '</div>'+
+    '</div>';
+}
+function qPick(i){ if(qState.submitted) return; qState.picked = i; qRender(); }
+function qSubmit(){
+  if(qState.picked===null || qState.submitted) return;
+  qState.submitted = true;
+  qState.answered++;
+  if(qState.picked === qState.pool[qState.i].a) qState.score++;
+  qRender();
+}
+function qNext(){ qState.i++; qState.picked=null; qState.submitted=false; qRender(); }
+function qResults(){
+  var host = document.getElementById('quizHost');
+  var total = qState.answered;
+  var pct = total ? Math.round((qState.score/total)*100) : 0;
+  var verdict = pct>=85 ? 'Exam-ready on this module. Move to the past-paper section below.'
+              : pct>=60 ? 'Solid base — re-read the flashcards for the items you missed, then retake.'
+              : 'Go back to Section 1 and re-read the core notes before retaking this quiz.';
+  host.innerHTML =
+    '<div class="score-block">'+
+      '<div class="score-circle" style="--pct:'+pct+';"><div class="inner">'+
+        '<span class="pct">'+pct+'%</span><span class="lbl">SCORE</span></div></div>'+
+      '<div class="score-meta"><p><strong>'+qState.score+' / '+total+'</strong> correct</p><p>'+verdict+'</p></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+      '<button class="primary" onclick="qStart(true)">Retake (shuffled)</button>'+
+      '<button class="ghost" onclick="qStart(false)">Retake in order</button>'+
+    '</div>';
+}
+
+/* ============ BACK TO TOP ============ */
+window.addEventListener('scroll', function(){
+  document.getElementById('totop').classList.toggle('show', window.scrollY > 600);
+});
+
+/* ============ INIT ============ */
+if (typeof QUIZ !== 'undefined') qStart(false);
+</script>
+</body>
+</html>

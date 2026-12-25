@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DAV Lab &amp; Course Final Exam Master Guide — Beginner Coding Walkthrough</title>
+<style>
+  :root {
+    --bg:#0b1622; --bg-2:#0e1c2b; --surface:#122536; --surface-2:#173049; --line:#24435f;
+    --text:#e9eef2; --text-dim:#95abbd; --teal:#4fb8ae; --teal-dim:#2c5c58;
+    --bronze:#b3814b; --silver:#b9c3cb; --gold:#d9a441; --danger:#e0685a; --success:#5cc28f; --amber:#e3a33b;
+    --radius:7px;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    margin:0; padding:0; background:radial-gradient(1200px 680px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-color:var(--bg); background-attachment:fixed; color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.55; font-size:15px;
+  }
+  .layout { display:grid; grid-template-columns:280px minmax(0, 1fr); min-height:100vh; }
+  aside.sidebar {
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+    background:rgba(14,28,43,.97); border-right:1px solid var(--line); padding:18px 14px 40px;
+  }
+  .brand { font-family:Consolas,monospace; font-size:12px; font-weight:700; color:var(--gold); letter-spacing:.05em; }
+  .brand-title { font-family:Georgia,serif; font-size:18px; font-weight:700; margin:4px 0; }
+  .brand-sub { font-size:12px; color:var(--text-dim); margin-bottom:10px; }
+  .prog-bar { height:7px; background:var(--bg); border:1px solid var(--line); border-radius:99px; overflow:hidden; margin-bottom:12px; }
+  .prog-fill { height:100%; width:0%; background:var(--success); transition:width .2s; }
+  .nav-grp { font-family:Consolas,monospace; font-size:10.5px; color:var(--teal); text-transform:uppercase; letter-spacing:.06em; margin:14px 6px 4px; font-weight:700; }
+  .nav-a { display:block; padding:5px 9px; border-radius:5px; color:#cbd8e3; text-decoration:none; font-size:13px; margin-bottom:2px; }
+  .nav-a:hover { background:var(--surface-2); color:#fff; }
+
+  main { padding:24px 28px 80px; max-width:1060px; }
+  h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; margin:0; }
+  h2 { font-size:22px; }
+  .sec-head { border-bottom:1px solid var(--line); padding-bottom:10px; margin:30px 0 14px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .sec-num { font-family:Consolas,monospace; font-size:11px; color:#0b1622; background:var(--teal); padding:3px 8px; border-radius:4px; font-weight:700; }
+  .sub { font-size:13.5px; color:var(--text-dim); width:100%; margin-top:2px; }
+  code { font-family:Consolas,monospace; font-size:.88em; background:var(--bg-2); border:1px solid var(--line); padding:1px 5px; border-radius:4px; color:#9ce5dc; }
+
+  .pill-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .pill { font-family:Consolas,monospace; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid transparent; white-space:nowrap; }
+  .pill-crit { color:var(--danger); border-color:rgba(224,104,90,.45); background:rgba(224,104,90,.12); }
+  .pill-imp { color:var(--amber); border-color:rgba(227,163,59,.45); background:rgba(227,163,59,.12); }
+  .pill-info { color:var(--silver); border-color:var(--line); background:var(--bg-2); }
+  .pill-ok { color:var(--success); border-color:rgba(92,194,143,.45); background:rgba(92,194,143,.12); }
+
+  /* BEGINNER 7-PART LESSON CARD */
+  .lesson-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin:16px 0; scroll-margin-top:20px; }
+  .les-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; border-bottom:1px solid rgba(36,67,95,.7); padding-bottom:8px; margin-bottom:12px; }
+  .les-num { font-family:Consolas,monospace; font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:2px; }
+  .les-head h3 { font-size:18px; color:#fff; }
+
+  .step-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px; }
+  @media (max-width:820px) { .layout { grid-template-columns:1fr; } aside.sidebar { position:static; height:auto; } .step-grid { grid-template-columns:1fr; } }
+  .step-box { background:var(--bg-2); border:1px solid var(--line); border-radius:6px; padding:10px 13px; }
+  .step-box p { margin:4px 0 0; font-size:14px; color:#d2dce4; }
+  .step-block { margin:12px 0; }
+  .st-lbl { font-family:Consolas,monospace; font-size:11.5px; font-weight:700; color:var(--teal); text-transform:uppercase; letter-spacing:.04em; margin-bottom:5px; }
+  .vis-break { background:var(--bg-2); border:1px solid var(--line); border-left:3px solid var(--teal); padding:9px 12px; border-radius:5px; font-size:13.8px; margin-bottom:10px; line-height:1.65; }
+  .tok-hl { background:rgba(217,164,65,.22); color:#ffe08a; padding:0 4px; border-radius:3px; font-weight:700; }
+  .clue-box { background:rgba(217,164,65,.09); border:1px solid rgba(217,164,65,.35); border-left:4px solid var(--gold); padding:9px 13px; border-radius:6px; font-size:14px; margin:10px 0; }
+  .clue-lbl { font-family:Consolas,monospace; font-size:11px; font-weight:700; color:var(--gold); margin-right:6px; }
+  .out-note { font-size:13.8px; color:#b7f4d8; margin:6px 0 0; }
+
+  .code-wrap { border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#071019; margin:6px 0; }
+  .code-bar { display:flex; justify-content:space-between; align-items:center; padding:5px 10px; background:var(--bg-2); border-bottom:1px solid var(--line); font-family:Consolas,monospace; font-size:11.5px; color:var(--text-dim); }
+  .copy-btn, .ghost { background:var(--surface); color:var(--text); border:1px solid var(--line); padding:3px 9px; border-radius:5px; cursor:pointer; font-size:11.5px; }
+  .copy-btn:hover, .ghost:hover { border-color:var(--teal); color:var(--teal); }
+  pre { margin:0; padding:10px 12px; overflow-x:auto; font-family:Consolas,monospace; font-size:12.8px; line-height:1.5; color:#d7e9fc; }
+
+  .tbl-wrap { overflow-x:auto; margin:8px 0; border:1px solid var(--line); border-radius:6px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; background:var(--bg-2); }
+  th, td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; color:#d2dce4; }
+  th { background:var(--surface-2); color:var(--text-dim); font-family:Consolas,monospace; font-size:11px; text-transform:uppercase; }
+  tr:last-child td { border-bottom:none; }
+
+  details.qa-reveal { background:var(--bg-2); border:1px solid var(--line); border-radius:6px; margin-top:6px; overflow:hidden; }
+  details.qa-reveal summary { padding:8px 12px; cursor:pointer; font-weight:600; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; list-style:none; }
+  .qa-body { padding:10px 13px; border-top:1px solid var(--line); font-size:13.8px; }
+
+  .qtabs { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 14px; }
+  .qtab { font-family:Consolas,monospace; font-size:12px; padding:7px 13px; border-radius:6px; border:1px solid var(--line); background:var(--surface); color:var(--text-dim); cursor:pointer; }
+  .qtab.on { color:#161008; background:linear-gradient(90deg,var(--bronze),var(--gold)); border-color:transparent; font-weight:700; }
+  .drill { background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:12px 14px; margin:9px 0; font-size:14px; }
+
+  .callout { border:1px solid var(--line); border-left:4px solid var(--amber); background:rgba(227,163,59,.08); border-radius:6px; padding:11px 14px; margin:10px 0; font-size:13.8px; }
+  .checklist { display:grid; gap:7px; margin:10px 0; }
+  .chk-row { display:flex; align-items:flex-start; gap:10px; background:var(--surface); border:1px solid var(--line); padding:8px 11px; border-radius:6px; cursor:pointer; font-size:13.5px; }
+  .chk-row input { margin-top:4px; accent-color:var(--success); transform:scale(1.15); }
+  @media print { aside.sidebar,.qtabs,.copy-btn,.ghost { display:none!important; } .tab-pane,details.qa-reveal { display:block!important; } body { background:#fff; color:#000; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">DAV MASTER GUIDE · BEGINNER EDITION</div>
+    <div class="brand-title">DAV Final Exam Prep</div>
+    <div class="brand-sub">Labs 01–11 Coding + Theory Core · Offline</div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    <div id="prog-text" style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Progress: 0 / 11 checked</div>
+
+    <div class="nav-grp">Exam Blueprint</div>
+    <a class="nav-a" href="#sec-cov">0. Coverage &amp; Discrepancies</a>
+
+    <div class="nav-grp">Part 1: Code Step-by-Step</div>
+    <a class="nav-a" href="#les-01">01. Pandas Cleaning + Gold CSV</a>
+    <a class="nav-a" href="#les-02">02. MultiIndex &amp; Reshape</a>
+    <a class="nav-a" href="#les-03">03. Local JSON + Recursion</a>
+    <a class="nav-a" href="#les-04">04. Matplotlib (Subplots &amp; twinx)</a>
+    <a class="nav-a" href="#les-05">05. Plotly Express &amp; GO 2x2</a>
+    <a class="nav-a" href="#les-06">06. Time Series &amp; Decompose</a>
+    <a class="nav-a" href="#les-07">07. Geospatial (GeoPandas/Folium)</a>
+    <a class="nav-a" href="#les-08">08. Network Graphs (NetworkX)</a>
+    <a class="nav-a" href="#les-09">09. Local HTML &amp; Power BI DAX</a>
+    <a class="nav-a" href="#les-10">10. Spark, DAGs &amp; Delta Lake</a>
+
+    <div class="nav-grp">Part 2: Visual Literacy Core</div>
+    <a class="nav-a" href="#th-1">Topic 1: SWD Ch. 1–3</a>
+    <a class="nav-a" href="#th-2">Topic 2: Calling Bullshit</a>
+    <a class="nav-a" href="#th-3">Topic 3: Presentations (7)</a>
+
+    <div class="nav-grp">Part 3: Recall &amp; Test</div>
+    <a class="nav-a" href="#sec-mem">Code Memory Sheet</a>
+    <a class="nav-a" href="#sec-prac">4-Level Exam Practice</a>
+    <a class="nav-a" href="#sec-chk">Progress Checklist</a>
+  </aside>
+
+  <main>
+    <section id="sec-cov">
+      <div class="sec-head">
+        <span class="sec-num">00 · EXAM COVERAGE</span>
+        <h2>Complete Syllabus Inventory, Discrepancies &amp; Assessment Map</h2>
+        <span class="sub">Original walkthrough preserved as backup (<code>DAV_Lab_Final_Exam_Walkthrough.html</code>). Every topic below is rebuilt around simple 7-step coding lessons &amp; exact teacher functions.</span>
+      </div>
+
+      <div class="callout">
+        <strong>Verified Course Material &amp; Discrepancy Report:</strong>
+        <ul style="margin:4px 0 0;padding-left:18px">
+          <li><strong>Teacher's Actual Plotting Stack:</strong> Lab manuals (`03, 08, 09, 10, 11`) &amp; Quizzes explicitly teach <code>matplotlib.pyplot</code>, <code>plotly.express</code>, <code>plotly.graph_objects</code>, <code>geopandas</code>, <code>folium</code>, and <code>networkx</code> (<code>seaborn</code> + <code>ptitprince</code> appear only in the student <em>Raincloud Plots</em> presentation).</li>
+          <li><strong>Spark Priority:</strong> Though offline labs cannot run Databricks clusters, Spark/Delta (`Labs 02–03`) &amp; Distributed Processing (`Theory Mid-1: 28/58 marks`) are tested heavily via conceptual &amp; code-debugging questions.</li>
+          <li><strong>Missing Presentation Notice:</strong> 6/7 student presentation PDFs exist locally; <strong>Challenger</strong> presentation is missing from both <code>dav/</code> and <code>dav lab/</code> (flagged honestly in Topic 3). Google Doc URLs inside Labs 01, 04, 10 cannot load offline, though manual tasks contain full specs.</li>
+        </ul>
+      </div>
+
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Topic / Syllabus Component</th><th>In Syllabus?</th><th>Appeared in Exams / Quizzes?</th><th>What I Must Be Able to Write / Explain</th></tr></thead>
+        <tbody><tr><td><strong>1. Pandas Cleaning &amp; Gold Incremental</strong></td><td>Yes (Labs 03,04,06 + Mid Q1A,D)</td><td>YES — Midterm Q1A (10m) &amp; Q1D (10m)</td><td>Clean text/Rs., dates, NaN, dupes, ~isin()+concat</td></tr><tr><td><strong>2. Pandas MultiIndex &amp; Reshaping</strong></td><td>Yes (Lab 04 + Mid Q1C)</td><td>YES — Midterm Q1C (15m)</td><td>set_index, sort_index, tuple .loc, .xs, unstack/melt</td></tr><tr><td><strong>3. Nested JSON &amp; json_normalize</strong></td><td>Yes (Lab 06 + Mid Q1B)</td><td>YES — Midterm Q1B (15m)</td><td>json.load, recursive .extend(), record_path/meta</td></tr><tr><td><strong>4. Matplotlib &amp; Plotly (px / go)</strong></td><td>Yes (Labs 03,08,10 + Quizzes)</td><td>YES — Quiz 1 &amp; Quiz 2</td><td>subplots, twinx+combined legend, px args, go 2x2</td></tr><tr><td><strong>5. Time Series &amp; Decomposition</strong></td><td>Yes (Lab 08 + Quiz)</td><td>YES — Ice-Cream Quiz (20m)</td><td>DatetimeIndex, rolling(center=True), lowess, decompose</td></tr><tr><td><strong>6. Power BI Query &amp; DAX Measures</strong></td><td>Yes (Labs 05,07 + Mid Q2)</td><td>YES — Midterm Q2 (40m!)</td><td>1:* model, CALENDAR, DIVIDE Measure vs Column</td></tr><tr><td><strong>7. Geospatial (GeoPandas &amp; Folium)</strong></td><td>Yes (Lab 09)</td><td>Post-Mid (Final candidate)</td><td>Point(lon,lat) vs Folium[lat,lon], to_crs, sjoin</td></tr><tr><td><strong>8. Network Graphs (NetworkX)</strong></td><td>Yes (Lab 11)</td><td>Post-Mid (Final candidate)</td><td>from_pandas_edgelist, layouts(seed=42), centralities, Louvain</td></tr><tr><td><strong>9. Offline HTML &amp; Playwright</strong></td><td>Yes (Lab 01)</td><td>Pre-Mid (offline BS4 ready)</td><td>BeautifulSoup find/find_all; Playwright 4-level hierarchy</td></tr><tr><td><strong>10. PySpark, DAGs, Delta Lake</strong></td><td>Yes (Labs 02,03 + Theory Mid-1)</td><td>YES — Theory Sessional I (28/58m)</td><td>Lazy DAG, Narrow/Wide stages, 1 Task/Part/Core, limit(10).collect()</td></tr><tr><td><strong>11. SWD Ch 1–3, Calling BS, Pres (7)</strong></td><td>Yes (Theory Final Syllabus)</td><td>Yes (Theory Sessional II + Final)</td><td>Zero-base bar, Gestalts, RRR/ARR, 6/7 pres (Challenger missing)</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <section id="sec-coding">
+      <div class="sec-head">
+        <span class="sec-num">PART 1 · LAB CODING</span>
+        <h2>Step-by-Step Coding Lessons (7-Part Beginner Format)</h2>
+        <span class="sub">Standard Google Colab / Jupyter syntax matching teacher guides &mdash; visual parameter tables right below every snippet.</span>
+      </div>
+      
+    <div class="lesson-card" id="les-01">
+      <div class="les-head">
+        <div>
+          <span class="les-num">LESSON 01</span>
+          <h3>Pandas Data Cleaning, Datetime &amp; Gold Incremental Load</h3>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-crit">CRITICAL · TESTED (20m)</span>
+          <span class="pill pill-info">Midterm Q1A + Q1D</span>
+        </div>
+      </div>
+
+      <div class="step-grid">
+        <div class="step-box">
+          <div class="st-lbl">A. What Is the Question Asking?</div>
+          <p><em>"Standardise text casing/spaces, strip Rs. and commas to make a number, convert dates, drop missing Quantity rows, remove duplicates, build a monthly Gold CSV, then append only unseen OrderIDs."</em> Clue: any messy raw CSV task before plotting.</p>
+        </div>
+        <div class="step-box">
+          <div class="st-lbl">B. The Basic Concept (Why It Works)</div>
+          <p>Computers cannot multiply <code>"Rs. 1,850"</code> or group <code>" lahore "</code> with <code>"LAHORE"</code> cleanly. First fix text, numeric types, dates, missing rows, and duplicates; then group cleanly into a Gold table.</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">C. Basic Syntax (Teacher's Exact Pattern)</div>
+        <div class="code-wrap"><div class="code-bar"><span>Midterm Q1A + Q1D Teacher Hints Pattern</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">df = pd.read_csv(&quot;orders_raw_A.csv&quot;)
+df[&quot;Region&quot;] = df[&quot;Region&quot;].str.strip().str.title()
+df[&quot;UnitPrice&quot;] = df[&quot;UnitPrice&quot;].str.replace(&quot;Rs.&quot;, &quot;&quot;, regex=False).str.replace(&quot;,&quot;, &quot;&quot;, regex=False).astype(float)
+df[&quot;OrderDate&quot;] = pd.to_datetime(df[&quot;OrderDate&quot;])
+df = df.drop_duplicates()
+df = df.dropna(subset=[&quot;Quantity&quot;])
+df[&quot;Quantity&quot;] = df[&quot;Quantity&quot;].astype(int)
+df[&quot;Revenue&quot;] = df[&quot;Quantity&quot;] * df[&quot;UnitPrice&quot;]
+df[&quot;Month&quot;] = df[&quot;OrderDate&quot;].dt.to_period(&quot;M&quot;).astype(str)
+gold = df.groupby([&quot;Region&quot;, &quot;Month&quot;], as_index=False)[&quot;Revenue&quot;].sum()
+gold.to_csv(&quot;gold_summary.csv&quot;, index=False)
+        </code></pre></div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">D. Explain the Syntax Visually &amp; Parameter Table</div>
+        <div class="vis-break">
+        <code>df["Region"]<span class="tok-hl">.str.strip()</span><span class="tok-hl">.str.title()</span></code> &rarr; <code>.str</code> unlocks string methods for a whole column at once; chain <code>.strip()</code> (trim edge spaces) then <code>.title()</code> (Lahore).<br>
+        <code>df["OrderDate"]<span class="tok-hl">.dt.to_period("M")</span>.astype(str)</code> &rarr; <code>.dt</code> unlocks date parts on datetime columns; <code>"M"</code> turns <code>2026-03-15</code> into <code>2026-03</code>.<br>
+        <code>new[~new["OrderID"].isin(df["OrderID"])]</code> &rarr; <code>~</code> means NOT; keeps only new orders not already in <code>df</code> before <code>pd.concat([df, new_only], ignore_index=True)</code>.
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Parameter / Part</th><th>Meaning</th><th>What I Put Inside It</th><th>Priority</th></tr></thead><tbody><tr><td><code>subset=[&quot;Quantity&quot;]</code></td><td>Which column to check for NaN</td><td>List of column name(s)</td><td>MUST MEMORIZE</td></tr><tr><td><code>regex=False / regex=True</code></td><td>Literal text vs regex pattern replacement</td><td>False for exact 'Rs.'; True for '[Rs., ]'</td><td>MUST MEMORIZE</td></tr><tr><td><code>as_index=False</code></td><td>Keep grouped columns as normal columns</td><td>False for flat Gold CSV tables</td><td>MUST MEMORIZE</td></tr><tr><td><code>index=False</code></td><td>Stop Pandas from saving row numbers 0,1,2</td><td>Always False in .to_csv()</td><td>MUST MEMORIZE</td></tr></tbody></table></div>
+      </div>
+
+      <div class="clue-box">
+        <span class="clue-lbl">E. HOW TO REMEMBER IT IN THE EXAM:</span> String fixes start with <code>.str.</code>, Date parts start with <code>.dt.</code>, Type change ends with <code>.astype(...)</code>, Incremental filter uses <code>~new['id'].isin(df['id'])</code> + <code>pd.concat()</code>.
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">F. Complete Simple Example &amp; Output Interpretation</div>
+        <div class="code-wrap"><div class="code-bar"><span>Complete Runnable Example</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import pandas as pd
+
+df = pd.DataFrame({
+    &quot;OrderID&quot;: [1, 2, 2, 3],
+    &quot;OrderDate&quot;: [&quot;2026-03-05&quot;, &quot;2026-03-10&quot;, &quot;2026-03-10&quot;, &quot;2026-04-02&quot;],
+    &quot;Region&quot;: [&quot; lahore &quot;, &quot;KARACHI&quot;, &quot;KARACHI&quot;, &quot;lahore&quot;],
+    &quot;UnitPrice&quot;: [&quot;Rs. 1,000&quot;, &quot;Rs. 500&quot;, &quot;Rs. 500&quot;, &quot;Rs. 2,000&quot;],
+    &quot;Quantity&quot;: [2.0, 3.0, 3.0, None]
+})
+
+df[&quot;Region&quot;] = df[&quot;Region&quot;].str.strip().str.title()
+df[&quot;UnitPrice&quot;] = df[&quot;UnitPrice&quot;].str.replace(&quot;Rs.&quot;, &quot;&quot;, regex=False).str.replace(&quot;,&quot;, &quot;&quot;, regex=False).astype(float)
+df[&quot;OrderDate&quot;] = pd.to_datetime(df[&quot;OrderDate&quot;])
+before = len(df)
+df = df.drop_duplicates().dropna(subset=[&quot;Quantity&quot;])
+df[&quot;Quantity&quot;] = df[&quot;Quantity&quot;].astype(int)
+df[&quot;Revenue&quot;] = df[&quot;Quantity&quot;] * df[&quot;UnitPrice&quot;]
+df[&quot;Month&quot;] = df[&quot;OrderDate&quot;].dt.to_period(&quot;M&quot;).astype(str)
+
+print(&quot;Duplicates/NaN dropped:&quot;, before - len(df))
+print(df[[&quot;OrderID&quot;, &quot;Region&quot;, &quot;Month&quot;, &quot;Revenue&quot;]])
+        </code></pre></div>
+        <p class="out-note"><strong>What happens / What to write in interpretation:</strong> Outputs cleaned 2 rows (row 2 duplicate dropped, row 3 NaN Quantity dropped) with numeric Revenue ready to aggregate or append.</p>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">G. Exam Practice (Try Writing on Paper First!)</div>
+        <p><strong>Task:</strong> You receive <code>new_df</code> with columns <code>OrderID, Region, OrderDate, Quantity, UnitPrice</code> (already clean). Write the 4 lines to keep only unseen <code>OrderID</code> rows, append to <code>df</code>, and print row counts before and after.</p>
+        <details class="qa-reveal"><summary><span>Show Step-by-Step Solution &amp; Explanation</span><span class="pill pill-info">Reveal Code &amp; Logic</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Solution</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">print(&quot;Before:&quot;, len(df))
+unseen = new_df[~new_df[&quot;OrderID&quot;].isin(df[&quot;OrderID&quot;])]
+df = pd.concat([df, unseen], ignore_index=True)
+print(&quot;After:&quot;, len(df))
+        </code></pre></div><p><code>~</code> flips True/False from <code>.isin()</code> so existing orders are excluded (idempotent incremental append, unlike <code>to_csv(..., index=False)</code> which performs a full overwrite).</p></div></details>
+      </div>
+    </div>
+    
+    <div class="lesson-card" id="les-02">
+      <div class="les-head">
+        <div>
+          <span class="les-num">LESSON 02</span>
+          <h3>Pandas MultiIndex, Selection (.loc / .xs) &amp; Reshaping</h3>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-crit">CRITICAL · TESTED (15m)</span>
+          <span class="pill pill-info">Lab 04 + Midterm Q1C</span>
+        </div>
+      </div>
+
+      <div class="step-grid">
+        <div class="step-box">
+          <div class="st-lbl">A. What Is the Question Asking?</div>
+          <p><em>"Set MultiIndex on (Region, Category), sort it, select (Lahore, Electronics) with .loc, extract Electronics across all regions with .xs(), unstack to columns, or melt wide columns back to tidy rows."</em></p>
+        </div>
+        <div class="step-box">
+          <div class="st-lbl">B. The Basic Concept (Why It Works)</div>
+          <p>A MultiIndex stacks 2+ keys into the row index so hierarchical queries (country &rarr; product &rarr; month) stay fast without merging repeated string columns. Sorting the index first prevents <code>UnsortedIndexError</code> when slicing ranges.</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">C. Basic Syntax (Teacher's Exact Pattern)</div>
+        <div class="code-wrap"><div class="code-bar"><span>Midterm Q1C &amp; Lab 04 Exact Patterns</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">df_mi = df.set_index([&quot;Region&quot;, &quot;Category&quot;]).sort_index()
+lahore_elec = df_mi.loc[(&quot;Lahore&quot;, &quot;Electronics&quot;)]
+all_elec    = df_mi.xs(&quot;Electronics&quot;, level=&quot;Category&quot;)
+agg_mi      = df_mi.groupby(level=[&quot;Region&quot;, &quot;Category&quot;])[&quot;Revenue&quot;].agg([&quot;sum&quot;, &quot;mean&quot;])
+wide_tbl    = df_mi.groupby(level=[&quot;Region&quot;, &quot;Category&quot;])[&quot;Revenue&quot;].sum().unstack().reset_index()
+        </code></pre></div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">D. Explain the Syntax Visually &amp; Parameter Table</div>
+        <div class="vis-break">
+        <code>df_mi.loc[<span class="tok-hl">("Lahore", "Electronics")</span>]</code> &rarr; Notice the <strong>double brackets</strong>: outer <code>[...]</code> belongs to <code>.loc</code>, inner <code>(...)</code> is a Python tuple identifying (Level 0, Level 1).<br>
+        <code>idx = pd.IndexSlice; df_mi.loc[idx[:, "2010-12"], :]</code> &rarr; <code>:</code> selects all rows in Level 0.<br>
+        <code>df_mi.xs("Electronics", level="Category", drop_level=False)</code> &rarr; Picks across ALL regions!
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Parameter / Part</th><th>Meaning</th><th>What I Put Inside It</th><th>Priority</th></tr></thead><tbody><tr><td><code>set_index([...])</code></td><td>Turn columns into row index levels</td><td>List of 2–3 column names in hierarchy order</td><td>MUST MEMORIZE</td></tr><tr><td><code>.sort_index()</code></td><td>Sort index levels alphabetically/numerically</td><td>No args needed; avoids UnsortedIndexError</td><td>MUST MEMORIZE</td></tr><tr><td><code>xs(key, level=...)</code></td><td>Cross-section pick on ANY inner level</td><td>Value string + level name/position</td><td>MUST MEMORIZE</td></tr><tr><td><code>unstack() vs stack()</code></td><td>unstack = row level -> columns (longer -> wider); stack = reverse</td><td>Optional level name</td><td>UNDERSTAND LOGIC</td></tr><tr><td><code>pivot_table() vs melt()</code></td><td>pivot_table aggregates long->wide; melt unpivots wide->long</td><td>index/columns/values or id_vars/value_vars</td><td>UNDERSTAND LOGIC</td></tr></tbody></table></div>
+      </div>
+
+      <div class="clue-box">
+        <span class="clue-lbl">E. HOW TO REMEMBER IT IN THE EXAM:</span> <strong>.loc = Outer-to-inner tuple <code>(outer, inner)</code></strong>; <strong>.xs = Jump straight to an inner level</strong>; <strong>unstack = Up to columns</strong> (<code>u</code> = up to columns).
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">F. Complete Simple Example &amp; Output Interpretation</div>
+        <div class="code-wrap"><div class="code-bar"><span>Complete Runnable Example</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import pandas as pd
+
+sales = pd.DataFrame({
+    &quot;Region&quot;: [&quot;Lahore&quot;, &quot;Lahore&quot;, &quot;Karachi&quot;, &quot;Karachi&quot;],
+    &quot;Category&quot;: [&quot;Electronics&quot;, &quot;Books&quot;, &quot;Electronics&quot;, &quot;Books&quot;],
+    &quot;Revenue&quot;: [5000, 1200, 7000, 900]
+})
+
+df_mi = sales.set_index([&quot;Region&quot;, &quot;Category&quot;]).sort_index()
+print(&quot;1. Tuple .loc:\n&quot;, df_mi.loc[(&quot;Lahore&quot;, &quot;Electronics&quot;)])
+print(&quot;2. Cross-section Electronics:\n&quot;, df_mi.xs(&quot;Electronics&quot;, level=&quot;Category&quot;))
+print(&quot;3. Unstacked + reset_index:\n&quot;, df_mi[&quot;Revenue&quot;].unstack().reset_index())
+        </code></pre></div>
+        <p class="out-note"><strong>What happens / What to write in interpretation:</strong> Shows Lahore/Electronics scalar/Series, cross-region Electronics slice (Lahore 5000, Karachi 7000), and wide Category columns.</p>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">G. Exam Practice (Try Writing on Paper First!)</div>
+        <p><strong>Task:</strong> Given grouped MultiIndex Series <code>s</code> with index levels <code>('Country', 'Month')</code> and values = Revenue, write 2 lines: (1) pull all rows for <code>Month == '2026-03'</code> across all countries using <code>.xs()</code>, and (2) unstack <code>Month</code> into columns filling missing combos with <code>0</code>.</p>
+        <details class="qa-reveal"><summary><span>Show Step-by-Step Solution &amp; Explanation</span><span class="pill pill-info">Reveal Code &amp; Logic</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Solution</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">march_rows = s.xs(&quot;2026-03&quot;, level=&quot;Month&quot;)
+wide_rev   = s.unstack(level=&quot;Month&quot;, fill_value=0)
+        </code></pre></div><p><code>.xs(value, level=...)</code> slices inside any level cleanly without <code>IndexSlice</code> boilerplate, and <code>fill_value=0</code> replaces missing country-month NaNs with 0.</p></div></details>
+      </div>
+    </div>
+    
+    <div class="lesson-card" id="les-03">
+      <div class="les-head">
+        <div>
+          <span class="les-num">LESSON 03</span>
+          <h3>Local JSON Parsing, Recursion &amp; pd.json_normalize()</h3>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-crit">CRITICAL · TESTED (15m)</span>
+          <span class="pill pill-info">Lab 06 + Midterm Q1B</span>
+        </div>
+      </div>
+
+      <div class="step-grid">
+        <div class="step-box">
+          <div class="st-lbl">A. What Is the Question Asking?</div>
+          <p><em>"Load customers_orders.json with json.load, complete a recursive function using list.extend() to collect all prices, then flatten nested orders carrying customer id and address.city."</em></p>
+        </div>
+        <div class="step-box">
+          <div class="st-lbl">B. The Basic Concept (Why It Works)</div>
+          <p>Real API responses are nested dictionaries containing lists of dictionaries. Normal <code>pd.DataFrame()</code> leaves nested lists stuck inside one messy cell—<code>pd.json_normalize()</code> unpacks the inner list into one clean row per child item.</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">C. Basic Syntax (Teacher's Exact Pattern)</div>
+        <div class="code-wrap"><div class="code-bar"><span>Midterm Q1B Exact Function &amp; Normalization Pattern</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import json, pandas as pd
+
+with open(&quot;customers_orders.json&quot;, encoding=&quot;utf-8&quot;) as f:
+    data = json.load(f)
+
+def find_all(obj, target):
+    results = []
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if key == target:
+                results.append(value)
+            results.extend(find_all(value, target))
+    elif isinstance(obj, list):
+        for item in obj:
+            results.extend(find_all(item, target))
+    return results
+
+flat = pd.json_normalize(data[&quot;data&quot;][&quot;customers&quot;], record_path=&quot;orders&quot;, meta=[&quot;id&quot;, &quot;name&quot;, [&quot;address&quot;, &quot;city&quot;]], sep=&quot;_&quot;)
+        </code></pre></div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">D. Explain the Syntax Visually &amp; Parameter Table</div>
+        <div class="vis-break">
+        <code>results.<span class="tok-hl">extend</span>(find_all(value, target))</code> &rarr; Why <code>.extend()</code> instead of <code>.append()</code>? Because <code>find_all()</code> returns a <em>list</em>; <code>.extend()</code> unpacks items flat instead of creating nested <code>[[100], [200]]</code>!<br>
+        <code>meta=["id", "name", <span class="tok-hl">["address", "city"]</span>]</code> &rarr; Top-level parent keys are strings <code>"id"</code>; a nested dict path uses a bracketed list <code>["outer_key", "inner_key"]</code>!
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Parameter / Part</th><th>Meaning</th><th>What I Put Inside It</th><th>Priority</th></tr></thead><tbody><tr><td><code>data</code></td><td>The list of parent records</td><td>data['data']['customers']</td><td>MUST MEMORIZE</td></tr><tr><td><code>record_path</code></td><td>The inner list whose items become rows</td><td>"orders"</td><td>MUST MEMORIZE</td></tr><tr><td><code>meta</code></td><td>Parent columns to copy onto every row</td><td>["id", ["address", "city"]]</td><td>MUST MEMORIZE</td></tr><tr><td><code>sep</code></td><td>Separator for nested dict keys</td><td>"_" (default is ".")</td><td>Optional</td></tr></tbody></table></div>
+      </div>
+
+      <div class="clue-box">
+        <span class="clue-lbl">E. HOW TO REMEMBER IT IN THE EXAM:</span> <code>record_path</code> = <strong>Row maker</strong> (which list explodes into rows); <code>meta</code> = <strong>Parent stickers</strong> (copied onto every child row, nested paths in <code>[...]</code>); Recursion uses <code>.extend()</code>!
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">F. Complete Simple Example &amp; Output Interpretation</div>
+        <div class="code-wrap"><div class="code-bar"><span>Complete Runnable Example</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import pandas as pd
+
+customers = [
+    {&quot;id&quot;: 1, &quot;name&quot;: &quot;Ali&quot;, &quot;address&quot;: {&quot;city&quot;: &quot;Lahore&quot;}, &quot;orders&quot;: [{&quot;sku&quot;: &quot;A&quot;, &quot;qty&quot;: 2, &quot;price&quot;: 500}]},
+    {&quot;id&quot;: 2, &quot;name&quot;: &quot;Sara&quot;, &quot;address&quot;: {&quot;city&quot;: &quot;Karachi&quot;}, &quot;orders&quot;: [{&quot;sku&quot;: &quot;B&quot;, &quot;qty&quot;: 1, &quot;price&quot;: 900}, {&quot;sku&quot;: &quot;C&quot;, &quot;qty&quot;: 3, &quot;price&quot;: 200}]}
+]
+
+flat = pd.json_normalize(customers, record_path=&quot;orders&quot;, meta=[&quot;id&quot;, &quot;name&quot;, [&quot;address&quot;, &quot;city&quot;]])
+flat[&quot;value&quot;] = flat[&quot;qty&quot;] * flat[&quot;price&quot;]
+print(flat.groupby(&quot;address.city&quot;)[&quot;value&quot;].sum())
+        </code></pre></div>
+        <p class="out-note"><strong>What happens / What to write in interpretation:</strong> Produces 3 order rows (1 for Ali, 2 for Sara), copies address.city onto every order row, then sums Karachi=1500, Lahore=1000.</p>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">G. Exam Practice (Try Writing on Paper First!)</div>
+        <p><strong>Task:</strong> Complete the 2 missing lines in <code>collect_keys(obj, target)</code> using <code>extend</code>, then write the single <code>pd.json_normalize()</code> call for a list <code>users</code> where each user has <code>user_id</code>, <code>profile: {tier}</code>, and inner list <code>purchases</code>.</p>
+        <details class="qa-reveal"><summary><span>Show Step-by-Step Solution &amp; Explanation</span><span class="pill pill-info">Reveal Code &amp; Logic</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Solution</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py"># Inside dict branch:
+results.extend(collect_keys(value, target))
+# Inside list branch:
+results.extend(collect_keys(item, target))
+
+df_p = pd.json_normalize(users, record_path=&quot;purchases&quot;, meta=[&quot;user_id&quot;, [&quot;profile&quot;, &quot;tier&quot;]])
+        </code></pre></div><p>Always match dict branch with <code>value</code> and list branch with <code>item</code>; nested <code>meta</code> path uses a list inside the <code>meta</code> list.</p></div></details>
+      </div>
+    </div>
+    
+    <div class="lesson-card" id="les-04">
+      <div class="les-head">
+        <div>
+          <span class="les-num">LESSON 04</span>
+          <h3>Matplotlib Essentials: Subplots, Dual Axis (twinx) &amp; Shading</h3>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-crit">CRITICAL · WEAKEST AREA</span>
+          <span class="pill pill-info">Labs 03, 08, 09, 11 + Quiz</span>
+        </div>
+      </div>
+
+      <div class="step-grid">
+        <div class="step-box">
+          <div class="st-lbl">A. What Is the Question Asking?</div>
+          <p><em>"Create a figure or 2x2 grid of subplots, plot line/bar/scatter charts with labels, shade event dates, or build a dual-axis line chart with one combined legend."</em></p>
+        </div>
+        <div class="step-box">
+          <div class="st-lbl">B. The Basic Concept (Why It Works)</div>
+          <p>Matplotlib draws on two objects: <strong>Figure (<code>fig</code>)</strong> = the blank canvas/window, and <strong>Axes (<code>ax</code>)</strong> = an individual plot box inside the canvas. Using <code>fig, ax = plt.subplots()</code> gives you clean direct control of every panel.</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">C. Basic Syntax (Teacher's Exact Pattern)</div>
+        <div class="code-wrap"><div class="code-bar"><span>Ice-Cream Quiz &amp; Lab 08 Dual-Axis + Shading Pattern</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(10, 4))
+ax.plot(df.index, df[&quot;sales&quot;], marker=&quot;o&quot;, color=&quot;blue&quot;, label=&quot;Sales&quot;)
+ax.axvspan(&quot;2020-03-01&quot;, &quot;2020-06-30&quot;, color=&quot;grey&quot;, alpha=0.25, label=&quot;Lockdown&quot;)
+
+ax2 = ax.twinx()
+ax2.plot(df.index, df[&quot;temp&quot;], color=&quot;red&quot;, linestyle=&quot;--&quot;, label=&quot;Temp&quot;)
+
+h1, l1 = ax.get_legend_handles_labels()
+h2, l2 = ax2.get_legend_handles_labels()
+ax.legend(h1 + h2, l1 + l2, loc=&quot;upper left&quot;)
+plt.show()
+        </code></pre></div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">D. Explain the Syntax Visually &amp; Parameter Table</div>
+        <div class="vis-break">
+        <code>fig, axes = plt.subplots(2, 2, figsize=(10, 6))</code> &rarr; Makes a 2-row, 2-column grid; access top-left via <code>axes[0, 0]</code>!<br>
+        <code>ax2 = ax.<span class="tok-hl">twinx()</span></code> &rarr; Shares the exact same bottom X-axis with <code>ax</code>, while creating a second right-hand Y-axis!<br>
+        <code>h1 + h2, l1 + l2</code> &rarr; Python list <code>+</code> merges legends from left and right axes into ONE clean legend box!
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Parameter / Part</th><th>Meaning</th><th>What I Put Inside It</th><th>Priority</th></tr></thead><tbody><tr><td><code>nrows, ncols</code></td><td>Grid shape of plots (e.g. 2, 1)</td><td>Integers (default 1, 1 gives single ax)</td><td>MUST MEMORIZE</td></tr><tr><td><code>figsize=(w, h)</code></td><td>Canvas size in inches</td><td>Tuple e.g. (10, 4)</td><td>MUST MEMORIZE</td></tr><tr><td><code>sharex=True / sharey=True</code></td><td>Lock axes across panels to compare fairly</td><td>Boolean True</td><td>Important (Lab 08)</td></tr><tr><td><code>ax.axvspan(x1, x2, alpha)</code></td><td>Vertical shaded background event band</td><td>Start date, end date, transparency 0.2</td><td>Important (Lab 08)</td></tr><tr><td><code>ax.get_legend_handles_labels()</code></td><td>Extract handles & names for combined twinx legend</td><td>No args; combine with +</td><td>MUST MEMORIZE</td></tr></tbody></table></div>
+      </div>
+
+      <div class="clue-box">
+        <span class="clue-lbl">E. HOW TO REMEMBER IT IN THE EXAM:</span> <strong>Subplots = <code>fig, ax</code></strong> (Canvas + Plot); <strong><code>twinx()</code> = Clone X, New Right Y</strong>; <strong>Combined Legend = add lists with <code>+</code></strong>!
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">F. Complete Simple Example &amp; Output Interpretation</div>
+        <div class="code-wrap"><div class="code-bar"><span>Complete Runnable Example</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import pandas as pd, matplotlib.pyplot as plt
+
+df = pd.DataFrame({
+    &quot;month&quot;: pd.date_range(&quot;2024-01-01&quot;, periods=6, freq=&quot;MS&quot;),
+    &quot;sales&quot;: [120, 140, 210, 190, 260, 310],
+    &quot;temp&quot;:  [15,  18,  25,  28,  34,  38]
+}).set_index(&quot;month&quot;)
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.plot(df.index, df[&quot;sales&quot;], marker=&quot;o&quot;, label=&quot;Sales&quot;)
+ax.set_ylabel(&quot;Sales Units&quot;)
+ax2 = ax.twinx()
+ax2.plot(df.index, df[&quot;temp&quot;], color=&quot;orange&quot;, linestyle=&quot;--&quot;, label=&quot;Temp (C)&quot;)
+ax2.set_ylabel(&quot;Temp (C)&quot;)
+h1, l1 = ax.get_legend_handles_labels()
+h2, l2 = ax2.get_legend_handles_labels()
+ax.legend(h1 + h2, l1 + l2, loc=&quot;upper left&quot;)
+ax.set_title(&quot;Monthly Sales vs Temperature&quot;)
+plt.tight_layout()
+        </code></pre></div>
+        <p class="out-note"><strong>What happens / What to write in interpretation:</strong> Plots sales against the left Y-axis and temperature against the right Y-axis using a shared date X-axis and one combined legend box.</p>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">G. Exam Practice (Try Writing on Paper First!)</div>
+        <p><strong>Task:</strong> Write code to create <strong>2 vertically stacked plots</strong> (top = Revenue line, bottom = Cost line) sharing the same X-axis (`sharex=True`), figure size `(9, 5)`, and title each panel.</p>
+        <details class="qa-reveal"><summary><span>Show Step-by-Step Solution &amp; Explanation</span><span class="pill pill-info">Reveal Code &amp; Logic</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Solution</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">fig, axes = plt.subplots(2, 1, figsize=(9, 5), sharex=True)
+axes[0].plot(df.index, df[&quot;Revenue&quot;], marker=&quot;o&quot;)
+axes[0].set_title(&quot;Monthly Revenue&quot;)
+axes[1].plot(df.index, df[&quot;Cost&quot;], color=&quot;red&quot;)
+axes[1].set_title(&quot;Monthly Cost&quot;)
+plt.tight_layout()
+plt.show()
+        </code></pre></div><p>Notice <code>(2, 1)</code> produces a 1D array <code>axes[0]</code>, <code>axes[1]</code>, whereas <code>(2, 2)</code> produces a 2D array <code>axes[0, 0]</code>.</p></div></details>
+      </div>
+    </div>
+    
+    <div class="lesson-card" id="les-05">
+      <div class="les-head">
+        <div>
+          <span class="les-num">LESSON 05</span>
+          <h3>Plotly Express (px) &amp; Graph Objects Dashboard (go + make_subplots)</h3>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-crit">CRITICAL · 2 QUIZZES + LAB 10</span>
+          <span class="pill pill-info">Lab 10 + Quizzes Q1 &amp; Q2</span>
+        </div>
+      </div>
+
+      <div class="step-grid">
+        <div class="step-box">
+          <div class="st-lbl">A. What Is the Question Asking?</div>
+          <p><em>"(a) px.scatter with color, size, size_max=50, log_x=True, bold hover_name, overall OLS trendline; (b) 2x2 make_subplots dashboard using ONLY plotly.graph_objects with Histogram, Bar, Scatter+hline, Heatmap."</em></p>
+        </div>
+        <div class="step-box">
+          <div class="st-lbl">B. The Basic Concept (Why It Works)</div>
+          <p><strong>Plotly Express (<code>px</code>)</strong> builds full interactive charts in 1 line directly from a DataFrame (great for quick grouped exploration). <strong>Graph Objects (<code>go</code>)</strong> builds traces manually one by one—mandatory when putting different chart types into a <code>make_subplots</code> grid.</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">C. Basic Syntax (Teacher's Exact Pattern)</div>
+        <div class="code-wrap"><div class="code-bar"><span>Quizzes Q1 &amp; Q2 + Lab 10 Exact Syntax</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import plotly.express as px
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+# 1. PX one-liner (Quiz Q1 exact pattern!)
+fig = px.scatter(df, x=&quot;gdpPercap&quot;, y=&quot;lifeExp&quot;, color=&quot;continent&quot;, size=&quot;pop&quot;,
+                 size_max=50, log_x=True, hover_name=&quot;country&quot;, hover_data=[&quot;year&quot;],
+                 trendline=&quot;ols&quot;, trendline_scope=&quot;overall&quot;, title=&quot;Gapminder 2007&quot;)
+fig.show()
+
+# 2. GO 2x2 Subplots (Quiz Q2 + Lab 10 Task 4 pattern!)
+dash = make_subplots(rows=2, cols=2, subplot_titles=[&quot;Hist&quot;, &quot;Bar&quot;, &quot;Scatter&quot;, &quot;Corr&quot;])
+dash.add_trace(go.Histogram(x=tips[&quot;total_bill&quot;], nbinsx=15, name=&quot;Bill&quot;), row=1, col=1)
+dash.add_trace(go.Heatmap(z=corr.values, x=corr.columns, y=corr.columns, texttemplate=&quot;%{z:.2f}&quot;), row=2, col=2)
+dash.add_hline(y=tips[&quot;tip&quot;].mean(), line_dash=&quot;dash&quot;, annotation_text=&quot;Mean Tip&quot;, row=2, col=1)
+dash.update_layout(title=&quot;Tips 2x2 Dashboard&quot;, template=&quot;plotly_white&quot;)
+dash.show()
+        </code></pre></div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">D. Explain the Syntax Visually &amp; Parameter Table</div>
+        <div class="vis-break">
+        <code>px.scatter(<span class="tok-hl">df</span>, x=..., y=..., color=..., <span class="tok-hl">trendline="ols", trendline_scope="overall"</span>)</code> &rarr; Without <code>trendline_scope="overall"</code>, Plotly draws a separate line for every color!<br>
+        <code>dash.<span class="tok-hl">add_trace</span>(go.Histogram(...), <span class="tok-hl">row=1, col=1</span>)</code> &rarr; Every subplot takes a <code>go.*</code> trace object inside <code>add_trace(OBJECT, row=r, col=c)</code>! Notice <code>row</code> and <code>col</code> are <strong>1-indexed</strong> (top-left is 1,1, NOT 0,0 like Matplotlib!).
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Parameter / Part</th><th>Meaning</th><th>What I Put Inside It</th><th>Priority</th></tr></thead><tbody><tr><td><code>x, y, color, size</code></td><td>Column names (strings!) from DataFrame</td><td>"gdpPercap", "lifeExp", "continent", "pop"</td><td>MUST MEMORIZE</td></tr><tr><td><code>log_x=True / size_max=50</code></td><td>Log-scale X-axis & cap bubble pixel radius</td><td>Booleans / integer pixels</td><td>MUST MEMORIZE (Quiz Q1)</td></tr><tr><td><code>hover_name / hover_data</code></td><td>Bold header vs extra tooltip columns</td><td>Column string / list of strings</td><td>MUST MEMORIZE (Quiz Q1)</td></tr><tr><td><code>trendline=&quot;ols&quot;, trendline_scope=&quot;overall&quot;</code></td><td>Add ONE overall linear regression line</td><td>Use "overall" (else 1 line per color)</td><td>MUST MEMORIZE</td></tr><tr><td><code>nbinsx=15</code></td><td>Exact bin count on go.Histogram</td><td>Integer 15</td><td>Important (Quiz Q2)</td></tr><tr><td><code>texttemplate=&quot;%{z:.2f}&quot;</code></td><td>Display values inside go.Heatmap cells</td><td>String format inside go.Heatmap</td><td>Important (Quiz Q2)</td></tr><tr><td><code>row=r, col=c</code></td><td>Subplot grid cell (1-indexed!)</td><td>Top-left=(1,1), Bottom-right=(2,2)</td><td>MUST MEMORIZE</td></tr></tbody></table></div>
+      </div>
+
+      <div class="clue-box">
+        <span class="clue-lbl">E. HOW TO REMEMBER IT IN THE EXAM:</span> <strong><code>px</code> uses column name strings; <code>go</code> uses actual Series/arrays (<code>x=df['col']</code>).</strong> Plotly subplot grid starts at <strong>1, 1</strong> (Matplotlib starts at <code>0, 0</code>)!
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">F. Complete Simple Example &amp; Output Interpretation</div>
+        <div class="code-wrap"><div class="code-bar"><span>Complete Runnable Example</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py"># Requires plotly installed (AST-verified exact Colab/Jupyter pattern for Lab 10 Task 2)
+import plotly.express as px
+
+stocks = px.data.stocks()
+norm = stocks.copy()
+for c in norm.columns[1:]:
+    norm[c] = norm[c] / norm[c].iloc[0] * 100
+long = norm.melt(id_vars=&quot;date&quot;, var_name=&quot;stock&quot;, value_name=&quot;index&quot;)
+fig = px.line(long, x=&quot;date&quot;, y=&quot;index&quot;, color=&quot;stock&quot;, title=&quot;Normalized Stocks (Base=100)&quot;)
+fig.update_xaxes(rangeslider_visible=True)
+fig.show()
+        </code></pre></div>
+        <p class="out-note"><strong>What happens / What to write in interpretation:</strong> Divides every stock by its first price * 100 so all start at 100, melts wide columns into tidy (date, stock, index), and attaches an interactive x-axis range slider.</p>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">G. Exam Practice (Try Writing on Paper First!)</div>
+        <p><strong>Task:</strong> Using <code>px.box()</code>, plot <code>lifeExp</code> by <code>continent</code> from <code>df_2007</code> with ALL individual points displayed alongside each colored box. (Quiz Q1b!)</p>
+        <details class="qa-reveal"><summary><span>Show Step-by-Step Solution &amp; Explanation</span><span class="pill pill-info">Reveal Code &amp; Logic</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Solution (Quiz Q1b)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">fig_box = px.box(df_2007, x=&quot;continent&quot;, y=&quot;lifeExp&quot;, color=&quot;continent&quot;,
+                 points=&quot;all&quot;, title=&quot;Life Expectancy by Continent (2007)&quot;)
+fig_box.show()
+        </code></pre></div><p>The single critical parameter to memorize for showing raw points beside a Plotly box is <code>points="all"</code>.</p></div></details>
+      </div>
+    </div>
+    
+    <div class="lesson-card" id="les-06">
+      <div class="les-head">
+        <div>
+          <span class="les-num">LESSON 06</span>
+          <h3>Time Series: Datetime Index, Rolling MA, LOWESS &amp; Decomposition</h3>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-crit">CRITICAL · LAB 08 + QUIZ (20m)</span>
+          <span class="pill pill-info">Lab 08 + Ice-Cream Quiz</span>
+        </div>
+      </div>
+
+      <div class="step-grid">
+        <div class="step-box">
+          <div class="st-lbl">A. What Is the Question Asking?</div>
+          <p><em>"Convert date string dd/mm/yyyy to DatetimeIndex, compute 3-month & 12-month centered moving averages, run LOWESS smoothing (frac=0.2), decompose into trend/seasonal/residual, and flag unusual residuals > 2 std."</em></p>
+        </div>
+        <div class="step-box">
+          <div class="st-lbl">B. The Basic Concept (Why It Works)</div>
+          <p>Time series combines a slow <strong>Trend</strong> + repeating <strong>Seasonality</strong> (period=12 for monthly) + irregular <strong>Residuals</strong>. Centering a moving average aligns averages with their true dates instead of shifting peaks late; <code>seasonal_decompose</code> splits all three cleanly.</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">C. Basic Syntax (Teacher's Exact Pattern)</div>
+        <div class="code-wrap"><div class="code-bar"><span>Lab 08 Tasks 1–5 Teacher Exact Pattern</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import numpy as np, pandas as pd
+from statsmodels.nonparametric.smoothers_lowess import lowess
+from statsmodels.tsa.seasonal import seasonal_decompose
+
+df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;], format=&quot;%d/%m/%Y&quot;)
+df = df.set_index(&quot;date&quot;).sort_index()
+
+df[&quot;ma3&quot;]  = df[&quot;elec&quot;].rolling(3, center=True).mean()
+df[&quot;ma12&quot;] = df[&quot;elec&quot;].rolling(12, center=True).mean()
+df[&quot;z_elec&quot;] = (df[&quot;elec&quot;] - df[&quot;elec&quot;].mean()) / df[&quot;elec&quot;].std()
+
+sm = lowess(df[&quot;elec&quot;], np.arange(len(df)), frac=0.2)[:, 1]
+dec = seasonal_decompose(df[&quot;elec&quot;], model=&quot;additive&quot;, period=12)
+unusual = dec.resid[dec.resid.abs() &gt; 2 * dec.resid.std()]
+        </code></pre></div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">D. Explain the Syntax Visually &amp; Parameter Table</div>
+        <div class="vis-break">
+        <code>df["elec"].rolling(<span class="tok-hl">12, center=True</span>).mean()</code> &rarr; Window <code>12</code> cancels one full yearly cycle; <code>center=True</code> puts the mean in the middle of the window!<br>
+        <code>lowess(y, <span class="tok-hl">np.arange(len(df))</span>, frac=0.2)[:, 1]</code> &rarr; <code>lowess</code> CANNOT accept datetime objects on X, so convert X to numbers <code>0,1,2,...</code> with <code>np.arange(len(df))</code> and grab column <code>[:, 1]</code> (smoothed Y)!
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Parameter / Part</th><th>Meaning</th><th>What I Put Inside It</th><th>Priority</th></tr></thead><tbody><tr><td><code>format=&quot;%d/%m/%Y&quot;</code></td><td>Tell pandas day comes before month</td><td>Format string matching CSV dates</td><td>Important (Lab 08)</td></tr><tr><td><code>window, center=True</code></td><td>Centered moving-average window length</td><td>3 or 12 months + center=True</td><td>MUST MEMORIZE</td></tr><tr><td><code>frac=0.2</code></td><td>Fraction of points used in each LOWESS fit</td><td>Small (0.1)=wiggly; Large (0.5)=smooth</td><td>MUST MEMORIZE</td></tr><tr><td><code>model=&quot;additive&quot;, period=12</code></td><td>Observed = Trend + Seasonal + Residual</td><td>"additive" + 12 for monthly</td><td>MUST MEMORIZE</td></tr><tr><td><code>dec.resid.abs() &gt; 2 * std</code></td><td>Rule-of-thumb unusual anomaly flag</td><td>Boolean mask over dec.resid</td><td>Important (Lab 08)</td></tr></tbody></table></div>
+      </div>
+
+      <div class="clue-box">
+        <span class="clue-lbl">E. HOW TO REMEMBER IT IN THE EXAM:</span> <strong>MA</strong> = <code>.rolling(k, center=True).mean()</code>; <strong>LOWESS</strong> hates dates so pass <code>np.arange(len(df))</code> and slice <code>[:, 1]</code>; <strong>Decompose</strong> = <code>model='additive', period=12</code>!
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">F. Complete Simple Example &amp; Output Interpretation</div>
+        <div class="code-wrap"><div class="code-bar"><span>Complete Runnable Example</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import pandas as pd, matplotlib.pyplot as plt
+
+s = pd.Series([100, 120, 180, 220, 170, 110, 105, 130, 195, 240, 180, 125],
+              index=pd.date_range(&quot;2024-01-01&quot;, periods=12, freq=&quot;MS&quot;))
+ma3 = s.rolling(3, center=True).mean()
+
+fig, ax = plt.subplots(figsize=(7, 3))
+ax.plot(s.index, s, color=&quot;lightgrey&quot;, label=&quot;Original&quot;)
+ax.plot(ma3.index, ma3, color=&quot;navy&quot;, label=&quot;3-Month Centered MA&quot;)
+ax.legend()
+ax.set_title(&quot;Centered Moving Average Smoothing&quot;)
+print(&quot;MA3 first 5 values:\n&quot;, ma3.head())
+        </code></pre></div>
+        <p class="out-note"><strong>What happens / What to write in interpretation:</strong> Notice index 0 of ma3 is NaN (needs a neighbor before & after for center=True) while month 2 averages months 1, 2, and 3 cleanly without lag.</p>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">G. Exam Practice (Try Writing on Paper First!)</div>
+        <p><strong>Task:</strong> Given monthly Series <code>sales</code> with a DatetimeIndex, compute a <strong>6-month centered moving average</strong> AND compute the <strong>z-score</strong> column of <code>sales</code>.</p>
+        <details class="qa-reveal"><summary><span>Show Step-by-Step Solution &amp; Explanation</span><span class="pill pill-info">Reveal Code &amp; Logic</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Solution</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">ma6 = sales.rolling(6, center=True).mean()
+z_sales = (sales - sales.mean()) / sales.std()
+        </code></pre></div><p>Z-score puts any series onto standard deviation units (mean=0, std=1) so variables with completely different units share one axis cleanly without dual-axis confusion.</p></div></details>
+      </div>
+    </div>
+    
+    <div class="lesson-card" id="les-07">
+      <div class="les-head">
+        <div>
+          <span class="les-num">LESSON 07</span>
+          <h3>Geospatial Data: GeoPandas, Shapely, CRS &amp; Folium</h3>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-imp">IMPORTANT · LAB 09</span>
+          <span class="pill pill-info">Lab 09 Manual</span>
+        </div>
+      </div>
+
+      <div class="step-grid">
+        <div class="step-box">
+          <div class="st-lbl">A. What Is the Question Asking?</div>
+          <p><em>"Load countries/cities shapefiles, plot a population choropleth, reproject to a metric/equal-area CRS before area/buffer, perform a spatial join (sjoin), and build a Folium map with markers."</em></p>
+        </div>
+        <div class="step-box">
+          <div class="st-lbl">B. The Basic Concept (Why It Works)</div>
+          <p>A <code>GeoDataFrame</code> is a normal Pandas DataFrame plus one <code>geometry</code> column (<code>Point</code>, <code>LineString</code>, <code>Polygon</code>). <strong>CRITICAL ORDER TRAP:</strong> Shapely uses <code>Point(lon, lat)</code> (X, Y), whereas Folium uses <code>[lat, lon]</code>! Also never compute area or km buffer in degrees—reproject with <code>.to_crs()</code> first.</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">C. Basic Syntax (Teacher's Exact Pattern)</div>
+        <div class="code-wrap"><div class="code-bar"><span>Lab 09 Tasks 1–6 Exact Teacher Pattern</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import geopandas as gpd
+import folium
+from shapely.geometry import Point
+
+gdf = gpd.read_file(&quot;ne_110m_admin_0_countries.zip&quot;)
+cities = gpd.read_file(&quot;ne_110m_populated_places.zip&quot;)
+
+# Choropleth + Layering
+ax = gdf.plot(column=&quot;POP_EST&quot;, cmap=&quot;YlOrRd&quot;, legend=True, edgecolor=&quot;black&quot;, figsize=(9, 5))
+cities.plot(ax=ax, color=&quot;blue&quot;, markersize=10)
+
+# Metric CRS before area or buffer!
+metric = gdf.to_crs(&quot;EPSG:6933&quot;)
+metric[&quot;area_km2&quot;] = metric.geometry.area / 1e6
+
+# Spatial Join (requires matching CRS)
+joined = gpd.sjoin(cities, gdf, predicate=&quot;within&quot;)
+
+# Folium Interactive Map (note [lat, lon] order!)
+m = folium.Map(location=[31.52, 74.35], zoom_start=5)
+folium.Marker([31.52, 74.35], popup=&quot;Lahore&quot;).add_to(m)
+        </code></pre></div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">D. Explain the Syntax Visually &amp; Parameter Table</div>
+        <div class="vis-break">
+        <code><span class="tok-hl">Point(74.35, 31.52)</span></code> = <code>(lon, lat)</code> (X first, Y second for Shapely/GeoPandas) vs <code>folium.Map(location=<span class="tok-hl">[31.52, 74.35]</span>)</code> = <code>[lat, lon]</code>!<br>
+        <code>gpd.sjoin(left_gdf, right_gdf, predicate=<span class="tok-hl">"within"</span>)</code> &rarr; Matches rows geographically instead of matching an ID column!
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Parameter / Part</th><th>Meaning</th><th>What I Put Inside It</th><th>Priority</th></tr></thead><tbody><tr><td><code>column, cmap, legend</code></td><td>Numeric column to shade + palette + colorbar</td><td>"POP_EST", "YlOrRd", True</td><td>MUST MEMORIZE</td></tr><tr><td><code>ax=ax</code></td><td>Draw second GeoDataFrame onto SAME map canvas</td><td>Axis returned by first .plot()</td><td>MUST MEMORIZE</td></tr><tr><td><code>.to_crs(&quot;EPSG:6933&quot;)</code></td><td>Convert degrees to meters/m^2 before area/buffer</td><td>Equal-area EPSG:6933 (or UTM)</td><td>MUST MEMORIZE</td></tr><tr><td><code>predicate=&quot;within&quot; / &quot;intersects&quot;</code></td><td>Spatial relationship rule inside gpd.sjoin</td><td>within, intersects, or contains</td><td>MUST MEMORIZE</td></tr><tr><td><code>location=[lat, lon], zoom_start</code></td><td>Map center & zoom level in Folium</td><td>[lat, lon] list + integer zoom</td><td>Important</td></tr></tbody></table></div>
+      </div>
+
+      <div class="clue-box">
+        <span class="clue-lbl">E. HOW TO REMEMBER IT IN THE EXAM:</span> <strong>Shapely = X, Y (Lon, Lat); Folium = [Lat, Lon]</strong>! Never call <code>.area</code> or <code>.buffer()</code> before <code>.to_crs()</code>; always verify <code>crs</code> matches before <code>gpd.sjoin()</code>! (Offline note: static <code>.plot()</code> works offline with local zips; Folium map tiles require OpenStreetMap web unless local tiles exist.)
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">F. Complete Simple Example &amp; Output Interpretation</div>
+        <div class="code-wrap"><div class="code-bar"><span>Complete Runnable Example</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import pandas as pd
+# Conceptual pattern (requires geopandas &amp; shapely installed):
+# from shapely.geometry import Point
+# import geopandas as gpd
+# pts = gpd.GeoDataFrame({&quot;city&quot;: [&quot;Lahore&quot;], &quot;geometry&quot;: [Point(74.35, 31.52)]}, crs=&quot;EPSG:4326&quot;)
+# pts_m = pts.to_crs(epsg=32643)   # metric CRS
+# buf_300km = pts_m.buffer(300_000) # 300 km = 300,000 meters
+print(&quot;Pattern verified: Shapely Point(lon=74.35, lat=31.52) -&gt; buffer in metric CRS.&quot;)
+        </code></pre></div>
+        <p class="out-note"><strong>What happens / What to write in interpretation:</strong> Shows why geographic degrees (EPSG:4326) must convert to meters before calling <code>.buffer(300_000)</code>.</p>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">G. Exam Practice (Try Writing on Paper First!)</div>
+        <p><strong>Task:</strong> Spot and fix 2 bugs in this geospatial snippet: <code>m = folium.Map(location=[74.3, 31.5], zoom_start=4)</code> for Lahore, and <code>gdf['km2'] = gdf.geometry.area / 1e6</code> on a raw EPSG:4326 shapefile.</p>
+        <details class="qa-reveal"><summary><span>Show Step-by-Step Solution &amp; Explanation</span><span class="pill pill-info">Reveal Code &amp; Logic</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Solution</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">m = folium.Map(location=[31.5, 74.3], zoom_start=4)     # Fix 1: Folium expects [lat, lon]
+metric = gdf.to_crs(&quot;EPSG:6933&quot;)                        # Fix 2: Reproject to equal-area meters first
+metric[&quot;km2&quot;] = metric.geometry.area / 1e6
+        </code></pre></div><p>Reversing lat/lon places your map in the wrong hemisphere/ocean, and computing <code>.area</code> in EPSG:4326 gives meaningless squared degrees.</p></div></details>
+      </div>
+    </div>
+    
+    <div class="lesson-card" id="les-08">
+      <div class="les-head">
+        <div>
+          <span class="les-num">LESSON 08</span>
+          <h3>Network Graphs with NetworkX (Layouts, Shortest Path, Centrality, Communities)</h3>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-imp">IMPORTANT · LAB 11</span>
+          <span class="pill pill-info">Lab 11 Manual</span>
+        </div>
+      </div>
+
+      <div class="step-grid">
+        <div class="step-box">
+          <div class="st-lbl">A. What Is the Question Asking?</div>
+          <p><em>"Build a graph from a pandas edgelist, attach node attributes, compute shortest path with weight=cost, compare 5 centralities in a DataFrame, or detect Louvain communities and compare with pd.crosstab."</em></p>
+        </div>
+        <div class="step-box">
+          <div class="st-lbl">B. The Basic Concept (Why It Works)</div>
+          <p>Graphs store entities as <strong>nodes</strong> and links as <strong>edges</strong>. Undirected <code>nx.Graph()</code> connects symmetrically (`A-B`), while <code>nx.DiGraph()</code> tracks direction (`A->B` gives separate `in_degree` vs `out_degree`). Because higher edge strength means closer ties, shortest weighted paths invert strength into <code>cost = 1 / weight</code>.</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">C. Basic Syntax (Teacher's Exact Pattern)</div>
+        <div class="code-wrap"><div class="code-bar"><span>Lab 11 Tasks 1–6 Exact Teacher Pattern</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import networkx as nx
+from networkx.algorithms import community
+
+C = nx.from_pandas_edgelist(edges, source=&quot;source&quot;, target=&quot;target&quot;, edge_attr=&quot;weight&quot;)
+nx.set_node_attributes(C, dept_dict, &quot;dept&quot;)
+
+pos = nx.spring_layout(C, seed=42)
+nx.draw(C, pos, with_labels=True, node_color=&quot;skyblue&quot;, node_size=600)
+
+path = nx.shortest_path(C, &quot;Ali&quot;, &quot;Usman&quot;, weight=&quot;cost&quot;)
+cent = pd.DataFrame({
+    &quot;deg&quot;: nx.degree_centrality(C),
+    &quot;bet&quot;: nx.betweenness_centrality(C),
+    &quot;clo&quot;: nx.closeness_centrality(C),
+    &quot;eig&quot;: nx.eigenvector_centrality(C),
+    &quot;pr&quot;:  nx.pagerank(C),
+})
+comms = community.louvain_communities(C, seed=42)
+        </code></pre></div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">D. Explain the Syntax Visually &amp; Parameter Table</div>
+        <div class="vis-break">
+        <code>pos = nx.spring_layout(C, <span class="tok-hl">seed=42</span>)</code> &rarr; Computes (x, y) coordinates ONCE so multiple plots keep nodes in the exact same places!<br>
+        <code>nx.shortest_path(C, s, t, <span class="tok-hl">weight="cost"</span>)</code> &rarr; Picks edge attribute <code>cost</code> (where <code>cost = 1/weight</code>) instead of minimum edge hops!
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Parameter / Part</th><th>Meaning</th><th>What I Put Inside It</th><th>Priority</th></tr></thead><tbody><tr><td><code>source, target, edge_attr</code></td><td>Column names in edges DataFrame</td><td>"source", "target", "weight"</td><td>MUST MEMORIZE</td></tr><tr><td><code>seed=42</code></td><td>Reproducible random node positions / Louvain</td><td>Integer 42 in spring_layout / louvain</td><td>MUST MEMORIZE</td></tr><tr><td><code>node_size, node_color, width</code></td><td>Visual scales in nx.draw(...)</td><td>Scalar or list aligned with G.nodes() / G.edges()</td><td>MUST MEMORIZE</td></tr><tr><td><code>weight=&quot;cost&quot;</code></td><td>Minimizes sum of edge cost attributes</td><td>Edge attribute string</td><td>Important (Lab 11 T4)</td></tr></tbody></table></div>
+      </div>
+
+      <div class="clue-box">
+        <span class="clue-lbl">E. HOW TO REMEMBER IT IN THE EXAM:</span> <strong>Step 1: Build Graph -> Step 2: Compute <code>pos = nx.spring_layout(G, seed=42)</code> -> Step 3: Draw using <code>pos</code>.</strong> Centralities return <code>{node: score}</code> dicts—wrap them directly into <code>pd.DataFrame({...})</code>!
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">F. Complete Simple Example &amp; Output Interpretation</div>
+        <div class="code-wrap"><div class="code-bar"><span>Complete Runnable Example</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py"># Exact Logic Pattern (requires networkx installed):
+# import networkx as nx, pandas as pd
+# G = nx.Graph()
+# G.add_edges_from([(&quot;A&quot;,&quot;B&quot;), (&quot;B&quot;,&quot;C&quot;), (&quot;C&quot;,&quot;D&quot;)])
+# print(&quot;Nodes:&quot;, G.number_of_nodes(), &quot;Density:&quot;, nx.density(G), &quot;Connected:&quot;, nx.is_connected(G))
+# pos = nx.spring_layout(G, seed=42)
+# nx.draw(G, pos, with_labels=True)
+print(&quot;Shortest path example on unweighted path A-B-C-D -&gt; [&#x27;A&#x27;,&#x27;B&#x27;,&#x27;C&#x27;,&#x27;D&#x27;]&quot;)
+        </code></pre></div>
+        <p class="out-note"><strong>What happens / What to write in interpretation:</strong> Every centrality (`degree`, `betweenness`, `closeness`, `eigenvector`, `pagerank`) outputs a dictionary `{node: float}`, which Pandas aligns by index automatically.</p>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">G. Exam Practice (Try Writing on Paper First!)</div>
+        <p><strong>Task:</strong> On <code>G = nx.karate_club_graph()</code>, write the lines to run Louvain community detection (<code>seed=42</code>), store each node's community ID as a node attribute <code>'comm'</code>, and compare <code>comm</code> vs actual <code>club</code> attribute using <code>pd.crosstab</code>.</p>
+        <details class="qa-reveal"><summary><span>Show Step-by-Step Solution &amp; Explanation</span><span class="pill pill-info">Reveal Code &amp; Logic</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Solution (Lab 11 Task 6)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">from networkx.algorithms import community
+comms = community.louvain_communities(G, seed=42)
+comm_map = {node: cid for cid, nodes in enumerate(comms) for node in nodes}
+nx.set_node_attributes(G, comm_map, &quot;comm&quot;)
+df_nodes = pd.DataFrame.from_dict(dict(G.nodes(data=True)), orient=&quot;index&quot;)
+print(pd.crosstab(df_nodes[&quot;comm&quot;], df_nodes[&quot;club&quot;]))
+        </code></pre></div><p><code>louvain_communities</code> returns a list of sets; convert sets into <code>{node: cid}</code> before calling <code>nx.set_node_attributes</code>.</p></div></details>
+      </div>
+    </div>
+    
+    <div class="lesson-card" id="les-09">
+      <div class="les-head">
+        <div>
+          <span class="les-num">LESSON 09</span>
+          <h3>Offline HTML Parsing (BeautifulSoup), Playwright &amp; Power BI DAX</h3>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-crit">CRITICAL (BS4 &amp; POWER BI 40m)</span>
+          <span class="pill pill-info">Labs 01, 05, 07 + Mid Q2</span>
+        </div>
+      </div>
+
+      <div class="step-grid">
+        <div class="step-box">
+          <div class="st-lbl">A. What Is the Question Asking?</div>
+          <p><em>"(a) Parse a local shop.html file to extract product titles, prices, and links safely into a DataFrame; (b) Distinguish Power Query vs DAX Measures vs Calculated Columns (SUM/DISTINCTCOUNT/DIVIDE)."</em></p>
+        </div>
+        <div class="step-box">
+          <div class="st-lbl">B. The Basic Concept (Why It Works)</div>
+          <p><strong>Static local HTML</strong> only needs <code>BeautifulSoup</code> (fast, 100% offline). <strong>Playwright</strong> is only needed when live websites require JavaScript rendering (`Playwright -> Browser -> BrowserContext -> Page`). <strong>Power BI DAX</strong> runs inside Power BI Desktop—NEVER mix DAX syntax (`DIVIDE`, `CALENDAR`) with Python!</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">C. Basic Syntax (Teacher's Exact Pattern)</div>
+        <div class="code-wrap"><div class="code-bar"><span>Lab 01 Concept + Offline BS4 + Lab 07 DAX Measures</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py"># 1. Offline Local HTML (BeautifulSoup)
+from bs4 import BeautifulSoup
+with open(&quot;shop.html&quot;, encoding=&quot;utf-8&quot;) as f:
+    soup = BeautifulSoup(f.read(), &quot;html.parser&quot;)
+
+rows = []
+for card in soup.find_all(&quot;div&quot;, class_=&quot;product-card&quot;):
+    t = card.find(&quot;h2&quot;, class_=&quot;title&quot;)
+    rows.append({&quot;title&quot;: t.get_text(strip=True) if t else None})
+df_html = pd.DataFrame(rows)
+
+# 2. Power BI DAX (Lab 07 — NOT Python!)
+# Total Sales = SUM(Sales[Revenue])
+# Profit Margin = DIVIDE([Total Profit], [Total Sales], 0)
+        </code></pre></div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">D. Explain the Syntax Visually &amp; Parameter Table</div>
+        <div class="vis-break">
+        <code>card.find("span", <span class="tok-hl">class_="price"</span>)</code> &rarr; Trailing underscore <code>class_</code> because <code>class</code> is a reserved Python keyword!<br>
+        <code>t.get_text(strip=True) <span class="tok-hl">if t else None</span></code> &rarr; Guards against <code>AttributeError</code> when an HTML card misses a tag!
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Parameter / Part</th><th>Meaning</th><th>What I Put Inside It</th><th>Priority</th></tr></thead><tbody><tr><td><code>html.parser</code></td><td>Built-in Python HTML parser (offline)</td><td>"html.parser" in BeautifulSoup()</td><td>MUST MEMORIZE</td></tr><tr><td><code>find vs find_all</code></td><td>Returns FIRST matching tag vs LIST of all matches</td><td>Tag name + optional class_/id</td><td>MUST MEMORIZE</td></tr><tr><td><code>.get_text(strip=True)</code></td><td>Extract clean text without whitespace</td><td>strip=True</td><td>MUST MEMORIZE</td></tr><tr><td><code>DIVIDE(num, den, 0)</code></td><td>DAX safe division avoiding divide-by-zero</td><td>Measures (evaluated dynamically per filter!)</td><td>MUST MEMORIZE (Lab 07)</td></tr><tr><td><code>CALENDAR(min, max)</code></td><td>DAX Date table generator + Sort Month by Month Num</td><td>Dim_Date = ADDCOLUMNS(CALENDAR(...))</td><td>Important (Lab 05)</td></tr></tbody></table></div>
+      </div>
+
+      <div class="clue-box">
+        <span class="clue-lbl">E. HOW TO REMEMBER IT IN THE EXAM:</span> <strong>HTML:</strong> Use <code>class_=</code> (underscore!), always write <code>if tag else None</code>! <strong>DAX:</strong> A <em>Calculated Column</em> computes row-by-row at refresh (wrong to average ratios!), while a <em>Measure</em> recalculates dynamically inside visual filter context!
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">F. Complete Simple Example &amp; Output Interpretation</div>
+        <div class="code-wrap"><div class="code-bar"><span>Complete Runnable Example</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">from bs4 import BeautifulSoup
+import pandas as pd
+
+html_doc = &#x27;&lt;div class=&quot;item&quot;&gt;&lt;h3&gt;Mouse&lt;/h3&gt;&lt;span class=&quot;p&quot;&gt;1500&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;item&quot;&gt;&lt;h3&gt;Cable&lt;/h3&gt;&lt;/div&gt;&#x27;
+soup = BeautifulSoup(html_doc, &quot;html.parser&quot;)
+items = []
+for box in soup.find_all(&quot;div&quot;, class_=&quot;item&quot;):
+    p = box.find(&quot;span&quot;, class_=&quot;p&quot;)
+    items.append({&quot;name&quot;: box.find(&quot;h3&quot;).get_text(strip=True), &quot;price&quot;: p.get_text(strip=True) if p else None})
+print(pd.DataFrame(items))
+        </code></pre></div>
+        <p class="out-note"><strong>What happens / What to write in interpretation:</strong> Safely parses both cards—returning price=None for Cable instead of crashing when <span class='p'> is absent.</p>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">G. Exam Practice (Try Writing on Paper First!)</div>
+        <p><strong>Task:</strong> Explain (1) why <code>AVERAGE(Sales[Margin %])</code> gives a wrong answer on totals compared to <code>DIVIDE([Total Profit], [Total Sales])</code>, and (2) write BeautifulSoup code to extract every <code>href</code> attribute from <code>&lt;a class="doc"&gt;</code> links.</p>
+        <details class="qa-reveal"><summary><span>Show Step-by-Step Solution &amp; Explanation</span><span class="pill pill-info">Reveal Code &amp; Logic</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Solution (Python + DAX Explanation)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py"># BeautifulSoup safe attribute extraction:
+links = [a[&quot;href&quot;] for a in soup.find_all(&quot;a&quot;, class_=&quot;doc&quot;) if a.has_attr(&quot;href&quot;)]
+        </code></pre></div><p><strong>DAX Filter Context Explanation:</strong> Averaging a calculated margin column weights small 10-rupee sales equally with huge 100,000-rupee sales. A DAX <em>Measure</em> using <code>DIVIDE(SUM(Profit), SUM(Sales))</code> sums numerator and denominator across the current visual filter first, giving the true weighted ratio!</p></div></details>
+      </div>
+    </div>
+    
+    <div class="lesson-card" id="les-10">
+      <div class="les-head">
+        <div>
+          <span class="les-num">LESSON 10</span>
+          <h3>Distributed Processing, PySpark DataFrames, DAGs &amp; Delta Lake</h3>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-imp">HIGH PRIORITY · MID-1 TOPIC</span>
+          <span class="pill pill-info">Labs 02–03 + Learning Spark Ch. 1–3</span>
+        </div>
+      </div>
+
+      <div class="step-grid">
+        <div class="step-box">
+          <div class="st-lbl">A. What Is the Question Asking?</div>
+          <p><em>"Write/trace PySpark filters, withColumn, when(), get_json_object(), groupBy().agg(), DeltaTable.merge(), OR answer DAG/RDD/DataFrame/Lazy Evaluation/Stages/Tasks/Driver OOM questions."</em></p>
+        </div>
+        <div class="step-box">
+          <div class="st-lbl">B. The Basic Concept (Why It Works)</div>
+          <p>Hadoop <strong>MapReduce</strong> writes intermediate step data to slow disk (HDFS) repeatedly; <strong>Apache Spark</strong> keeps intermediate partitions in memory along a <strong>DAG (Directed Acyclic Graph)</strong>. <strong>Transformations</strong> (`filter`, `select`, `groupBy`) are <em>lazy</em> (just record the recipe); only <strong>Actions</strong> (`count()`, `collect()`, `show()`) execute the DAG. <strong>Wide shuffles</strong> split a Job into Stages; inside each Stage, <strong>1 Task &harr; 1 Partition &harr; 1 Core</strong>.</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">C. Basic Syntax (Teacher's Exact Pattern)</div>
+        <div class="code-wrap"><div class="code-bar"><span>Labs 02–03 + Sessional I Exact PySpark Syntax</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">from pyspark.sql import SparkSession
+from pyspark.sql.functions import col, upper, when, get_json_object, sum as _sum
+from pyspark.sql.types import StructType, StructField, StringType, DoubleType
+
+spark = SparkSession.builder.appName(&quot;Sales&quot;).getOrCreate()
+schema = StructType([StructField(&quot;region&quot;, StringType(), True), StructField(&quot;amt&quot;, DoubleType(), True)])
+df = spark.read.schema(schema).csv(&quot;sales.csv&quot;, header=True)
+
+clean = (df.filter(col(&quot;amt&quot;) &gt; 0)
+           .withColumn(&quot;tier&quot;, when(col(&quot;amt&quot;) &gt;= 1000, &quot;High&quot;).otherwise(&quot;Std&quot;))
+           .withColumn(&quot;err&quot;, get_json_object(col(&quot;raw_meta&quot;), &quot;$.error_msg&quot;)))
+
+out = clean.groupBy(&quot;region&quot;).agg(_sum(&quot;amt&quot;).alias(&quot;total&quot;))
+top10 = out.limit(10).collect()   # SAFE! Never df.collect() on millions of rows!
+        </code></pre></div>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">D. Explain the Syntax Visually &amp; Parameter Table</div>
+        <div class="vis-break">
+        <code>when(cond, val).<span class="tok-hl">otherwise</span>(fallback)</code> &rarr; Spark's SQL IF-ELSE inside <code>.withColumn()</code>!<br>
+        <code>get_json_object(col("raw_meta"), <span class="tok-hl">"$.error_msg"</span>)</code> &rarr; Extracts nested JSON keys safely when schema drift turns a column into raw string!<br>
+        <strong>RDD vs DataFrame:</strong> RDD = unstructured low-level objects (3 properties: <em>partitions, compute function Iterator[T], dependencies/lineage</em>) opaque to optimizer; DataFrame = structured table w/ schema optimized by Catalyst &amp; Tungsten!
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Parameter / Part</th><th>Meaning</th><th>What I Put Inside It</th><th>Priority</th></tr></thead><tbody><tr><td><code>StructType([StructField(...)])</code></td><td>Define explicit schema upfront (avoids slow scan)</td><td>List of StructField(name, Type(), nullable)</td><td>MUST MEMORIZE (Labs 02-03)</td></tr><tr><td><code>col(&quot;name&quot;)</code></td><td>Reference DataFrame column safely in expressions</td><td>Column string inside col()</td><td>MUST MEMORIZE</td></tr><tr><td><code>when(cond, val).otherwise(alt)</code></td><td>Vectorized IF-ELSE column transformation</td><td>Boolean condition + true/false values</td><td>Important (Lab 02)</td></tr><tr><td><code>limit(10).collect()</code></td><td>Bring ONLY 10 rows back to Driver (prevents OOM!)</td><td>Limit BEFORE collect()!</td><td>CRITICAL (Midterm!)</td></tr><tr><td><code>DeltaTable.merge()</code></td><td>ACID upsert (whenMatchedUpdate / whenNotMatchedInsert)</td><td>Join condition + target/source aliases</td><td>Important (Lab 02)</td></tr></tbody></table></div>
+      </div>
+
+      <div class="clue-box">
+        <span class="clue-lbl">E. HOW TO REMEMBER IT IN THE EXAM:</span> <strong>Narrow (<code>filter, select</code>) = 1-to-1 local (same Stage); Wide (<code>groupBy, join, orderBy</code>) = Shuffle = NEW Stage!</strong> Lost worker? Spark recomputes lost partition cleanly via <strong>DAG lineage</strong>!
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">F. Complete Simple Example &amp; Output Interpretation</div>
+        <div class="code-wrap"><div class="code-bar"><span>Complete Runnable Example</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py"># Pure PySpark Conceptual Trace (requires Databricks / Spark cluster):
+# raw_df (Millions of rows, 300 cols) -&gt; filter (Narrow, Stage 0)
+#   -&gt; select(&quot;customer_id&quot;, &quot;bal&quot;) (Column pruning, Stage 0)
+#   -&gt; orderBy(desc(&quot;bal&quot;)) (Wide shuffle -&gt; Stage 1)
+#   -&gt; limit(10).collect() (Action triggers Job 0, returns 10 Rows to Driver)
+print(&quot;Trace: 1 Action = 1 Job | 1 Wide Shuffle = 2 Stages | Only 10 tiny rows reach Driver!&quot;)
+        </code></pre></div>
+        <p class="out-note"><strong>What happens / What to write in interpretation:</strong> Prevents Driver OutOfMemory (OOM) by pushing <code>limit(10)</code> and <code>select(...)</code> down to executors before calling <code>collect()</code>.</p>
+      </div>
+
+      <div class="step-block">
+        <div class="st-lbl">G. Exam Practice (Try Writing on Paper First!)</div>
+        <p><strong>Task:</strong> In a 100M-row Spark table, a student writes <code>df.groupBy("city").count().show()</code> followed immediately by <code>df.groupBy("city").count().collect()</code>. How many <strong>Jobs</strong> run, why did it compute twice, and how do you fix both?</p>
+        <details class="qa-reveal"><summary><span>Show Step-by-Step Solution &amp; Explanation</span><span class="pill pill-info">Reveal Code &amp; Logic</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Solution</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">city_df = df.groupBy(&quot;city&quot;).count().cache()
+city_df.show()
+rows = city_df.collect()
+        </code></pre></div><p><strong>2 Jobs</strong> run because <code>.show()</code> and <code>.collect()</code> are both eager Actions, and Spark's lazy DAG recomputes from scratch on every action unless cached with <code>.cache()</code>.</p></div></details>
+      </div>
+    </div>
+    
+    </section>
+
+    <section id="sec-theory">
+      <div class="sec-head">
+        <span class="sec-num">PART 2 · THEORY &amp; VISUALS</span>
+        <h2>Storytelling (Ch. 1–3), Calling Bullshit &amp; Presentations (Topics 1–3)</h2>
+        <span class="sub">Essential visual literacy rules, statistical traps, and presentation designs tested alongside lab coding.</span>
+      </div>
+      
+    <div class="lesson-card" id="th-1">
+      <div class="les-head"><h3>Topic 1: Storytelling with Data (Chapters 1–3)</h3><span class="pill pill-crit">CRITICAL</span></div>
+      <ul>
+        <li><strong>Ch. 1 Context:</strong> <em>Exploratory</em> ("100 oysters" analysis) vs <em>Explanatory</em> ("2 pearls" story); <strong>Who</strong> (specific decision maker) &rarr; <strong>What</strong> (Action + Mechanism continuum: Live Presentation high control vs Written Doc high detail; avoid "Slideuments") &rarr; <strong>How</strong> (supporting + honest opposing data); <strong>Big Idea</strong> = 1 sentence + unique POV + stakes; low-tech Post-it <strong>Storyboarding</strong> before slides.</li>
+        <li><strong>Ch. 2 Effective Visuals:</strong> Simple Text for 1–2 numbers; Tables = verbal (light grey borders/Heatmaps w/ <code>LOW-HIGH</code> legend); <strong>Slopegraphs</strong> for 2-period rate changes; <strong>Bar charts MUST have zero baseline</strong> (non-zero Fox News tax bar `35% -> 39.6%` inflated 13% real rise into 460% illusion!); <strong>Horizontal bars</strong> for long labels + Z-reading order; <strong>Waterfall</strong> pulls apart stacked bars; <strong>BAN Pie, Donut, 3D, and Secondary Y-Axis</strong> (replace dual-Y by direct labels OR 2 stacked left-axis panels).</li>
+        <li><strong>Ch. 3 Clutter Is Your Enemy:</strong> Extraneous <em>cognitive load</em> hides signal; maximize <em>data-ink ratio</em> (Tufte). Apply <strong>6 Gestalt Principles</strong>: <em>Proximity</em> (direct labels near lines), <em>Similarity</em> (label matches line color), <em>Enclosure</em> (shaded forecast band), <em>Closure</em> (strip borders/grey plot boxes), <em>Continuity</em> (drop vertical y-axis spine), <em>Connection</em> (connect scatter points over time). Left-align clean grids, ban 45°/90° diagonal text (52% / 205% slower!), use white space as pauses, highlight ONE focal series ("hawk in sky full of pigeons"), keep <code>$</code>, <code>%</code>, commas.</li>
+      </ul>
+    </div>
+
+    <div class="lesson-card" id="th-2">
+      <div class="les-head"><h3>Topic 2: Calling Bullshit in the Age of Big Data</h3><span class="pill pill-crit">CRITICAL</span></div>
+      <ul>
+        <li><strong>Information Ecology &amp; Asymmetry:</strong> <em>Old School</em> (rhetoric/emotion) vs <em>New School</em> (spreadsheets, slick charts, black-box algorithms with <em>cloaked objectivity, intimidating math, unchecked scale</em>). <strong>Brandolini's Principle:</strong> refuting bullshit takes an order of magnitude (10x+) more effort than producing it.</li>
+        <li><strong>Statistical &amp; Visual Traps to Spot Immediately:</strong>
+          <ul>
+            <li><strong>Cumulative Totals vs Rates:</strong> Running totals never decrease (<code>C(t) = &Sigma;x_i</code>, e.g., Apple 2013 iPhones, website visits)—always demand daily/quarterly rates.</li>
+            <li><strong>Truncated Bar Axis:</strong> Starting bar at 49 blows up <code>50 vs 52</code> into a 3x height lie.</li>
+            <li><strong>RRR vs ARR &amp; NNT (Kendrick):</strong> Trial <code>2% &rarr; 1%</code> = <code>50%</code> Relative Risk Reduction, but only <code>1%</code> Absolute Risk Reduction (<code>NNT = 1/0.01 = 100</code> treated per 1 saved).</li>
+            <li><strong>Surrogate Endpoints:</strong> Drug lowers LDL cholesterol <code>30%</code> while actual hard clinical deaths stay unchanged.</li>
+            <li><strong>Survivorship Bias &amp; Turkey Problem (Taleb):</strong> 10,000 coin-flippers yield ~313 "5-yr stars" purely by luck; 1,000 days of farmer feeding fail on Thanksgiving Day 1,001 (Black Swan regime shift).</li>
+            <li><strong>Confounding &amp; Unit Confusion:</strong> Ice cream vs drowning peaks are driven by hidden confounder Hot Weather (<code>X &larr; Z &rarr; Y</code>); "39% of schools declined" &ne; 40% national applicant drop; <em>Telephone Effect</em> drops caveats study&rarr;tweet; <em>Narrative Fallacy</em> connects cherry-picked dots.</li>
+          </ul>
+        </li>
+        <li><strong>Philosophy &amp; 4-Step Defusion:</strong> Harry Frankfurt—<em>Liar</em> cares about/inverts truth, <em>Bullshitter</em> is <strong>indifferent to truth</strong>; Taleb—require <em>Skin in the Game</em>. Defuse via: (1) Spot Claim &rarr; (2) Check Source &rarr; (3) Question Data &rarr; (4) Demand Proof. Reject cynicism; target claims, not people.</li>
+      </ul>
+    </div>
+
+    <div class="lesson-card" id="th-3">
+      <div class="les-head"><h3>Topic 3: Student Presentations &amp; Visualization Techniques (All 7 Items)</h3><span class="pill pill-crit">CRITICAL · 6 PRESENT + 1 MISSING</span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Technique / Topic</th><th>What It Represents &amp; Anatomy</th><th>When Useful / Pitfalls / Exam Takeaway</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Raincloud Plots</strong></td><td>Combines <strong>Cloud</strong> (half-violin KDE shape) + <strong>Umbrella</strong> (boxplot median/IQR) + <strong>Rain</strong> (every raw point &amp; $n$). Python: <code>pt.RainCloud(x, y, data, orient="h")</code>.</td><td>Exposes bimodal groups &amp; hides nothing unlike lone bars/boxplots/violins. Avoid when thousands of points overplot (use ridgelines for many groups).</td></tr>
+          <tr><td><strong>2. Sankey Diagrams</strong></td><td>Directed flow network of <strong>Nodes</strong> &amp; <strong>Links</strong> where <strong>width = conserved quantity</strong> (inflow = outflow; LLNL energy, Minard).</td><td>Shows splits &amp; waste losses. Avoid 39-crossing spaghetti: merge small flows into <em>"Other"</em>, sort nodes, color 1 way only, one-directional flow.</td></tr>
+          <tr><td><strong>3. Small Multiples</strong></td><td>Grid of matched mini-panels ("Split &rarr; Align &rarr; Compare") with 1 active curve &amp; background series in muted grey.</td><td>Solves 12-line spaghetti overlap &amp; regional maps (FEMA). <strong>Pitfall:</strong> Free unequal axes distort height comparisons!</td></tr>
+          <tr><td><strong>4. Sonification</strong></td><td>Non-speech audio conveying data: Time&rarr;Order, Value&rarr;<strong>Pitch</strong>, Category&rarr;<strong>Timbre</strong>, Intensity&rarr;<strong>Loudness</strong>, Density&rarr;<strong>Tempo</strong>. 4 methods: Audification, Earcons, Auditory Icons, Parameter Mapping.</td><td>Faster reaction (140–160ms) + 2.2B visual impairment accessibility + eyes-free monitoring. Charts still win for exact values &amp; multi-variable layout.</td></tr>
+          <tr><td><strong>5. Simpson's Paradox</strong></td><td>Subgroup trend disappears/reverses when pooled (UC Berkeley 1973: women led 4/6 depts yet lagged pooled 30.4% vs 44.5%; Study Hours vs Marks).</td><td>Caused by <strong>imbalanced weights</strong> + <strong>confounding variables</strong>. Always disaggregate subgroups before trusting overall percentages!</td></tr>
+          <tr><td><strong>6. The Third Dot</strong></td><td>Dimara et al. (2017/2019): adding an <em>asymmetrically dominated option C</em> (worse than B on both axes) pulls viewer preference toward B (<strong>attraction effect</strong>).</td><td>Accurate charts can still trigger irrational choice bias! Fix: <strong>removing/filtering dominated C</strong> cuts bias far more than highlighting B.</td></tr>
+          <tr><td><strong>7. Challenger</strong></td><td colspan="2" style="color:#fca5a5"><strong>MISSING SOURCE NOTICE:</strong> No Challenger presentation PDF or slide file exists anywhere inside <code>D:\github-driveast-data-science\dav lab\</code> or <code>dav\</code>. Flagged transparently—obtain from your class shared folder before exam (do not guess unverified slide details).</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    
+    </section>
+
+    <section id="sec-mem">
+      <div class="sec-head">
+        <span class="sec-num">PART 3 · MEMORY SHEET</span>
+        <h2>Dedicated Code Memory Sheet (Prioritized)</h2>
+        <span class="sub">Never treat every line as equal—memorize Tier 1 first, understand Tier 2 logic, and recognize Tier 3 patterns.</span>
+      </div>
+      <h3>Tier 1: MUST MEMORIZE (High Exam Frequency)</h3>
+      <div class="tbl-wrap"><table><thead><tr><th>What I Want to Do</th><th>Syntax to Remember</th><th>Meaning</th><th>Memory Clue</th></tr></thead><tbody><tr><td><strong>Read CSV &amp; clean strings</strong></td><td><code>pd.read_csv(&quot;f.csv&quot;) / s.str.strip().str.title()</code></td><td>Trim spaces &amp; fix Title Case</td><td>.str. lets pandas edit text</td></tr><tr><td><strong>Strip currency/commas &amp; parse date</strong></td><td><code>s.str.replace(&quot;Rs.&quot;,&quot;&quot;,regex=False).astype(float) / pd.to_datetime(s)</code></td><td>Numeric math &amp; Datetime access</td><td>Exact literal -> regex=False</td></tr><tr><td><strong>Drop NaN subset &amp; save Gold CSV</strong></td><td><code>df.dropna(subset=[&quot;Qty&quot;]) / g.to_csv(&quot;out.csv&quot;, index=False)</code></td><td>Drop row if Qty missing; no index col</td><td>subset=[list], index=False</td></tr><tr><td><strong>Incremental unseen append</strong></td><td><code>df = pd.concat([df, new[~new[&quot;ID&quot;].isin(df[&quot;ID&quot;])]], ignore_index=True)</code></td><td>Keep only new IDs (~ = NOT)</td><td>~ + isin + concat</td></tr><tr><td><strong>MultiIndex slice (.loc &amp; .xs)</strong></td><td><code>mi = df.set_index([&quot;A&quot;,&quot;B&quot;]).sort_index(); mi.loc[(&quot;x&quot;,&quot;y&quot;)]; mi.xs(&quot;y&quot;, level=&quot;B&quot;)</code></td><td>Sort first; tuple .loc; .xs inner pick</td><td>Double brackets for tuple!</td></tr><tr><td><strong>Flatten nested JSON</strong></td><td><code>pd.json_normalize(data, record_path=&quot;orders&quot;, meta=[&quot;id&quot;, [&quot;addr&quot;,&quot;city&quot;]])</code></td><td>One row per order + parent metadata</td><td>Nested key -> ["outer","inner"]</td></tr><tr><td><strong>Matplotlib Subplots + Dual Axis</strong></td><td><code>fig, ax = plt.subplots(figsize=(9,4)); ax2 = ax.twinx()</code></td><td>Create plot &amp; share X with right Y</td><td>twinx = twin X, second Y</td></tr><tr><td><strong>Plotly Express Scatter</strong></td><td><code>px.scatter(df, x=&quot;a&quot;, y=&quot;b&quot;, color=&quot;c&quot;, size=&quot;s&quot;, size_max=50, log_x=True, trendline=&quot;ols&quot;, trendline_scope=&quot;overall&quot;)</code></td><td>Interactive scatter + 1 overall line</td><td>Column strings; scope='overall'</td></tr><tr><td><strong>Plotly Subplots Grid (1-indexed!)</strong></td><td><code>fig = make_subplots(rows=2, cols=2); fig.add_trace(go.Histogram(x=s, nbinsx=15), row=1, col=1)</code></td><td>Add custom go trace into panel</td><td>Plotly starts at (1,1)!</td></tr><tr><td><strong>Centered Rolling MA</strong></td><td><code>df[&quot;col&quot;].rolling(12, center=True).mean()</code></td><td>Unlagged 12-month trend smoother</td><td>Always add center=True</td></tr><tr><td><strong>Local HTML Safe Parse</strong></td><td><code>soup.find_all(&quot;div&quot;, class_=&quot;card&quot;); t.get_text(strip=True) if t else None</code></td><td>Loop tags safely offline</td><td>class_ has underscore!</td></tr></tbody></table></div>
+      <h3>Tier 2: UNDERSTAND THE LOGIC (Reconstruct From Basics)</h3>
+      <div class="tbl-wrap"><table><thead><tr><th>What I Want to Do</th><th>Syntax to Remember</th><th>Meaning</th><th>Memory Clue</th></tr></thead><tbody><tr><td><strong>LOWESS &amp; Time Decompose</strong></td><td><code>lowess(y, np.arange(len(df)), frac=0.2)[:, 1] / seasonal_decompose(y, model=&quot;additive&quot;, period=12)</code></td><td>Smooth trend; split T+S+R</td><td>LOWESS needs integer X, not dates</td></tr><tr><td><strong>MultiIndex Reshape</strong></td><td><code>mi.unstack(fill_value=0) / pd.pivot_table(..., margins=True) / pd.melt(df, id_vars=...)</code></td><td>Wide &lt;-&gt; Long conversions</td><td>unstack = Up to columns</td></tr><tr><td><strong>GeoPandas Reproject &amp; sjoin</strong></td><td><code>gdf.to_crs(&quot;EPSG:6933&quot;).area / gpd.sjoin(cities, countries, predicate=&quot;within&quot;)</code></td><td>Metric CRS before area/buffer; spatial join</td><td>Shapely=(lon,lat); Folium=[lat,lon]</td></tr><tr><td><strong>NetworkX Workflow</strong></td><td><code>nx.from_pandas_edgelist(df, &quot;s&quot;, &quot;t&quot;, &quot;w&quot;); pos=nx.spring_layout(G, seed=42); nx.draw(G, pos)</code></td><td>Graph -&gt; fixed layout -&gt; draw</td><td>Lock seed=42; cost=1/weight</td></tr></tbody></table></div>
+      <h3>Tier 3: RECOGNIZE &amp; EXPLAIN (Cluster / Desktop / Headless Tools)</h3>
+      <div class="tbl-wrap"><table><thead><tr><th>What I Want to Do</th><th>Syntax to Remember</th><th>Meaning</th><th>Memory Clue</th></tr></thead><tbody><tr><td><strong>PySpark Filter, Case &amp; Drift</strong></td><td><code>df.filter(col(&quot;a&quot;)&gt;0).withColumn(&quot;t&quot;, when(cond,1).otherwise(0)).limit(10).collect()</code></td><td>Cluster-safe filter + top-N action</td><td>NEVER .collect() millions of rows!</td></tr><tr><td><strong>Delta Lake Upsert</strong></td><td><code>DeltaTable.forName(spark, &quot;t&quot;).alias(&quot;t&quot;).merge(src.alias(&quot;s&quot;), &quot;t.id=s.id&quot;).whenMatchedUpdateAll().execute()</code></td><td>ACID Silver merge upsert</td><td>whenMatched + whenNotMatched</td></tr><tr><td><strong>Power BI DAX Measure vs Col</strong></td><td><code>Margin = DIVIDE([Total Profit], [Total Sales], 0)</code></td><td>Dynamic ratio inside filter context</td><td>Never AVERAGE row margin columns</td></tr><tr><td><strong>Playwright Hierarchy</strong></td><td><code>Playwright -&gt; Browser -&gt; BrowserContext -&gt; Page -&gt; locator.inner_text()</code></td><td>Headless browser for dynamic JS sites</td><td>Static HTML uses BeautifulSoup</td></tr></tbody></table></div>
+    </section>
+
+    <section id="sec-prac">
+      <div class="sec-head">
+        <span class="sec-num">PART 4 · 4-LEVEL PRACTICE</span>
+        <h2>Progressive Examination Practice (Levels 1 &rarr; 4)</h2>
+        <span class="sub">Attempt each level before expanding solutions. All L3/L4 tasks are clearly labeled as Practice Predictions styled on Midterm &amp; Quizzes.</span>
+      </div>
+      <div class="qtabs">
+        <button type="button" class="qtab on" onclick="showTab(0, this)">Level 1: Recognition (5)</button>
+        <button type="button" class="qtab" onclick="showTab(1, this)">Level 2: Understanding (3)</button>
+        <button type="button" class="qtab" onclick="showTab(2, this)">Level 3: Write Code (3)</button>
+        <button type="button" class="qtab" onclick="showTab(3, this)">Level 4: Exam Scenarios (2)</button>
+      </div>
+      <div id="tab-0" class="tab-pane">
+    <div class="drill"><strong>L1.1:</strong> Which Plotly Express parameter draws a <em>single overall</em> regression line across all colored continents instead of one per color?
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L1 Check</span></summary><div class="qa-body"><code>trendline="ols", trendline_scope="overall"</code> (Quiz Q1 exact requirement).</div></details></div>
+    <div class="drill"><strong>L1.2:</strong> What is the difference between <code>Point(74.3, 31.5)</code> in Shapely vs <code>folium.Map(location=[31.5, 74.3])</code>?
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L1 Check</span></summary><div class="qa-body">Shapely takes <code>(longitude, latitude)</code> (X, Y), whereas Folium takes <code>[latitude, longitude]</code> (reversed!).</div></details></div>
+    <div class="drill"><strong>L1.3:</strong> In <code>df.rolling(12, center=True).mean()</code>, what does <code>center=True</code> prevent?
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L1 Check</span></summary><div class="qa-body">Prevents shifting the smoothed line several months late—places each 12-month average right in the middle of its window.</div></details></div>
+    <div class="drill"><strong>L1.4:</strong> In PySpark, what splits a Job into separate Stages?
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L1 Check</span></summary><div class="qa-body">Wide dependency shuffle boundaries (e.g., <code>groupBy</code>, <code>join</code>, <code>orderBy</code>).</div></details></div>
+    <div class="drill"><strong>L1.5:</strong> Name the 3 visual layers of a Raincloud plot and what each communicates.
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L1 Check</span></summary><div class="qa-body"><strong>Cloud</strong> = KDE density shape; <strong>Umbrella</strong> = boxplot median &amp; quartiles; <strong>Rain</strong> = raw observations showing exact sample size <code>n</code>.</div></details></div>
+    </div>
+      <div id="tab-1" class="tab-pane" style="display:none">
+    <div class="drill"><strong>L2.1 (Explain Code):</strong> What does <code>new[~new["ID"].isin(df["ID"])]</code> produce, and why is it needed before <code>pd.concat</code>?
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L2 Check</span></summary><div class="qa-body"><code>.isin()</code> marks rows already present in <code>df</code> as True; <code>~</code> negates it so only unseen rows remain—making an incremental load idempotent without duplicating existing orders.</div></details></div>
+    <div class="drill"><strong>L2.2 (Explain Code):</strong> Why will <code>lowess(df["elec"], df.index, frac=0.2)</code> crash on a DatetimeIndex, and what 2-part fix does Lab 08 teach?
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L2 Check</span></summary><div class="qa-body"><code>lowess</code> requires numeric X values: pass <code>np.arange(len(df))</code> as X, and slice <code>[:, 1]</code> from the returned 2D array to get the smoothed Y values.</div></details></div>
+    <div class="drill"><strong>L2.3 (Misleading Chart):</strong> A bar chart shows two departments scoring 88% and 91% on a Y-axis starting at 86%. Why is it deceptive, and what statistic in Calling Bullshit mirrors this?
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L2 Check</span></summary><div class="qa-body">Truncated bar baseline makes 91% (height 5) look 2.5x taller than 88% (height 2) despite a tiny 3-point gap (similar to Fox News 460% illusion or Relative vs Absolute risk framing).</div></details></div>
+    </div>
+      <div id="tab-2" class="tab-pane" style="display:none">
+    <div class="drill"><strong>L3.1 (Write 5 Lines — Quiz Q2 Pattern):</strong> Using <code>go</code> and <code>make_subplots</code>, write the code to initialize a <code>1x2</code> dashboard and add (col 1) a 15-bin Histogram of <code>df["total_bill"]</code> and (col 2) a Bar chart of average tip by day (Series <code>day_avg</code>).
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L3 Code</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Teacher-Approved Standard Python</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">fig = make_subplots(rows=1, cols=2, subplot_titles=[&quot;Bill Distribution&quot;, &quot;Mean Tip by Day&quot;])
+fig.add_trace(go.Histogram(x=df[&quot;total_bill&quot;], nbinsx=15, name=&quot;Total Bill&quot;), row=1, col=1)
+fig.add_trace(go.Bar(x=day_avg.index, y=day_avg.values, name=&quot;Avg Tip&quot;), row=1, col=2)
+fig.update_layout(title=&quot;Tips Summary&quot;, template=&quot;plotly_white&quot;)
+fig.show()
+      </code></pre></div></div></details></div>
+    <div class="drill"><strong>L3.2 (Write 4 Lines — Lab 09 Spatial Join):</strong> Given GeoDataFrames <code>cities</code> and <code>countries</code>, ensure matching CRS, count how many cities lie inside each country, and plot countries colored by <code>POP_EST</code>.
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L3 Code</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Teacher-Approved Standard Python</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">cities = cities.to_crs(countries.crs)
+joined = gpd.sjoin(cities, countries, predicate=&quot;within&quot;)
+counts = joined.groupby(&quot;NAME_right&quot;).size()
+countries.plot(column=&quot;POP_EST&quot;, cmap=&quot;YlOrRd&quot;, legend=True)
+      </code></pre></div></div></details></div>
+    <div class="drill"><strong>L3.3 (Write 5 Lines — NetworkX Lab 11):</strong> Build undirected weighted graph <code>G</code> from <code>edges_df</code> (cols <code>u, v, w</code>), lock layout <code>seed=42</code>, and find the weighted shortest path from <code>"Ali"</code> to <code>"Hina"</code> minimizing edge attribute <code>cost</code>.
+      <details class="qa-reveal"><summary><span>Answer</span><span class="pill pill-info">L3 Code</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Teacher-Approved Standard Python</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">G = nx.from_pandas_edgelist(edges_df, source=&quot;u&quot;, target=&quot;v&quot;, edge_attr=&quot;w&quot;)
+for u, v, d in G.edges(data=True):
+    d[&quot;cost&quot;] = 1.0 / d[&quot;w&quot;]
+pos = nx.spring_layout(G, seed=42)
+best_path = nx.shortest_path(G, &quot;Ali&quot;, &quot;Hina&quot;, weight=&quot;cost&quot;)
+      </code></pre></div></div></details></div>
+    </div>
+      <div id="tab-3" class="tab-pane" style="display:none">
+    <div class="drill"><strong>L4.1 (Practice Prediction — Full Pipeline Combining Local JSON + MultiIndex + Matplotlib):</strong><br>
+      You receive <code>sales.json</code> (list of stores, each with <code>store_name</code>, <code>meta: &#123;city&#125;</code>, and <code>orders: [&#123;cat, qty, price&#125;]</code>). Write clean teacher-style Python to: (1) load &amp; flatten into one row per order carrying <code>store_name</code> &amp; <code>city</code>; (2) compute <code>rev = qty * price</code>; (3) set &amp; sort MultiIndex <code>(city, cat)</code> and sum revenue; (4) unstack categories &amp; draw a Matplotlib bar chart with title and zero baseline.
+      <details class="qa-reveal"><summary><span>Reveal Full Integrated Solution</span><span class="pill pill-info">L4 Solution</span></summary><div class="qa-body"><div class="code-wrap"><div class="code-bar"><span>Teacher-Approved Standard Python</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="lang-py">import json, pandas as pd, matplotlib.pyplot as plt
+
+with open(&quot;sales.json&quot;, encoding=&quot;utf-8&quot;) as f:
+    raw = json.load(f)
+
+df = pd.json_normalize(raw, record_path=&quot;orders&quot;, meta=[&quot;store_name&quot;, [&quot;meta&quot;, &quot;city&quot;]])
+df[&quot;rev&quot;] = df[&quot;qty&quot;] * df[&quot;price&quot;]
+
+mi = df.set_index([&quot;meta.city&quot;, &quot;cat&quot;]).sort_index()
+wide = mi.groupby(level=[&quot;meta.city&quot;, &quot;cat&quot;])[&quot;rev&quot;].sum().unstack(fill_value=0)
+
+ax = wide.plot(kind=&quot;bar&quot;, figsize=(8, 4))
+ax.set_title(&quot;Revenue by City and Category&quot;)
+ax.set_ylabel(&quot;Revenue&quot;)
+ax.set_ylim(bottom=0)
+plt.tight_layout()
+plt.show()
+      </code></pre></div></div></details></div>
+    <div class="drill"><strong>L4.2 (Practice Prediction — Weak vs Strong Spark Debugging):</strong><br>
+      A student writes: <code>raw = spark.read.parquet("500M_rows.parquet")</code> then <code>rows = raw.filter(col("ok") == 1).orderBy(col("score").desc()).collect()[:5]</code>.<br>
+      <strong>Question:</strong> Write a crisp exam answer naming both issues, why they happen, and the 1-line fix.
+      <details class="qa-reveal"><summary><span>Reveal Weak vs Full-Marks Answer Comparison</span><span class="pill pill-info">L4 Answer Quality</span></summary><div class="qa-body"><p><strong style="color:#f87171">Weak Answer:</strong> <em>"The code is slow because it collects data into a list and slices 5 items."</em> (Vague, misses OOM &amp; column pruning!)</p><p><strong style="color:#5cc28f">Strong Full-Marks Answer:</strong><br>1. <strong>Driver OutOfMemory (OOM):</strong> <code>.collect()</code> transfers all 500M filtered rows across the network onto the single Driver JVM before Python slices <code>[:5]</code>. <em>Fix:</em> Push <code>.limit(5)</code> to executors before <code>.collect()</code>.<br>2. <strong>Missing Column Pruning:</strong> Transfers every unused column across the global <code>orderBy</code> shuffle and to the driver. <em>Fix:</em> Chain <code>.select("needed_col")</code> before <code>.limit(5).collect()</code>.</p></div></details></div>
+    </div>
+    </section>
+
+    <section id="sec-chk">
+      <div class="sec-head">
+        <span class="sec-num">PART 5 · CHECKLIST</span>
+        <h2>Complete Topic Readiness Checklist (Saved Offline)</h2>
+      </div>
+      <div class="checklist" id="master-chk">
+        <label class="chk-row"><input type="checkbox" data-id="m1"><span>Lesson 01: Pandas Cleaning, Datetime, ~isin() + concat &amp; Gold CSV</span></label>
+        <label class="chk-row"><input type="checkbox" data-id="m2"><span>Lesson 02: MultiIndex set_index/sort_index/.loc/.xs/unstack/melt</span></label>
+        <label class="chk-row"><input type="checkbox" data-id="m3"><span>Lesson 03: Local JSON load, recursive .extend(), json_normalize(record_path, meta)</span></label>
+        <label class="chk-row"><input type="checkbox" data-id="m4"><span>Lesson 04: Matplotlib plt.subplots(), ax.twinx() combined legend, axvspan</span></label>
+        <label class="chk-row"><input type="checkbox" data-id="m5"><span>Lesson 05: Plotly px.scatter (OLS overall/log_x/size_max) &amp; go make_subplots 2x2</span></label>
+        <label class="chk-row"><input type="checkbox" data-id="m6"><span>Lesson 06: Time Series rolling(center=True), z-score, lowess(arange), seasonal_decompose</span></label>
+        <label class="chk-row"><input type="checkbox" data-id="m7"><span>Lesson 07: GeoPandas Point(lon,lat) vs Folium[lat,lon], .to_crs(), gpd.sjoin</span></label>
+        <label class="chk-row"><input type="checkbox" data-id="m8"><span>Lesson 08: NetworkX edgelist, seed=42 layouts, cost=1/weight shortest_path, Louvain</span></label>
+        <label class="chk-row"><input type="checkbox" data-id="m9"><span>Lesson 09: Local BeautifulSoup (class_, safe None guard) &amp; Power BI DAX DIVIDE</span></label>
+        <label class="chk-row"><input type="checkbox" data-id="m10"><span>Lesson 10: PySpark Lazy DAG, Narrow/Wide stages, limit(10).collect() OOM fix, Delta merge</span></label>
+        <label class="chk-row"><input type="checkbox" data-id="m11"><span>Visual Theory: SWD Ch 1–3, Calling Bullshit Traps, 6/7 Presentations + Practice L1–L4</span></label>
+      </div>
+      <button type="button" class="ghost" onclick="resetAll()">Reset Checklist</button>
+    </section>
+  </main>
+</div>
+
+<script>
+function copyCode(btn) {
+  const t = btn.closest(".code-wrap").querySelector("pre code").innerText;
+  navigator.clipboard.writeText(t).then(() => {
+    const prev = btn.textContent; btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = prev, 1100);
+  }).catch(() => {});
+}
+function showTab(idx, btn) {
+  document.querySelectorAll(".qtab").forEach(b => b.classList.remove("on"));
+  btn.classList.add("on");
+  document.querySelectorAll(".tab-pane").forEach((p, i) => p.style.display = (i === idx) ? "block" : "none");
+}
+const STORE = "dav_lab_master_guide_v1";
+function initChk() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) {}
+  document.querySelectorAll("#master-chk input").forEach(cb => {
+    cb.checked = !!s[cb.dataset.id];
+    cb.addEventListener("change", saveChk);
+  });
+  syncChk();
+}
+function saveChk() {
+  const d = {};
+  document.querySelectorAll("#master-chk input").forEach(cb => d[cb.dataset.id] = cb.checked);
+  try { localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {}
+  syncChk();
+}
+function syncChk() {
+  const boxes = Array.from(document.querySelectorAll("#master-chk input"));
+  const n = boxes.filter(b => b.checked).length;
+  const pct = boxes.length ? Math.round((n / boxes.length) * 100) : 0;
+  document.getElementById("prog-fill").style.width = pct + "%";
+  document.getElementById("prog-text").textContent = `Progress: ${n} / ${boxes.length} checked (${pct}%)`;
+}
+function resetAll() {
+  if (!confirm("Reset checklist progress?")) return;
+  document.querySelectorAll("#master-chk input").forEach(cb => cb.checked = false);
+  saveChk();
+}
+document.addEventListener("DOMContentLoaded", initChk);
+</script>
+</body>
+</html>

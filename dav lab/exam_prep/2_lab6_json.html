@@ -1,0 +1,212 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab 6 JSON</title>
+<meta name="description" content="Lab 6 JSON: inspect, recurse, json_normalize, filter, export"><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--card:#ffffff;--line:#e4e1d8;--accent:#1f5f8b;
+--code-bg:#f4f2ec;--kw:#8a3ffc;--str:#0b7a3e;--com:#b4530a;--num:#a3165c;--edit:#fff1c2;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;
+--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;
+--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .6em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.5em 0 .4em}
+a{color:var(--accent)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:.6em 0 1.4em}
+pre code{background:none;padding:0;font-size:inherit}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--str)}.cm{color:var(--com);font-style:italic}.nu{color:var(--num)}
+.edit{background:var(--edit);display:inline-block;min-width:100%}
+.tbl{overflow-x:auto;margin:.6em 0 1em}
+table{border-collapse:collapse;font-size:.92rem;min-width:60%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+ul{padding-left:1.3em}li{margin:.2em 0}
+.md{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 18px;margin:1.2em 0 .4em}
+.md h1,.md h2{border-top:none;margin-top:.6em;padding-top:0}
+.legend{font-size:.85rem;color:var(--muted)}
+nav.toc{font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin-bottom:1em}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0}
+</style></head>
+<body><main><nav class="toc"><strong>Jump to:</strong><br><a href="#lab-6-json-from-apis-inspect-recurse-flatten-fully-explained">LAB 6 — JSON from APIs: inspect, recurse, flatten (fully explained)</a><a href="#practice-files-delete-in-exam-they-give-you-the-files">Practice files (DELETE in exam — they give you the files)</a><a href="#helper-load-json-from-url-or-file-memorise-the-idea-copy-the-code">Helper: load JSON from URL OR file (memorise the idea, copy the code)</a><a href="#task-1-4-describe-every-top-level-key">Task 1.4 — Describe every top-level key</a><a href="#task-2-recursive-extract-all-keys">Task 2 — Recursive extract_all_keys</a><a href="#task-3-flatten-with-json-normalize-safe-column-selection">Task 3 — Flatten with json_normalize + safe column selection</a><a href="#task-4-products-normalize-new-column-multi-condition-filter-summary-export">Task 4 — Products: normalize, new column, multi-condition filter, summary, export</a></nav>
+<p class="legend">Colours: <span class="cm">orange italic = explanation comments</span> · <span class="edit">yellow line = change this in the exam</span></p>
+<div class="md"><h1 id="lab-6-json-from-apis-inspect-recurse-flatten-fully-explained">LAB 6 — JSON from APIs: inspect, recurse, flatten (fully explained)</h1>
+<p><strong>Exam reality:</strong> no internet → you will most likely get a <strong>downloaded .json file</strong>. The <code>load_json()</code> helper below handles BOTH: it tries the URL first; if there is no internet / no <code>requests</code>, it reads the local file instead. You just call it.</p>
+<p><strong>The one mental model:</strong> JSON = Python <strong>dict</strong> <code>{}</code> (keys → values) and <strong>list</strong> <code>[]</code> nested inside each other. To reach data you keep indexing: <code>data['results'][0]['name']['first']</code>. <code>json_normalize</code> does that flattening for a whole list at once.</p></div>
+<pre><code><span class="kw">import</span> json                 <span class="cm"># read/write JSON text &lt;-&gt; Python dict/list</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd         <span class="cm"># tables</span></code></pre>
+<div class="md"><h2 id="practice-files-delete-in-exam-they-give-you-the-files">Practice files (DELETE in exam — they give you the files)</h2>
+<p>Two small files shaped EXACTLY like the real APIs: randomuser.me (<code>{"results": [...], "info": {...}}</code>) and dummyjson products (<code>{"products": [...], "total":..}</code>).</p></div>
+<pre><code>users = {<span class="st">&#x27;results&#x27;</span>: [
+    {<span class="st">&#x27;gender&#x27;</span>: <span class="st">&#x27;female&#x27;</span>, <span class="st">&#x27;name&#x27;</span>: {<span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Ms&#x27;</span>, <span class="st">&#x27;first&#x27;</span>: <span class="st">&#x27;Eliane&#x27;</span>, <span class="st">&#x27;last&#x27;</span>: <span class="st">&#x27;Lopez&#x27;</span>},
+     <span class="st">&#x27;location&#x27;</span>: {<span class="st">&#x27;street&#x27;</span>: {<span class="st">&#x27;number&#x27;</span>: <span class="nu">12</span>, <span class="st">&#x27;name&#x27;</span>: <span class="st">&#x27;Rue X&#x27;</span>}, <span class="st">&#x27;city&#x27;</span>: <span class="st">&#x27;Hagneck&#x27;</span>, <span class="st">&#x27;country&#x27;</span>: <span class="st">&#x27;Switzerland&#x27;</span>,
+                  <span class="st">&#x27;coordinates&#x27;</span>: {<span class="st">&#x27;latitude&#x27;</span>: <span class="st">&#x27;1.0&#x27;</span>, <span class="st">&#x27;longitude&#x27;</span>: <span class="st">&#x27;2.0&#x27;</span>}},
+     <span class="st">&#x27;email&#x27;</span>: <span class="st">&#x27;eliane.lopez@example.com&#x27;</span>, <span class="st">&#x27;login&#x27;</span>: {<span class="st">&#x27;uuid&#x27;</span>: <span class="st">&#x27;a1&#x27;</span>, <span class="st">&#x27;username&#x27;</span>: <span class="st">&#x27;eli99&#x27;</span>},
+     <span class="st">&#x27;dob&#x27;</span>: {<span class="st">&#x27;date&#x27;</span>: <span class="st">&#x27;1990-01-01T00:00:00Z&#x27;</span>, <span class="st">&#x27;age&#x27;</span>: <span class="nu">35</span>}, <span class="st">&#x27;phone&#x27;</span>: <span class="st">&#x27;077 746 05 01&#x27;</span>, <span class="st">&#x27;nat&#x27;</span>: <span class="st">&#x27;CH&#x27;</span>},
+    {<span class="st">&#x27;gender&#x27;</span>: <span class="st">&#x27;male&#x27;</span>, <span class="st">&#x27;name&#x27;</span>: {<span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Mr&#x27;</span>, <span class="st">&#x27;first&#x27;</span>: <span class="st">&#x27;Leandro&#x27;</span>, <span class="st">&#x27;last&#x27;</span>: <span class="st">&#x27;Roy&#x27;</span>},
+     <span class="st">&#x27;location&#x27;</span>: {<span class="st">&#x27;street&#x27;</span>: {<span class="st">&#x27;number&#x27;</span>: <span class="nu">5</span>, <span class="st">&#x27;name&#x27;</span>: <span class="st">&#x27;Main&#x27;</span>}, <span class="st">&#x27;city&#x27;</span>: <span class="st">&#x27;Grenoble&#x27;</span>, <span class="st">&#x27;country&#x27;</span>: <span class="st">&#x27;France&#x27;</span>,
+                  <span class="st">&#x27;coordinates&#x27;</span>: {<span class="st">&#x27;latitude&#x27;</span>: <span class="st">&#x27;3.0&#x27;</span>, <span class="st">&#x27;longitude&#x27;</span>: <span class="st">&#x27;4.0&#x27;</span>}},
+     <span class="st">&#x27;email&#x27;</span>: <span class="st">&#x27;leandro.roy@example.com&#x27;</span>, <span class="st">&#x27;login&#x27;</span>: {<span class="st">&#x27;uuid&#x27;</span>: <span class="st">&#x27;b2&#x27;</span>, <span class="st">&#x27;username&#x27;</span>: <span class="st">&#x27;leo&#x27;</span>},
+     <span class="st">&#x27;dob&#x27;</span>: {<span class="st">&#x27;date&#x27;</span>: <span class="st">&#x27;1985-05-05T00:00:00Z&#x27;</span>, <span class="st">&#x27;age&#x27;</span>: <span class="nu">40</span>}, <span class="st">&#x27;phone&#x27;</span>: <span class="st">&#x27;02-42-54-78-23&#x27;</span>, <span class="st">&#x27;nat&#x27;</span>: <span class="st">&#x27;FR&#x27;</span>}],
+    <span class="st">&#x27;info&#x27;</span>: {<span class="st">&#x27;seed&#x27;</span>: <span class="st">&#x27;abc&#x27;</span>, <span class="st">&#x27;results&#x27;</span>: <span class="nu">2</span>, <span class="st">&#x27;page&#x27;</span>: <span class="nu">1</span>, <span class="st">&#x27;version&#x27;</span>: <span class="st">&#x27;1.4&#x27;</span>}}
+json.dump(users, open(<span class="st">&#x27;users.json&#x27;</span>, <span class="st">&#x27;w&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>))
+
+products = {<span class="st">&#x27;products&#x27;</span>: [
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">1</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Mascara&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">9.99</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">7.17</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.94</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">5</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;mascara&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">23.2</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">14.4</span>},
+     <span class="st">&#x27;reviews&#x27;</span>: [{<span class="st">&#x27;rating&#x27;</span>: <span class="nu">2</span>, <span class="st">&#x27;comment&#x27;</span>: <span class="st">&#x27;Bad&#x27;</span>, <span class="st">&#x27;reviewerName&#x27;</span>: <span class="st">&#x27;John&#x27;</span>}, {<span class="st">&#x27;rating&#x27;</span>: <span class="nu">5</span>, <span class="st">&#x27;comment&#x27;</span>: <span class="st">&#x27;Great&#x27;</span>, <span class="st">&#x27;reviewerName&#x27;</span>: <span class="st">&#x27;Ann&#x27;</span>}]},
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">2</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Palette&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">19.99</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">5</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">3.28</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">44</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;beauty&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">12.4</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">8.6</span>}, <span class="st">&#x27;reviews&#x27;</span>: []},
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">3</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;iPhone 9&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;smartphones&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">549</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">12.96</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.69</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">94</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;phone&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">7</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">14</span>}, <span class="st">&#x27;reviews&#x27;</span>: [{<span class="st">&#x27;rating&#x27;</span>: <span class="nu">4</span>, <span class="st">&#x27;comment&#x27;</span>: <span class="st">&#x27;Ok&#x27;</span>, <span class="st">&#x27;reviewerName&#x27;</span>: <span class="st">&#x27;Sam&#x27;</span>}]},
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">4</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Galaxy&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;smartphones&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">1249</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">15.46</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.5</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">0</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;phone&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">8</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">15</span>}, <span class="st">&#x27;reviews&#x27;</span>: []},
+    {<span class="st">&#x27;id&#x27;</span>: <span class="nu">5</span>, <span class="st">&#x27;title&#x27;</span>: <span class="st">&#x27;Sofa&#x27;</span>, <span class="st">&#x27;category&#x27;</span>: <span class="st">&#x27;furniture&#x27;</span>, <span class="st">&#x27;price&#x27;</span>: <span class="nu">499</span>, <span class="st">&#x27;discountPercentage&#x27;</span>: <span class="nu">3</span>, <span class="st">&#x27;rating&#x27;</span>: <span class="nu">4.8</span>, <span class="st">&#x27;stock&#x27;</span>: <span class="nu">7</span>,
+     <span class="st">&#x27;tags&#x27;</span>: [<span class="st">&#x27;home&#x27;</span>], <span class="st">&#x27;dimensions&#x27;</span>: {<span class="st">&#x27;width&#x27;</span>: <span class="nu">200</span>, <span class="st">&#x27;height&#x27;</span>: <span class="nu">90</span>}, <span class="st">&#x27;reviews&#x27;</span>: []}],
+    <span class="st">&#x27;total&#x27;</span>: <span class="nu">5</span>, <span class="st">&#x27;skip&#x27;</span>: <span class="nu">0</span>, <span class="st">&#x27;limit&#x27;</span>: <span class="nu">5</span>}
+json.dump(products, open(<span class="st">&#x27;products.json&#x27;</span>, <span class="st">&#x27;w&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>))</code></pre>
+<div class="md"><h2 id="helper-load-json-from-url-or-file-memorise-the-idea-copy-the-code">Helper: load JSON from URL OR file (memorise the idea, copy the code)</h2>
+<p><strong>Situation (Task 1.1–1.3):</strong> "send a GET request, check <code>status_code</code>, don't crash if it fails, load with <code>response.json()</code>".</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>requests.get(url, timeout=10)</code></td><td>URL (query params can be in it: <code>?results=10</code>), seconds to wait</td><td><code>response</code></td></tr><tr><td><code>response.status_code</code></td><td>—</td><td>200 = OK, 404 = not found, 500 = server error</td></tr><tr><td><code>response.json()</code></td><td>—</td><td>dict/list from the body</td></tr><tr><td><code>response.raise_for_status()</code></td><td>—</td><td>raises an error if status is not 2xx</td></tr><tr><td><code>json.load(open(path))</code></td><td>open file</td><td>dict/list</td></tr><tr><td><code>try: ... except Exception as e:</code></td><td>—</td><td>run code; if ANY error, jump to except instead of crashing</td></tr></table></div>
+<p><strong>Variants:</strong> "exit if it fails" in a script → <code>import sys; sys.exit(1)</code> (in Jupyter just <code>return None</code> / print) ; params as dict → <code>requests.get(url, params={'results': 10})</code> ; file is JSON-lines → <code>pd.read_json(path, lines=True)</code> ; file is plain array → <code>pd.read_json(path)</code>.</p></div>
+<pre><code><span class="kw">def</span> load_json(url=<span class="kw">None</span>, path=<span class="kw">None</span>):
+    <span class="st">&quot;&quot;&quot;Return the parsed JSON (dict/list) from url; if that fails, from local file `path`.&quot;&quot;&quot;</span>
+    <span class="kw">if</span> url:
+        <span class="kw">try</span>:
+            <span class="kw">import</span> requests                                  <span class="cm"># inside try: no crash if not installed</span>
+            response = requests.get(url, timeout=<span class="nu">10</span>)
+            <span class="kw">if</span> response.status_code == <span class="nu">200</span>:                  <span class="cm"># Task 1.2: check before using</span>
+                <span class="kw">print</span>(<span class="st">&#x27;fetched&#x27;</span>, url)
+                <span class="kw">return</span> response.json()                       <span class="cm"># Task 1.3</span>
+            <span class="kw">print</span>(<span class="st">&#x27;Request failed, status code:&#x27;</span>, response.status_code)
+        <span class="kw">except</span> Exception <span class="kw">as</span> e:                               <span class="cm"># no internet / no requests / timeout</span>
+            <span class="kw">print</span>(<span class="st">&#x27;Request error:&#x27;</span>, type(e).__name__)
+    <span class="kw">if</span> path:
+        <span class="kw">with</span> open(path, encoding=<span class="st">&#x27;utf-8&#x27;</span>) <span class="kw">as</span> f:
+            <span class="kw">print</span>(<span class="st">&#x27;loaded local file&#x27;</span>, path)
+            <span class="kw">return</span> json.load(f)
+    <span class="kw">print</span>(<span class="st">&#x27;No data loaded&#x27;</span>)
+    <span class="kw">return</span> <span class="kw">None</span>
+
+<span class="edit">data = load_json(<span class="st">&#x27;https://randomuser.me/api/&#x27;</span>, <span class="st">&#x27;users.json&#x27;</span>)    <span class="cm"># &lt;-- EDIT url / file name</span></span></code></pre>
+<div class="md"><h2 id="task-1-4-describe-every-top-level-key">Task 1.4 — Describe every top-level key</h2>
+<p><strong>Situation:</strong> "for every top-level key print the key, the type of its value, and if it's a list its length and the type of its first element".</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>d.items()</code></td><td>a dict</td><td>pairs (key, value) for a <code>for k, v in ...</code> loop</td></tr><tr><td><code>type(v).__name__</code></td><td>any value</td><td>type name as text: 'dict', 'list', 'str', 'int', 'float', 'bool', 'NoneType'</td></tr><tr><td><code>isinstance(v, list)</code></td><td>value, type</td><td>True/False</td></tr><tr><td><code>len(v)</code></td><td>list/dict/str</td><td>size</td></tr><tr><td><code>f'{a} -&gt; {b}'</code></td><td>—</td><td>text with values inserted</td></tr></table></div>
+<p><strong>Variants:</strong> also describe dicts → add <code>elif isinstance(value, dict): print('  keys:', list(value.keys()))</code> ; describe the FIRST user instead of the top level → <code>describe_keys(data['results'][0])</code>.</p></div>
+<pre><code><span class="kw">def</span> describe_keys(obj):
+    <span class="st">&quot;&quot;&quot;Print key, value type, and list details for every top-level key of a dict.&quot;&quot;&quot;</span>
+    <span class="kw">for</span> key, value <span class="kw">in</span> obj.items():
+        line = f<span class="st">&#x27;{key}: {type(value).__name__}&#x27;</span>
+        <span class="kw">if</span> isinstance(value, list):
+            first_type = type(value[<span class="nu">0</span>]).__name__ <span class="kw">if</span> len(value) &gt; <span class="nu">0</span> <span class="kw">else</span> <span class="st">&#x27;empty&#x27;</span>   <span class="cm"># &quot;(if any)&quot;</span>
+            line += f<span class="st">&#x27; | length={len(value)} | first element type={first_type}&#x27;</span>
+        <span class="kw">print</span>(line)
+
+describe_keys(data)</code></pre>
+<div class="md"><h2 id="task-2-recursive-extract-all-keys">Task 2 — Recursive <code>extract_all_keys</code></h2>
+<p><strong>Situation:</strong> collect EVERY key at ANY depth. Recursion = the function calls itself on the inner parts. Three cases to remember: <strong>dict</strong> → take its keys + recurse into each value ; <strong>list</strong> → recurse into each item ; <strong>anything else</strong> → nothing to add.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>set()</code> / <code>s.add(x)</code> / <code>s.update(other)</code></td><td>— / one item / many items</td><td>a set = unique values only</td></tr><tr><td><code>sorted(s)</code></td><td>any collection</td><td>sorted list</td></tr></table></div>
+<p><strong>Variants:</strong></p>
+<ul><li>Full paths like <code>location.street.name</code> → see <code>extract_paths</code> below.</li><li>Count how often each key appears → use <code>collections.Counter</code> and <code>counter[key] += 1</code> instead of a set.</li><li>Max depth of nesting → <code>return 1 + max(depth(v) for v in obj.values())</code> pattern (see below).</li><li>Find all values of one key (e.g. every 'city') → <code>find_values</code> below.</li></ul></div>
+<pre><code><span class="kw">def</span> extract_all_keys(obj):
+    <span class="st">&quot;&quot;&quot;Return a set of every key in nested dicts/lists.&quot;&quot;&quot;</span>
+    keys = set()
+    <span class="kw">if</span> isinstance(obj, dict):
+        <span class="kw">for</span> key, value <span class="kw">in</span> obj.items():
+            keys.add(key)                          <span class="cm"># this level&#x27;s key</span>
+            keys.update(extract_all_keys(value))   <span class="cm"># keys deeper inside the value</span>
+    <span class="kw">elif</span> isinstance(obj, list):
+        <span class="kw">for</span> item <span class="kw">in</span> obj:
+            keys.update(extract_all_keys(item))    <span class="cm"># each list element may contain dicts</span>
+    <span class="kw">return</span> keys                                    <span class="cm"># str/int/float -&gt; empty set</span>
+
+all_keys = extract_all_keys(data)
+<span class="kw">print</span>(len(all_keys), <span class="st">&#x27;unique keys&#x27;</span>)
+<span class="kw">print</span>(sorted(all_keys))</code></pre>
+<pre><code><span class="cm"># VARIANT helpers (only if asked)</span>
+<span class="kw">def</span> extract_paths(obj, prefix=<span class="st">&#x27;&#x27;</span>):
+    <span class="st">&quot;&quot;&quot;Set of full dotted paths, e.g. &#x27;results.location.city&#x27;.&quot;&quot;&quot;</span>
+    paths = set()
+    <span class="kw">if</span> isinstance(obj, dict):
+        <span class="kw">for</span> key, value <span class="kw">in</span> obj.items():
+            path = f<span class="st">&#x27;{prefix}.{key}&#x27;</span> <span class="kw">if</span> prefix <span class="kw">else</span> key
+            paths.add(path)
+            paths.update(extract_paths(value, path))
+    <span class="kw">elif</span> isinstance(obj, list):
+        <span class="kw">for</span> item <span class="kw">in</span> obj:
+            paths.update(extract_paths(item, prefix))   <span class="cm"># list index not added to path</span>
+    <span class="kw">return</span> paths
+
+<span class="kw">def</span> find_values(obj, target):
+    <span class="st">&quot;&quot;&quot;List of all values stored under key `target`, at any depth.&quot;&quot;&quot;</span>
+    found = []
+    <span class="kw">if</span> isinstance(obj, dict):
+        <span class="kw">for</span> key, value <span class="kw">in</span> obj.items():
+            <span class="kw">if</span> key == target:
+                found.append(value)
+            found.extend(find_values(value, target))
+    <span class="kw">elif</span> isinstance(obj, list):
+        <span class="kw">for</span> item <span class="kw">in</span> obj:
+            found.extend(find_values(item, target))
+    <span class="kw">return</span> found
+
+<span class="kw">def</span> max_depth(obj):
+    <span class="st">&quot;&quot;&quot;How many levels of dict/list nesting.&quot;&quot;&quot;</span>
+    <span class="kw">if</span> isinstance(obj, dict) <span class="kw">and</span> obj:
+        <span class="kw">return</span> <span class="nu">1</span> + max(max_depth(v) <span class="kw">for</span> v <span class="kw">in</span> obj.values())
+    <span class="kw">if</span> isinstance(obj, list) <span class="kw">and</span> obj:
+        <span class="kw">return</span> <span class="nu">1</span> + max(max_depth(v) <span class="kw">for</span> v <span class="kw">in</span> obj)
+    <span class="kw">return</span> <span class="nu">0</span>
+
+<span class="kw">print</span>(sorted(extract_paths(data))[:<span class="nu">8</span>])
+<span class="kw">print</span>(find_values(data, <span class="st">&#x27;city&#x27;</span>))
+<span class="kw">print</span>(<span class="st">&#x27;depth:&#x27;</span>, max_depth(data))</code></pre>
+<div class="md"><h2 id="task-3-flatten-with-json-normalize-safe-column-selection">Task 3 — Flatten with <code>json_normalize</code> + safe column selection</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>pd.json_normalize(list_of_dicts, sep='_')</code></td><td>records; <code>sep</code> joins nested names (<code>location</code> + <code>city</code> → <code>location_city</code>)</td><td>flat DataFrame</td></tr><tr><td><code>json_normalize(..., max_level=1)</code></td><td>how deep to flatten</td><td>stops flattening after that level</td></tr><tr><td><code>json_normalize(..., record_path='reviews', meta=['id','title'])</code></td><td>the inner list to explode; parent fields to copy onto each row</td><td>one row per inner item</td></tr><tr><td><code>df.shape</code> / <code>df.columns.tolist()</code> / <code>df.head()</code></td><td>—</td><td>(rows, cols) / list of names / first 5 rows</td></tr><tr><td><code>[c for c in wanted if c in df.columns]</code></td><td>—</td><td>only the columns that exist (no KeyError)</td></tr><tr><td><code>df.reindex(columns=wanted)</code></td><td>list</td><td>missing columns are created as NaN (also no crash)</td></tr></table></div>
+<p><strong>Variants:</strong> dot names instead → <code>sep='.'</code> ; rename columns → <code>df.rename(columns={'name_first': 'First'})</code> ; age filter → <code>df[df['dob_age'] &gt; 30]</code> ; count by country → <code>df['location_country'].value_counts()</code>.</p></div>
+<pre><code><span class="edit">data10 = load_json(<span class="st">&#x27;https://randomuser.me/api/?results=10&#x27;</span>, <span class="st">&#x27;users.json&#x27;</span>)   <span class="cm"># &lt;-- EDIT</span></span>
+df = pd.json_normalize(data10[<span class="st">&#x27;results&#x27;</span>], sep=<span class="st">&#x27;_&#x27;</span>)      <span class="cm"># nested -&gt; location_city, login_username, dob_age ...</span>
+<span class="kw">print</span>(df.shape)
+<span class="kw">print</span>(df.columns.tolist())
+df.head()</code></pre>
+<pre><code><span class="cm"># Task 3.5 + 3.6 - pick useful columns WITHOUT crashing if one is missing</span>
+<span class="edit">wanted = [<span class="st">&#x27;name_first&#x27;</span>, <span class="st">&#x27;name_last&#x27;</span>, <span class="st">&#x27;email&#x27;</span>, <span class="st">&#x27;phone&#x27;</span>, <span class="st">&#x27;location_city&#x27;</span>, <span class="st">&#x27;location_country&#x27;</span>]   <span class="cm"># &lt;-- EDIT</span></span>
+<span class="kw">try</span>:
+    contacts = df[wanted]                                   <span class="cm"># fails with KeyError if any column is missing</span>
+<span class="kw">except</span> KeyError <span class="kw">as</span> e:
+    missing = [c <span class="kw">for</span> c <span class="kw">in</span> wanted <span class="kw">if</span> c <span class="kw">not</span> <span class="kw">in</span> df.columns]
+    <span class="kw">print</span>(<span class="st">&#x27;Missing columns, skipped:&#x27;</span>, missing)
+    contacts = df[[c <span class="kw">for</span> c <span class="kw">in</span> wanted <span class="kw">if</span> c <span class="kw">in</span> df.columns]]  <span class="cm"># keep the ones that exist</span>
+contacts</code></pre>
+<div class="md"><h2 id="task-4-products-normalize-new-column-multi-condition-filter-summary-export">Task 4 — Products: normalize, new column, multi-condition filter, summary, export</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>(expr).round(2)</code></td><td>decimals</td><td>rounded column</td></tr><tr><td><code>df['category'].isin(['a','b'])</code></td><td>list of allowed values</td><td>True/False per row</td></tr><tr><td><code>(cond1) &amp; (cond2) &amp; (cond3)</code></td><td>boolean conditions, EACH in brackets</td><td>AND of all (<code>|</code> = OR, <code>~</code> = NOT)</td></tr><tr><td><code>df.groupby('category').agg(Name=('col','func'))</code></td><td>group column, named aggregations</td><td>summary table</td></tr><tr><td><code>df.to_csv('file.csv', index=False)</code></td><td>file name</td><td>saved file (no index column)</td></tr></table></div>
+<p><strong>Variants:</strong> price range → <code>df['price'].between(10, 100)</code> ; title contains → <code>df['title'].str.contains('Phone', case=False)</code> ; sort → <code>.sort_values('rating', ascending=False)</code> ; top 5 → <code>.nlargest(5, 'rating')</code> ; one row per review → <code>pd.json_normalize(products, record_path='reviews', meta=['id','title'])</code> ; tags list as text → <code>df['tags'] = df['tags'].str.join(', ')</code>.</p></div>
+<pre><code><span class="edit">pdata = load_json(<span class="st">&#x27;https://dummyjson.com/products?limit=30&#x27;</span>, <span class="st">&#x27;products.json&#x27;</span>)   <span class="cm"># &lt;-- EDIT</span></span>
+prod = pd.json_normalize(pdata[<span class="st">&#x27;products&#x27;</span>])            <span class="cm"># dimensions -&gt; dimensions.width, dimensions.height</span>
+prod[<span class="st">&#x27;discounted_price&#x27;</span>] = (prod[<span class="st">&#x27;price&#x27;</span>] * (<span class="nu">1</span> - prod[<span class="st">&#x27;discountPercentage&#x27;</span>] / <span class="nu">100</span>)).round(<span class="nu">2</span>)
+
+filtered = prod[
+<span class="edit">    prod[<span class="st">&#x27;category&#x27;</span>].isin([<span class="st">&#x27;beauty&#x27;</span>, <span class="st">&#x27;smartphones&#x27;</span>])   <span class="cm"># &lt;-- EDIT categories</span></span>
+<span class="edit">    &amp; (prod[<span class="st">&#x27;rating&#x27;</span>] &gt;= <span class="nu">4.5</span>)                          <span class="cm"># &lt;-- EDIT rating rule</span></span>
+    &amp; (prod[<span class="st">&#x27;stock&#x27;</span>] &gt; <span class="nu">0</span>)                              <span class="cm"># strictly greater</span>
+]
+filtered[[<span class="st">&#x27;id&#x27;</span>, <span class="st">&#x27;title&#x27;</span>, <span class="st">&#x27;category&#x27;</span>, <span class="st">&#x27;price&#x27;</span>, <span class="st">&#x27;discounted_price&#x27;</span>, <span class="st">&#x27;rating&#x27;</span>, <span class="st">&#x27;stock&#x27;</span>]]</code></pre>
+<pre><code><span class="cm"># &quot;aggregated summary&quot; = one row per category</span>
+category_summary = (filtered.groupby(<span class="st">&#x27;category&#x27;</span>)
+                    .agg(product_count=(<span class="st">&#x27;id&#x27;</span>, <span class="st">&#x27;count&#x27;</span>),
+                         avg_price=(<span class="st">&#x27;price&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>),
+                         avg_discounted_price=(<span class="st">&#x27;discounted_price&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>),
+                         avg_rating=(<span class="st">&#x27;rating&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>),
+                         total_stock=(<span class="st">&#x27;stock&#x27;</span>, <span class="st">&#x27;sum&#x27;</span>))
+                    .round(<span class="nu">2</span>)
+                    .reset_index())                    <span class="cm"># category back to a normal column</span>
+<span class="kw">print</span>(category_summary)
+
+filtered.to_csv(<span class="st">&#x27;filtered_products.csv&#x27;</span>, index=<span class="kw">False</span>)
+category_summary.to_csv(<span class="st">&#x27;category_summary.csv&#x27;</span>, index=<span class="kw">False</span>)
+<span class="kw">print</span>(<span class="st">&#x27;saved filtered_products.csv and category_summary.csv&#x27;</span>)</code></pre>
+<pre><code><span class="cm"># VARIANT: one row per review (nested list inside each product)</span>
+reviews = pd.json_normalize(pdata[<span class="st">&#x27;products&#x27;</span>], record_path=<span class="st">&#x27;reviews&#x27;</span>, meta=[<span class="st">&#x27;id&#x27;</span>, <span class="st">&#x27;title&#x27;</span>])
+reviews</code></pre></main></body></html>

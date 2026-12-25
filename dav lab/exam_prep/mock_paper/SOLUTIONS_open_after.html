@@ -1,0 +1,240 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Mock Paper Solutions</title>
+<meta name="description" content="Worked solutions and check values for the 2-hour mock paper"><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--card:#ffffff;--line:#e4e1d8;--accent:#1f5f8b;
+--code-bg:#f4f2ec;--kw:#8a3ffc;--str:#0b7a3e;--com:#b4530a;--num:#a3165c;--edit:#fff1c2;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;
+--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;
+--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .6em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.5em 0 .4em}
+a{color:var(--accent)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:.6em 0 1.4em}
+pre code{background:none;padding:0;font-size:inherit}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--str)}.cm{color:var(--com);font-style:italic}.nu{color:var(--num)}
+.edit{background:var(--edit);display:inline-block;min-width:100%}
+.tbl{overflow-x:auto;margin:.6em 0 1em}
+table{border-collapse:collapse;font-size:.92rem;min-width:60%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+ul{padding-left:1.3em}li{margin:.2em 0}
+.md{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 18px;margin:1.2em 0 .4em}
+.md h1,.md h2{border-top:none;margin-top:.6em;padding-top:0}
+.legend{font-size:.85rem;color:var(--muted)}
+nav.toc{font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin-bottom:1em}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0}
+</style></head>
+<body><main><nav class="toc"><strong>Jump to:</strong><br><a href="#mock-paper-solutions-open-only-after-your-2-hours">MOCK PAPER — SOLUTIONS (open only AFTER your 2 hours)</a><a href="#section-a-json-20">Section A — JSON (20)</a><a href="#section-b-scraping-the-downloaded-shop-html-20">Section B — Scraping the downloaded shop.html (20)</a><a href="#section-c-pandas-cleaning-20">Section C — Pandas cleaning (20)</a><a href="#section-d-multiindex-20-uses-items-from-a3-or-data-fallback-order-items-csv">Section D — MultiIndex (20)  (uses items from A3, or data/fallback_order_items.csv)</a><a href="#section-e-power-bi-check-values-computed-with-pandas-same-steps-as-power-query">Section E — Power BI check values (computed with pandas, same steps as Power Query)</a></nav>
+<p class="legend">Colours: <span class="cm">orange italic = explanation comments</span> · <span class="edit">yellow line = change this in the exam</span></p>
+<div class="md"><h1 id="mock-paper-solutions-open-only-after-your-2-hours">MOCK PAPER — SOLUTIONS (open only AFTER your 2 hours)</h1>
+<p>Run from the <code>mock_paper</code> folder (files are in <code>data/</code>). Mark yourself with the marking scheme in <code>paper.html</code>. Each answer has a <strong>✔ check</strong> line: compare your number with it.</p></div>
+<pre><code><span class="kw">import</span> pandas <span class="kw">as</span> pd, numpy <span class="kw">as</span> np, json, io, os, pathlib
+idx = pd.IndexSlice
+D = <span class="st">&#x27;data/&#x27;</span>                                   <span class="cm"># folder with the paper&#x27;s files</span></code></pre>
+<div class="md"><h2 id="section-a-json-20">Section A — JSON (20)</h2>
+<h3 id="a1-3-load-describe-top-level">A1 (3) load + describe top level</h3></div>
+<pre><code><span class="kw">with</span> open(D + <span class="st">&#x27;orders.json&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>) <span class="kw">as</span> f:
+    data = json.load(f)
+<span class="kw">for</span> k, v <span class="kw">in</span> data.items():
+    <span class="kw">print</span>(k, <span class="st">&#x27;-&gt;&#x27;</span>, type(v).__name__, len(v) <span class="kw">if</span> isinstance(v, (list, dict)) <span class="kw">else</span> <span class="st">&#x27;&#x27;</span>)
+<span class="kw">print</span>(<span class="st">&#x27;orders:&#x27;</span>, len(data[<span class="st">&#x27;orders&#x27;</span>]))         <span class="cm"># ✔ 42</span></code></pre>
+<div class="md"><h3 id="a2-5-recursion-all-unique-keys-maximum-nesting-depth">A2 (5) recursion: all unique keys + maximum nesting depth</h3></div>
+<pre><code><span class="kw">def</span> extract_all_keys(obj):
+    keys = set()
+    <span class="kw">if</span> isinstance(obj, dict):
+        <span class="kw">for</span> k, v <span class="kw">in</span> obj.items():
+            keys.add(k)
+            keys.update(extract_all_keys(v))
+    <span class="kw">elif</span> isinstance(obj, list):
+        <span class="kw">for</span> item <span class="kw">in</span> obj:
+            keys.update(extract_all_keys(item))
+    <span class="kw">return</span> keys
+
+<span class="kw">def</span> max_depth(obj):
+    <span class="kw">if</span> isinstance(obj, dict):
+        <span class="kw">return</span> <span class="nu">1</span> + max((max_depth(v) <span class="kw">for</span> v <span class="kw">in</span> obj.values()), default=<span class="nu">0</span>)
+    <span class="kw">if</span> isinstance(obj, list):
+        <span class="kw">return</span> <span class="nu">1</span> + max((max_depth(v) <span class="kw">for</span> v <span class="kw">in</span> obj), default=<span class="nu">0</span>)
+    <span class="kw">return</span> <span class="nu">0</span>
+
+all_keys = sorted(extract_all_keys(data))
+<span class="kw">print</span>(len(all_keys), all_keys)               <span class="cm"># ✔ 30 unique keys</span>
+<span class="kw">print</span>(<span class="st">&#x27;depth:&#x27;</span>, max_depth(data))             <span class="cm"># ✔ 5  (data -&gt; orders list -&gt; order -&gt; customer -&gt; contact)</span></code></pre>
+<div class="md"><h3 id="a3-6-one-row-per-item-with-order-customer-info-record-path-meta">A3 (6) one row per ITEM with order + customer info (record_path + meta)</h3></div>
+<pre><code>items = pd.json_normalize(data[<span class="st">&#x27;orders&#x27;</span>], record_path=<span class="st">&#x27;items&#x27;</span>,
+                          meta=[<span class="st">&#x27;order_id&#x27;</span>, <span class="st">&#x27;date&#x27;</span>, <span class="st">&#x27;branch&#x27;</span>, <span class="st">&#x27;status&#x27;</span>, [<span class="st">&#x27;customer&#x27;</span>, <span class="st">&#x27;id&#x27;</span>], [<span class="st">&#x27;customer&#x27;</span>, <span class="st">&#x27;name&#x27;</span>]],
+                          sep=<span class="st">&#x27;_&#x27;</span>)
+items[<span class="st">&#x27;unit_price&#x27;</span>] = pd.to_numeric(items[<span class="st">&#x27;unit_price&#x27;</span>].str.replace(<span class="st">&#x27;,&#x27;</span>, <span class="st">&#x27;&#x27;</span>), errors=<span class="st">&#x27;coerce&#x27;</span>)   <span class="cm"># &#x27;1,299&#x27; -&gt; 1299</span>
+items[<span class="st">&#x27;line_total&#x27;</span>] = items[<span class="st">&#x27;qty&#x27;</span>] * items[<span class="st">&#x27;unit_price&#x27;</span>]
+items[<span class="st">&#x27;status&#x27;</span>] = items[<span class="st">&#x27;status&#x27;</span>].str.strip().str.lower()     <span class="cm"># &#x27;Cancelled &#x27; / &#x27;Delivered&#x27; -&gt; one spelling</span>
+<span class="kw">print</span>(items.shape)                                            <span class="cm"># ✔ (85, 10)</span>
+<span class="kw">print</span>(items[<span class="st">&#x27;status&#x27;</span>].value_counts())
+<span class="kw">print</span>(<span class="st">&#x27;delivered revenue:&#x27;</span>, items.loc[items[<span class="st">&#x27;status&#x27;</span>] == <span class="st">&#x27;delivered&#x27;</span>, <span class="st">&#x27;line_total&#x27;</span>].sum())   <span class="cm"># ✔ 464,184</span></code></pre>
+<div class="md"><h3 id="a4-6-one-row-per-order-safe-columns-missing-payment-save">A4 (6) one row per ORDER, safe columns, missing payment, save</h3></div>
+<pre><code>orders = pd.json_normalize(data[<span class="st">&#x27;orders&#x27;</span>], sep=<span class="st">&#x27;_&#x27;</span>)
+wanted = [<span class="st">&#x27;order_id&#x27;</span>, <span class="st">&#x27;customer_name&#x27;</span>, <span class="st">&#x27;customer_contact_email&#x27;</span>, <span class="st">&#x27;payment_method&#x27;</span>, <span class="st">&#x27;payment_paid&#x27;</span>, <span class="st">&#x27;coupon_code&#x27;</span>]
+cols = [c <span class="kw">for</span> c <span class="kw">in</span> wanted <span class="kw">if</span> c <span class="kw">in</span> orders.columns]             <span class="cm"># coupon_code does not exist -&gt; skipped, no KeyError</span>
+<span class="kw">print</span>(<span class="st">&#x27;missing columns:&#x27;</span>, [c <span class="kw">for</span> c <span class="kw">in</span> wanted <span class="kw">if</span> c <span class="kw">not</span> <span class="kw">in</span> orders.columns])
+out = orders[cols]
+<span class="kw">print</span>(<span class="st">&#x27;orders without payment info:&#x27;</span>, out[<span class="st">&#x27;payment_method&#x27;</span>].isna().sum())     <span class="cm"># ✔ 8</span>
+<span class="kw">print</span>(<span class="st">&#x27;orders without email:&#x27;</span>, out[<span class="st">&#x27;customer_contact_email&#x27;</span>].isna().sum())    <span class="cm"># ✔ 8</span>
+out.to_csv(<span class="st">&#x27;orders_flat.csv&#x27;</span>, index=<span class="kw">False</span>)
+out.head()</code></pre>
+<div class="md"><h2 id="section-b-scraping-the-downloaded-shop-html-20">Section B — Scraping the downloaded <code>shop.html</code> (20)</h2>
+<p>Main answer with BeautifulSoup (always works offline). Playwright version at the end of the section. <strong>Trap:</strong> the featured box (<code>aside</code>) also has a <code>.product-card</code> → select only inside <code>main</code> (<code>#catalog</code>).</p></div>
+<pre><code><span class="kw">from</span> bs4 <span class="kw">import</span> BeautifulSoup
+soup = BeautifulSoup(open(D + <span class="st">&#x27;shop.html&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>).read(), <span class="st">&#x27;html.parser&#x27;</span>)
+<span class="kw">print</span>(<span class="st">&#x27;all cards:&#x27;</span>, len(soup.select(<span class="st">&#x27;.product-card&#x27;</span>)))          <span class="cm"># 13 (includes featured!)</span>
+cards = soup.select(<span class="st">&#x27;main#catalog .product-card&#x27;</span>)
+<span class="kw">print</span>(<span class="st">&#x27;catalog cards:&#x27;</span>, len(cards))                              <span class="cm"># ✔ B1: 12</span></code></pre>
+<div class="md"><h3 id="b2-8-extract-every-field-missing-price-must-not-crash">B2 (8) extract every field, missing price must not crash</h3></div>
+<pre><code>BASE = <span class="st">&#x27;https://davmart.pk&#x27;</span>
+<span class="kw">def</span> text_of(parent, css):
+    el = parent.select_one(css)
+    <span class="kw">return</span> el.get_text(strip=<span class="kw">True</span>) <span class="kw">if</span> el <span class="kw">else</span> <span class="kw">None</span>
+
+<span class="kw">def</span> to_number(txt):
+    <span class="kw">return</span> float(txt.replace(<span class="st">&#x27;Rs&#x27;</span>, <span class="st">&#x27;&#x27;</span>).replace(<span class="st">&#x27;,&#x27;</span>, <span class="st">&#x27;&#x27;</span>).strip()) <span class="kw">if</span> txt <span class="kw">else</span> np.nan
+
+rows = []
+<span class="kw">for</span> c <span class="kw">in</span> cards:
+    rows.append({
+        <span class="st">&#x27;sku&#x27;</span>: c.get(<span class="st">&#x27;data-sku&#x27;</span>),                                       <span class="cm"># attribute of the card itself</span>
+        <span class="st">&#x27;title&#x27;</span>: text_of(c, <span class="st">&#x27;h3.title&#x27;</span>),
+        <span class="st">&#x27;category&#x27;</span>: text_of(c, <span class="st">&#x27;p.cat&#x27;</span>),
+        <span class="st">&#x27;price&#x27;</span>: to_number(text_of(c, <span class="st">&#x27;.price&#x27;</span>)),
+        <span class="st">&#x27;old_price&#x27;</span>: to_number(text_of(c, <span class="st">&#x27;.old-price&#x27;</span>)),
+        <span class="st">&#x27;rating&#x27;</span>: float(c.select_one(<span class="st">&#x27;.rating&#x27;</span>)[<span class="st">&#x27;data-stars&#x27;</span>]),          <span class="cm"># attribute, not text</span>
+        <span class="st">&#x27;in_stock&#x27;</span>: <span class="st">&#x27;out-of-stock&#x27;</span> <span class="kw">not</span> <span class="kw">in</span> c.get(<span class="st">&#x27;class&#x27;</span>, []),
+        <span class="st">&#x27;url&#x27;</span>: BASE + c.select_one(<span class="st">&#x27;a&#x27;</span>)[<span class="st">&#x27;href&#x27;</span>],
+        <span class="st">&#x27;image&#x27;</span>: BASE + c.select_one(<span class="st">&#x27;img&#x27;</span>)[<span class="st">&#x27;src&#x27;</span>],
+        <span class="st">&#x27;n_reviews&#x27;</span>: len(c.select(<span class="st">&#x27;li.review&#x27;</span>)),
+    })
+products = pd.DataFrame(rows)
+<span class="kw">print</span>(<span class="st">&#x27;missing price:&#x27;</span>, products[<span class="st">&#x27;price&#x27;</span>].isna().sum())               <span class="cm"># ✔ 1 (Running Shoes)</span>
+<span class="kw">print</span>(<span class="st">&#x27;out of stock:&#x27;</span>, (~products[<span class="st">&#x27;in_stock&#x27;</span>]).sum())                  <span class="cm"># ✔ 3</span>
+<span class="kw">print</span>(<span class="st">&#x27;average rating:&#x27;</span>, round(products[<span class="st">&#x27;rating&#x27;</span>].mean(), <span class="nu">2</span>))          <span class="cm"># ✔ 4.24</span>
+products</code></pre>
+<div class="md"><h3 id="b3-4-branches-table">B3 (4) branches table</h3></div>
+<pre><code>branches = pd.read_html(io.StringIO(str(soup.select_one(<span class="st">&#x27;table#branches&#x27;</span>))))[<span class="nu">0</span>]
+branches.columns = [<span class="st">&#x27;branch&#x27;</span>, <span class="st">&#x27;city&#x27;</span>, <span class="st">&#x27;manager&#x27;</span>, <span class="st">&#x27;opened&#x27;</span>]
+branches                                                              <span class="cm"># ✔ 3 rows</span></code></pre>
+<div class="md"><h3 id="b4-5-discount-top-3-save-json-csv">B4 (5) discount %, top 3, save JSON + CSV</h3></div>
+<pre><code>products[<span class="st">&#x27;discount_pct&#x27;</span>] = ((products[<span class="st">&#x27;old_price&#x27;</span>] - products[<span class="st">&#x27;price&#x27;</span>]) / products[<span class="st">&#x27;old_price&#x27;</span>] * <span class="nu">100</span>).round(<span class="nu">1</span>)
+top3 = products.dropna(subset=[<span class="st">&#x27;discount_pct&#x27;</span>]).nlargest(<span class="nu">3</span>, <span class="st">&#x27;discount_pct&#x27;</span>)[[<span class="st">&#x27;title&#x27;</span>, <span class="st">&#x27;price&#x27;</span>, <span class="st">&#x27;old_price&#x27;</span>, <span class="st">&#x27;discount_pct&#x27;</span>]]
+<span class="kw">print</span>(top3)                                     <span class="cm"># ✔ Cotton T-Shirt 25.0, Gel Pens 25.0, Desk Organizer 24.0</span>
+products.to_csv(<span class="st">&#x27;products.csv&#x27;</span>, index=<span class="kw">False</span>)
+products.to_json(<span class="st">&#x27;products.json&#x27;</span>, orient=<span class="st">&#x27;records&#x27;</span>, indent=<span class="nu">2</span>)
+<span class="kw">print</span>(json.dumps(rows[:<span class="nu">2</span>], indent=<span class="nu">2</span>))</code></pre>
+<div class="md"><h3 id="b-playwright-version-what-lab-1-used-needs-playwright-playwright-install-chromium">B (Playwright version — what Lab 1 used). Needs <code>playwright</code> + <code>playwright install chromium</code>.</h3>
+<pre><code><span class="kw">from</span> playwright.async_api <span class="kw">import</span> async_playwright
+<span class="kw">async</span> <span class="kw">with</span> async_playwright() <span class="kw">as</span> p:
+    browser = <span class="kw">await</span> p.chromium.launch()
+    page = <span class="kw">await</span> browser.new_page()
+    <span class="kw">await</span> page.goto(pathlib.Path(D + <span class="st">&#x27;shop.html&#x27;</span>).resolve().as_uri())
+    <span class="kw">try</span>:                                                     <span class="cm"># popup handling: must not crash if absent</span>
+        <span class="kw">await</span> page.click(<span class="st">&#x27;#cookie-banner .accept&#x27;</span>, timeout=<span class="nu">2000</span>)
+    <span class="kw">except</span> Exception:
+        pass
+    <span class="kw">await</span> page.screenshot(path=<span class="st">&#x27;shop.png&#x27;</span>, full_page=<span class="kw">True</span>)
+    rows_pw = []
+    <span class="kw">for</span> c <span class="kw">in</span> <span class="kw">await</span> page.query_selector_all(<span class="st">&#x27;main#catalog .product-card&#x27;</span>):
+        t = <span class="kw">await</span> c.query_selector(<span class="st">&#x27;h3.title&#x27;</span>); pr = <span class="kw">await</span> c.query_selector(<span class="st">&#x27;.price&#x27;</span>)
+        rows_pw.append({<span class="st">&#x27;sku&#x27;</span>: <span class="kw">await</span> c.get_attribute(<span class="st">&#x27;data-sku&#x27;</span>),
+                        <span class="st">&#x27;title&#x27;</span>: <span class="kw">await</span> t.inner_text() <span class="kw">if</span> t <span class="kw">else</span> <span class="kw">None</span>,
+                        <span class="st">&#x27;price&#x27;</span>: <span class="kw">await</span> pr.inner_text() <span class="kw">if</span> pr <span class="kw">else</span> <span class="kw">None</span>})
+    <span class="kw">await</span> browser.close()
+<span class="kw">print</span>(len(rows_pw))   <span class="cm"># 12</span></code></pre></div>
+<div class="md"><h2 id="section-c-pandas-cleaning-20">Section C — Pandas cleaning (20)</h2>
+<h3 id="c1-4-inspect">C1 (4) inspect</h3></div>
+<pre><code>cust = pd.read_csv(D + <span class="st">&#x27;customers_messy.csv&#x27;</span>)
+<span class="kw">print</span>(cust.shape)                                               <span class="cm"># ✔ (16, 7)</span>
+<span class="kw">print</span>(cust.isna().sum())
+cust.columns = cust.columns.str.strip().str.lower().str.replace(<span class="st">&#x27; &#x27;</span>, <span class="st">&#x27;_&#x27;</span>)
+<span class="kw">print</span>(<span class="st">&#x27;duplicate full rows:&#x27;</span>, cust.duplicated().sum())          <span class="cm"># ✔ 1  (C08 exact copy)</span>
+<span class="kw">print</span>(<span class="st">&#x27;duplicate IDs:&#x27;</span>, cust.duplicated(subset=[<span class="st">&#x27;customer_id&#x27;</span>]).sum())   <span class="cm"># ✔ 2  (C03, C08)</span>
+<span class="kw">print</span>(cust[<span class="st">&#x27;city&#x27;</span>].value_counts(dropna=<span class="kw">False</span>))</code></pre>
+<div class="md"><h3 id="c2-10-clean">C2 (10) clean</h3></div>
+<pre><code>cust = cust.drop_duplicates(subset=[<span class="st">&#x27;customer_id&#x27;</span>], keep=<span class="st">&#x27;last&#x27;</span>).reset_index(drop=<span class="kw">True</span>)  <span class="cm"># last C03 row is the corrected one</span>
+cust[<span class="st">&#x27;name&#x27;</span>] = cust[<span class="st">&#x27;name&#x27;</span>].str.strip().str.title().fillna(<span class="st">&#x27;Unknown&#x27;</span>)
+cust[<span class="st">&#x27;city&#x27;</span>] = cust[<span class="st">&#x27;city&#x27;</span>].str.strip().str.title().replace({<span class="st">&#x27;Khi&#x27;</span>: <span class="st">&#x27;Karachi&#x27;</span>, <span class="st">&#x27;Isb&#x27;</span>: <span class="st">&#x27;Islamabad&#x27;</span>, <span class="st">&#x27;Lhr&#x27;</span>: <span class="st">&#x27;Lahore&#x27;</span>})
+cust[<span class="st">&#x27;age&#x27;</span>] = pd.to_numeric(cust[<span class="st">&#x27;age&#x27;</span>], errors=<span class="st">&#x27;coerce&#x27;</span>)                  <span class="cm"># &#x27;unknown&#x27;, &#x27;&#x27; -&gt; NaN</span>
+cust.loc[~cust[<span class="st">&#x27;age&#x27;</span>].between(<span class="nu">10</span>, <span class="nu">90</span>), <span class="st">&#x27;age&#x27;</span>] = np.nan                     <span class="cm"># 230 is impossible</span>
+cust[<span class="st">&#x27;age&#x27;</span>] = cust[<span class="st">&#x27;age&#x27;</span>].fillna(cust[<span class="st">&#x27;age&#x27;</span>].median())
+cust[<span class="st">&#x27;joined&#x27;</span>] = pd.to_datetime(cust[<span class="st">&#x27;joined&#x27;</span>], format=<span class="st">&#x27;%d/%m/%Y&#x27;</span>, errors=<span class="st">&#x27;coerce&#x27;</span>)   <span class="cm"># 31/02 -&gt; NaT</span>
+cust[<span class="st">&#x27;loyalty_points&#x27;</span>] = cust[<span class="st">&#x27;loyalty_points&#x27;</span>].clip(lower=<span class="nu">0</span>)              <span class="cm"># negative points -&gt; 0</span>
+cust[<span class="st">&#x27;email&#x27;</span>] = cust[<span class="st">&#x27;email&#x27;</span>].str.lower().fillna(<span class="st">&#x27;not provided&#x27;</span>)
+<span class="kw">print</span>(cust.shape)                                               <span class="cm"># ✔ (14, 7)</span>
+<span class="kw">print</span>(sorted(cust[<span class="st">&#x27;city&#x27;</span>].unique()))                            <span class="cm"># ✔ Islamabad, Karachi, Lahore, Peshawar, Rawalpindi</span>
+<span class="kw">print</span>(<span class="st">&#x27;median age used:&#x27;</span>, cust[<span class="st">&#x27;age&#x27;</span>].median())                <span class="cm"># ✔ 31.0</span>
+<span class="kw">print</span>(<span class="st">&#x27;invalid dates:&#x27;</span>, cust[<span class="st">&#x27;joined&#x27;</span>].isna().sum())            <span class="cm"># ✔ 1</span>
+cust</code></pre>
+<div class="md"><h3 id="c3-6-merge-with-delivered-order-items-spend-per-customer-tiers-who-never-ordered">C3 (6) merge with delivered order items: spend per customer, tiers, who never ordered</h3></div>
+<pre><code>deliv = items[items[<span class="st">&#x27;status&#x27;</span>] == <span class="st">&#x27;delivered&#x27;</span>]
+spend = deliv.groupby(<span class="st">&#x27;customer_id&#x27;</span>).agg(TotalSpend=(<span class="st">&#x27;line_total&#x27;</span>, <span class="st">&#x27;sum&#x27;</span>),
+                                          Orders=(<span class="st">&#x27;order_id&#x27;</span>, <span class="st">&#x27;nunique&#x27;</span>)).reset_index()
+m = pd.merge(cust, spend, on=<span class="st">&#x27;customer_id&#x27;</span>, how=<span class="st">&#x27;left&#x27;</span>, indicator=<span class="kw">True</span>)
+<span class="kw">print</span>(<span class="st">&#x27;no delivered orders:&#x27;</span>, m.loc[m[<span class="st">&#x27;_merge&#x27;</span>] == <span class="st">&#x27;left_only&#x27;</span>, <span class="st">&#x27;name&#x27;</span>].tolist())   <span class="cm"># ✔ Hina Baig, Bilal Raza, Kamran Shah</span>
+m[[<span class="st">&#x27;TotalSpend&#x27;</span>, <span class="st">&#x27;Orders&#x27;</span>]] = m[[<span class="st">&#x27;TotalSpend&#x27;</span>, <span class="st">&#x27;Orders&#x27;</span>]].fillna(<span class="nu">0</span>)
+m[<span class="st">&#x27;tier&#x27;</span>] = pd.cut(m[<span class="st">&#x27;TotalSpend&#x27;</span>], bins=[-<span class="nu">1</span>, <span class="nu">0</span>, <span class="nu">30000</span>, <span class="nu">60000</span>, np.inf], labels=[<span class="st">&#x27;None&#x27;</span>, <span class="st">&#x27;Bronze&#x27;</span>, <span class="st">&#x27;Silver&#x27;</span>, <span class="st">&#x27;Gold&#x27;</span>])
+<span class="kw">print</span>(m[<span class="st">&#x27;tier&#x27;</span>].value_counts().sort_index())                     <span class="cm"># ✔ None 3, Bronze 4, Silver 3, Gold 4</span>
+<span class="kw">print</span>(<span class="st">&#x27;top customer:&#x27;</span>, m.loc[m[<span class="st">&#x27;TotalSpend&#x27;</span>].idxmax(), <span class="st">&#x27;name&#x27;</span>])  <span class="cm"># ✔ Zara Noor (65,084)</span>
+m.drop(columns=<span class="st">&#x27;_merge&#x27;</span>).to_csv(<span class="st">&#x27;customers_clean.csv&#x27;</span>, index=<span class="kw">False</span>)
+<span class="cm"># Report: removed 2 duplicate IDs (kept latest), unified 5 city spellings, age text/230 -&gt; NaN -&gt; median,</span>
+<span class="cm"># 1 impossible date -&gt; NaT, negative points -&gt; 0, emails lowercased, missing email -&gt; &#x27;not provided&#x27;.</span></code></pre>
+<div class="md"><h2 id="section-d-multiindex-20-uses-items-from-a3-or-data-fallback-order-items-csv">Section D — MultiIndex (20)  (uses <code>items</code> from A3, or <code>data/fallback_order_items.csv</code>)</h2>
+<h3 id="d1-4-build-the-summary">D1 (4) build the summary</h3></div>
+<pre><code>cat_map = products.set_index(<span class="st">&#x27;sku&#x27;</span>)[<span class="st">&#x27;category&#x27;</span>]                 <span class="cm"># from B2 (or fallback_products.csv)</span>
+d = items[items[<span class="st">&#x27;status&#x27;</span>] == <span class="st">&#x27;delivered&#x27;</span>].copy()
+d[<span class="st">&#x27;category&#x27;</span>] = d[<span class="st">&#x27;sku&#x27;</span>].map(cat_map)
+d[<span class="st">&#x27;month&#x27;</span>] = pd.to_datetime(d[<span class="st">&#x27;date&#x27;</span>]).dt.strftime(<span class="st">&#x27;%Y-%m&#x27;</span>)
+s = (d.groupby([<span class="st">&#x27;branch&#x27;</span>, <span class="st">&#x27;category&#x27;</span>, <span class="st">&#x27;month&#x27;</span>])
+       .agg(Qty=(<span class="st">&#x27;qty&#x27;</span>, <span class="st">&#x27;sum&#x27;</span>), Revenue=(<span class="st">&#x27;line_total&#x27;</span>, <span class="st">&#x27;sum&#x27;</span>), Orders=(<span class="st">&#x27;order_id&#x27;</span>, <span class="st">&#x27;nunique&#x27;</span>))
+       .sort_index())
+<span class="kw">print</span>(s.index.nlevels, s.shape)                                 <span class="cm"># ✔ 3 levels, (29, 3)</span>
+<span class="kw">print</span>(<span class="st">&#x27;total revenue:&#x27;</span>, s[<span class="st">&#x27;Revenue&#x27;</span>].sum())                     <span class="cm"># ✔ same as A3 delivered revenue</span>
+s.head(<span class="nu">8</span>)</code></pre>
+<div class="md"><h3 id="d2-5-selections">D2 (5) selections</h3></div>
+<pre><code><span class="kw">print</span>(s.loc[<span class="st">&#x27;B2&#x27;</span>].shape)                                        <span class="cm"># (a) one branch</span>
+<span class="kw">print</span>(s.loc[(<span class="st">&#x27;B1&#x27;</span>, <span class="st">&#x27;Electronics&#x27;</span>)])                             <span class="cm"># (b) two levels</span>
+<span class="kw">print</span>(s.loc[idx[<span class="st">&#x27;B1&#x27;</span>:<span class="st">&#x27;B2&#x27;</span>, :, <span class="st">&#x27;2026-02&#x27;</span>:<span class="st">&#x27;2026-03&#x27;</span>], <span class="st">&#x27;Revenue&#x27;</span>].sum())   <span class="cm"># (c) ✔ 275,647</span>
+<span class="kw">print</span>(s.xs(<span class="st">&#x27;2026-03&#x27;</span>, level=<span class="st">&#x27;month&#x27;</span>)[<span class="st">&#x27;Revenue&#x27;</span>].sum())          <span class="cm"># (d) ✔ 158,185</span></code></pre>
+<div class="md"><h3 id="d3-5-reshape">D3 (5) reshape</h3></div>
+<pre><code>wide = s[<span class="st">&#x27;Revenue&#x27;</span>].unstack(<span class="st">&#x27;month&#x27;</span>, fill_value=<span class="nu">0</span>)
+<span class="kw">print</span>(wide)
+pt = d.pivot_table(index=<span class="st">&#x27;branch&#x27;</span>, columns=<span class="st">&#x27;category&#x27;</span>, values=<span class="st">&#x27;line_total&#x27;</span>, aggfunc=<span class="st">&#x27;sum&#x27;</span>, fill_value=<span class="nu">0</span>, margins=<span class="kw">True</span>)
+<span class="kw">print</span>(pt)
+<span class="kw">print</span>(<span class="st">&#x27;grand total ok:&#x27;</span>, pt.loc[<span class="st">&#x27;All&#x27;</span>, <span class="st">&#x27;All&#x27;</span>] == s[<span class="st">&#x27;Revenue&#x27;</span>].sum())   <span class="cm"># ✔ True</span></code></pre>
+<div class="md"><h3 id="d4-6-shares-best-category-missing-combinations">D4 (6) shares, best category, missing combinations</h3></div>
+<pre><code>s[<span class="st">&#x27;ShareOfBranchMonth&#x27;</span>] = (s[<span class="st">&#x27;Revenue&#x27;</span>] / s.groupby(level=[<span class="st">&#x27;branch&#x27;</span>, <span class="st">&#x27;month&#x27;</span>])[<span class="st">&#x27;Revenue&#x27;</span>].transform(<span class="st">&#x27;sum&#x27;</span>) * <span class="nu">100</span>).round(<span class="nu">1</span>)
+best = s.groupby(level=[<span class="st">&#x27;branch&#x27;</span>, <span class="st">&#x27;category&#x27;</span>])[<span class="st">&#x27;Revenue&#x27;</span>].sum().groupby(level=<span class="st">&#x27;branch&#x27;</span>).idxmax()
+<span class="kw">print</span>(best)                                                     <span class="cm"># ✔ B1 Electronics, B2 Clothing, B3 Home</span>
+full = pd.MultiIndex.from_product([sorted(d[<span class="st">&#x27;branch&#x27;</span>].unique()), sorted(d[<span class="st">&#x27;category&#x27;</span>].unique()), sorted(d[<span class="st">&#x27;month&#x27;</span>].unique())],
+                                  names=[<span class="st">&#x27;branch&#x27;</span>, <span class="st">&#x27;category&#x27;</span>, <span class="st">&#x27;month&#x27;</span>])
+s_full = s[[<span class="st">&#x27;Qty&#x27;</span>, <span class="st">&#x27;Revenue&#x27;</span>]].reindex(full).fillna(<span class="nu">0</span>)
+<span class="kw">print</span>(<span class="st">&#x27;missing combinations filled with 0:&#x27;</span>, len(s_full) - len(s))   <span class="cm"># ✔ 7</span>
+s.head()</code></pre>
+<div class="md"><h2 id="section-e-power-bi-check-values-computed-with-pandas-same-steps-as-power-query">Section E — Power BI check values (computed with pandas, same steps as Power Query)</h2></div>
+<pre><code>pb = pd.read_excel(D + <span class="st">&#x27;mock_sales.xlsx&#x27;</span>, sheet_name=<span class="st">&#x27;Sales&#x27;</span>)
+tg = pd.read_excel(D + <span class="st">&#x27;mock_sales.xlsx&#x27;</span>, sheet_name=<span class="st">&#x27;Targets&#x27;</span>)
+<span class="kw">print</span>(<span class="st">&#x27;raw rows:&#x27;</span>, len(pb), <span class="st">&#x27; distinct Region spellings:&#x27;</span>, pb[<span class="st">&#x27;Region&#x27;</span>].nunique())   <span class="cm"># ✔ 243 rows, 13 spellings</span>
+pb = pb.drop(columns=<span class="st">&#x27;Notes&#x27;</span>).drop_duplicates(subset=<span class="st">&#x27;OrderID&#x27;</span>)
+pb[<span class="st">&#x27;Quantity&#x27;</span>] = pd.to_numeric(pb[<span class="st">&#x27;Quantity&#x27;</span>])
+pb[<span class="st">&#x27;Region&#x27;</span>] = pb[<span class="st">&#x27;Region&#x27;</span>].str.strip().str.title().replace({<span class="st">&#x27;Sout&#x27;</span>: <span class="st">&#x27;South&#x27;</span>, <span class="st">&#x27;Wst&#x27;</span>: <span class="st">&#x27;West&#x27;</span>})
+pb[<span class="st">&#x27;CustomerName&#x27;</span>] = pb[<span class="st">&#x27;CustomerName&#x27;</span>].fillna(<span class="st">&#x27;Unknown&#x27;</span>)
+pb = pb[pb[<span class="st">&#x27;Quantity&#x27;</span>] &gt; <span class="nu">0</span>]
+<span class="kw">print</span>(<span class="st">&#x27;clean rows:&#x27;</span>, len(pb), <span class="st">&#x27; regions:&#x27;</span>, sorted(pb[<span class="st">&#x27;Region&#x27;</span>].unique()))            <span class="cm"># ✔ 236 rows, 4 regions</span>
+<span class="kw">print</span>(<span class="st">&#x27;Total Sales:&#x27;</span>, round(pb[<span class="st">&#x27;Sales&#x27;</span>].sum(), <span class="nu">2</span>))                                   <span class="cm"># ✔ 2,271,040.00</span>
+<span class="kw">print</span>(<span class="st">&#x27;Total Profit:&#x27;</span>, round(pb[<span class="st">&#x27;Profit&#x27;</span>].sum(), <span class="nu">2</span>), <span class="st">&#x27; Margin %:&#x27;</span>, round(pb[<span class="st">&#x27;Profit&#x27;</span>].sum() / pb[<span class="st">&#x27;Sales&#x27;</span>].sum() * <span class="nu">100</span>, <span class="nu">2</span>))   <span class="cm"># ✔ 281,671.53 and 12.4</span>
+r = pb.groupby(<span class="st">&#x27;Region&#x27;</span>)[<span class="st">&#x27;Sales&#x27;</span>].sum().round(<span class="nu">2</span>).to_frame().join(tg.set_index(<span class="st">&#x27;Region&#x27;</span>))
+r[<span class="st">&#x27;Achievement %&#x27;</span>] = (r[<span class="st">&#x27;Sales&#x27;</span>] / r[<span class="st">&#x27;AnnualTarget&#x27;</span>] * <span class="nu">100</span>).round(<span class="nu">1</span>)
+<span class="kw">print</span>(r)                                                     <span class="cm"># ✔ North 105.7% and West 104.5% beat target; East 93.9%, South 95.8% miss</span>
+<span class="kw">print</span>(pb.groupby(<span class="st">&#x27;Category&#x27;</span>)[[<span class="st">&#x27;Sales&#x27;</span>, <span class="st">&#x27;Profit&#x27;</span>]].sum().round(<span class="nu">2</span>).sort_values(<span class="st">&#x27;Sales&#x27;</span>, ascending=<span class="kw">False</span>))   <span class="cm"># ✔ Clothing: highest sales AND highest margin (13.9%); Electronics: lowest sales and lowest margin (7.6%)</span>
+m2 = pb.groupby(pb[<span class="st">&#x27;OrderDate&#x27;</span>].dt.month)[<span class="st">&#x27;Sales&#x27;</span>].sum().round(<span class="nu">2</span>)
+<span class="kw">print</span>(<span class="st">&#x27;best month:&#x27;</span>, m2.idxmax(), m2.max(), <span class="st">&#x27; worst month:&#x27;</span>, m2.idxmin(), m2.min())   <span class="cm"># ✔ best Oct (283,662.5), worst Jan (116,277.5)</span></code></pre></main></body></html>

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 09 — Aesthetics, Scales & Coordinate Systems · Quiz 3 Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622; --bg-2:#0e1c2b; --surface:#122536; --surface-2:#173049; --line:#24435f;
+    --text:#e9eef2; --text-dim:#8fa4b5; --teal:#4fb8ae; --teal-dim:#2c5c58;
+    --bronze:#b3814b; --silver:#b9c3cb; --gold:#d9a441; --danger:#e0685a; --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-attachment:fixed;color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;line-height:1.5;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:30px 20px 90px;}
+  h1,h2,h3,h4{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  .crumbs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px;}
+  .crumbs a{color:var(--teal);text-decoration:none;}
+  .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .brand .mark{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;color:var(--bg);
+    background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap;}
+  .brand h1{font-size:28px;line-height:1.2;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:6px;max-width:700px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:24px 0;opacity:.55;}
+
+  /* sticky nav */
+  nav.jump{position:sticky;top:0;z-index:30;background:rgba(11,22,34,.94);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);margin:0 -20px;padding:9px 20px;display:flex;gap:7px;overflow-x:auto;}
+  nav.jump a{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-dim);text-decoration:none;white-space:nowrap;
+    border:1px solid var(--line);border-radius:99px;padding:4px 11px;}
+  nav.jump a:hover{color:var(--text);border-color:var(--teal-dim);}
+  nav.jump a.hot{color:#161008;background:linear-gradient(90deg,var(--bronze),var(--gold));border-color:transparent;font-weight:600;}
+
+  section.block{margin-top:42px;scroll-margin-top:56px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px;flex-wrap:wrap;}
+  .sec-num{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--bg);background:var(--teal);padding:3px 8px;border-radius:3px;font-weight:600;}
+  .sec-head h2{font-size:23px;}
+  .sec-head .sub{color:var(--text-dim);font-size:13.5px;width:100%;margin-top:2px;}
+  .block h3{font-size:18px;margin:28px 0 10px;}
+  .block p{font-size:15px;color:#cfdae3;margin:10px 0;}
+  .block ul,.block ol{font-size:15px;color:#cfdae3;padding-left:22px;margin:10px 0;}
+  .block li{margin:6px 0;}
+  .block strong{color:var(--text);}
+  .block em{color:var(--silver);}
+  code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:3px;color:#a8e0d8;}
+  .hl{color:var(--gold);font-weight:600;}
+
+  .callout{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--surface);border-radius:var(--radius);padding:13px 17px;margin:16px 0;font-size:14.5px;color:#cfdae3;}
+  .callout .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--teal);margin-bottom:5px;font-weight:600;}
+  .callout p{margin:5px 0;font-size:14.5px;}
+  .callout ul{margin:6px 0;font-size:14.5px;}
+  .callout.exam{border-left-color:var(--gold);} .callout.exam .lbl{color:var(--gold);}
+  .callout.trap{border-left-color:var(--danger);} .callout.trap .lbl{color:var(--danger);}
+  .callout.key{border-left-color:var(--success);} .callout.key .lbl{color:var(--success);}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;border-top:3px solid var(--teal);}
+  .card.bronze{border-top-color:var(--bronze);} .card.silver{border-top-color:var(--silver);}
+  .card.gold{border-top-color:var(--gold);} .card.red{border-top-color:var(--danger);} .card.green{border-top-color:var(--success);}
+  .card h4{margin:0 0 6px;font-size:16px;}
+  .card p{margin:4px 0 0;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:.05em;display:block;margin-bottom:6px;}
+  .card ul{font-size:14px;color:var(--text-dim);padding-left:18px;margin:6px 0 0;}
+  .card li{margin:3px 0;}
+
+  /* crux list */
+  ol.crux{list-style:none;padding:0;margin:14px 0;counter-reset:c;}
+  ol.crux li{counter-increment:c;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px 10px 48px;margin:7px 0;position:relative;font-size:14.5px;}
+  ol.crux li::before{content:counter(c,decimal-leading-zero);position:absolute;left:14px;top:11px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--gold);font-weight:600;}
+
+  /* aesthetics tiles */
+  .aes{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin:16px 0;}
+  .aes .tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 10px 10px;text-align:center;}
+  .aes .tile svg{width:100%;height:46px;display:block;}
+  .aes .tile b{display:block;font-size:14px;margin-top:6px;}
+  .pill{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;border-radius:99px;padding:2px 8px;margin-top:5px;border:1px solid;}
+  .pill.c{color:var(--success);border-color:rgba(92,194,143,.5);}
+  .pill.d{color:var(--danger);border-color:rgba(224,104,90,.5);}
+
+  /* pipeline */
+  .pipe{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:16px 0;}
+  .pipe .step{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:11px 13px;font-size:13.5px;color:var(--text-dim);}
+  .pipe .step b{display:block;color:var(--text);font-size:14.5px;margin-bottom:3px;}
+  .pipe .arrow{align-self:center;color:var(--gold);font-family:'IBM Plex Mono',monospace;}
+
+  .tbl-scroll{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:var(--radius);}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;min-width:520px;}
+  table.breakdown th,table.breakdown td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.breakdown thead th{color:var(--text-dim);font-weight:600;font-size:11.5px;background:var(--bg-2);font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;text-transform:uppercase;}
+  table.breakdown tbody tr:last-child td{border-bottom:none;}
+  table.breakdown tbody tr:nth-child(even){background:rgba(23,48,73,0.35);}
+  table.breakdown td strong{color:var(--text);}
+  table.breakdown td.yes{color:var(--success);} table.breakdown td.no{color:var(--danger);}
+
+  .svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:16px 0;overflow-x:auto;}
+  .svg-wrap svg{display:block;width:100%;height:auto;min-width:480px;}
+  .fig-cap{font-size:12.5px;color:var(--text-dim);margin-top:8px;font-style:italic;}
+  svg text{font-family:'IBM Plex Mono',monospace;}
+
+  /* flashcards */
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:16px 0;}
+  .fcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;min-height:118px;
+    display:flex;flex-direction:column;justify-content:center;position:relative;text-align:left;color:var(--text);font-family:inherit;width:100%;
+    transition:border-color .12s ease, transform .12s ease;}
+  .fcard:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+  .fcard .fq{font-size:14.5px;font-weight:600;line-height:1.45;padding-right:30px;}
+  .fcard .fa{display:none;font-size:14px;color:#bfeee4;line-height:1.5;}
+  .fcard.flipped{background:var(--surface-2);border-color:var(--teal-dim);}
+  .fcard.flipped .fq{display:none;} .fcard.flipped .fa{display:block;}
+  .fcard .flip-hint{position:absolute;top:9px;right:11px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.65;}
+
+  /* quiz */
+  .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0;}
+  .mode-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;cursor:pointer;text-align:left;color:var(--text);font-family:inherit;
+    border-top:3px solid var(--gold);transition:border-color .12s ease, transform .12s ease;}
+  .mode-card:hover{transform:translateY(-2px);border-color:var(--teal-dim);border-top-color:var(--gold);}
+  .mode-card b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;margin-bottom:4px;}
+  .mode-card span{font-size:13px;color:var(--text-dim);}
+  .mode-card:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .topic-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;}
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px;}
+  .q-text{font-size:16px;line-height:1.5;margin-bottom:14px;font-weight:600;}
+  .q-text .qn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .options{display:flex;flex-direction:column;gap:8px;}
+  .option{display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:var(--radius);cursor:pointer;
+    background:var(--bg-2);font-size:14.5px;color:#cfdae3;text-align:left;font-family:inherit;width:100%;line-height:1.45;}
+  .option:hover:not(:disabled){border-color:var(--teal-dim);}
+  .option .letter{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);} .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);} .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option:disabled{cursor:default;}
+  .feedback{margin-top:14px;padding:12px 15px;border-radius:var(--radius);font-size:14px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:3px;}
+  .feedback.correct .verdict{color:var(--success);} .feedback.incorrect .verdict{color:var(--danger);}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .q-timer{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--gold);white-space:nowrap;}
+  .q-timer.over{color:var(--danger);}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:120px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .badge{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--teal-dim);color:var(--teal);display:inline-block;}
+  .q-actions{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  button.primary{background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;font-weight:700;font-size:14px;padding:10px 18px;border-radius:var(--radius);cursor:pointer;font-family:inherit;}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--text-dim);font-size:13px;padding:8px 14px;border-radius:var(--radius);cursor:pointer;font-family:inherit;}
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+  .score-block{display:flex;align-items:center;gap:22px;margin:16px 0;flex-wrap:wrap;}
+  .score-circle{width:104px;height:104px;border-radius:50%;flex:0 0 104px;background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);display:flex;align-items:center;justify-content:center;}
+  .score-circle .inner{width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;} .score-meta strong{color:var(--text);}
+  .miss{border-left:3px solid var(--danger);padding:8px 12px;margin:10px 0;background:var(--bg-2);border-radius:0 var(--radius) var(--radius) 0;font-size:14px;}
+  .miss .mq{font-weight:600;color:var(--text);} .miss .ma{color:var(--success);margin-top:4px;} .miss .me{color:var(--text-dim);margin-top:4px;}
+
+  details.qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:12px 0;overflow:hidden;}
+  details.qa summary{padding:14px 17px;cursor:pointer;font-size:15px;font-weight:600;line-height:1.5;list-style:none;display:flex;gap:10px;}
+  details.qa summary::-webkit-details-marker{display:none;}
+  details.qa summary::before{content:'\25B8';color:var(--gold);flex:0 0 auto;}
+  details.qa[open] summary::before{content:'\25BE';}
+  details.qa summary:hover{background:var(--surface-2);}
+  details.qa .qa-a{padding:4px 18px 16px;border-top:1px solid var(--line);background:var(--bg-2);}
+  details.qa .model{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--success);margin:12px 0 6px;font-weight:600;}
+  details.qa .qa-a p, details.qa .qa-a li{font-size:14.5px;color:#cfdae3;}
+
+  footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--text-dim);font-size:12.5px;text-align:center;line-height:1.7;}
+  footer a{color:var(--teal);text-decoration:none;}
+  @media (max-width:640px){ .wrap{padding:22px 14px 80px;} nav.jump{margin:0 -14px;padding:8px 14px;} .brand h1{font-size:23px;} .sec-head h2{font-size:20px;} }
+  @media print{ body{background:#fff;color:#000;} nav.jump{display:none;} details.qa .qa-a{display:block;} .fcard .fa{display:block;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="DAV_00_Index.html">DAV Study Hub</a> &nbsp;/&nbsp; Module 09 &nbsp;/&nbsp; Week 7 &nbsp;/&nbsp; Quiz 3 &mdash; Tue 6 Oct</div>
+<div class="brand"><span class="mark">MODULE 09 &middot; QUIZ 3</span><h1>Aesthetics, Scales &amp; Coordinate Systems</h1></div>
+<p class="tagline">Wilke, <em>Fundamentals of Data Visualization</em> &mdash; <strong>Chapter 2</strong> (Mapping Data onto Aesthetics) and <strong>Chapter 3</strong> (Coordinate Systems and Axes), plus the <strong>Data Meets Design &ldquo;Aspect ratio&rdquo;</strong> article. Notes first, then an 96-question drill.</p>
+
+<nav class="jump" aria-label="Sections">
+  <a href="#crux">00 Crux</a>
+  <a href="#ch2">01 Ch 2 Aesthetics</a>
+  <a href="#ch3">02 Ch 3 Coordinates</a>
+  <a href="#aspect">03 Aspect ratio</a>
+  <a href="#traps">04 Traps &amp; scenarios</a>
+  <a href="#flash">05 Flashcards</a>
+  <a href="#quiz" class="hot">06 Quiz</a>
+  <a href="#written">07 Written</a>
+</nav>
+
+<!-- ============ 00 CRUX ============ -->
+<section class="block" id="crux">
+  <div class="sec-head"><span class="sec-num">00</span><h2>The Crux &mdash; read this if you only have 5 minutes</h2></div>
+  <ol class="crux">
+    <li><strong>Every visualization maps data values onto <span class="hl">aesthetics</span></strong> &mdash; quantifiable features of the graphic: position, shape, size, color, line width, line type.</li>
+    <li><strong>Continuous-capable:</strong> position, size, color, line width. <strong>Discrete-only:</strong> <span class="hl">shape</span> and <span class="hl">line type</span>.</li>
+    <li><strong>Data types:</strong> quantitative (continuous / discrete), qualitative = categorical = <span class="hl">factor</span> (unordered / ordered; categories are <em>levels</em>), date-time, text.</li>
+    <li>A <strong>scale</strong> = unique mapping between data and an aesthetic. It must be <span class="hl">one-to-one</span>, otherwise the figure is <strong>ambiguous</strong>.</li>
+    <li>A <strong>coordinate system</strong> = a set of <strong>position scales + their relative geometric arrangement</strong>. 2D needs <strong>two</strong> position scales.</li>
+    <li><strong>Cartesian:</strong> orthogonal axes, even spacing. <strong>Different units</strong> &rarr; stretch/compress freely. <strong>Same units</strong> &rarr; <span class="hl">equal grid spacing</span> (grid makes perfect squares).</li>
+    <li>Changing units is a <strong>linear transformation</strong>; Cartesian coordinates are <span class="hl">invariant</span> under it (&deg;F vs &deg;C plot looks identical).</li>
+    <li><strong>Log scale</strong> = linear in <em>multiplication</em>. Use for <span class="hl">ratios</span> and for data spanning <strong>very different magnitudes</strong>. Midpoint is <strong>1</strong>. <strong>0 can never appear</strong>.</li>
+    <li><strong>Square-root scale</strong> allows <strong>0</strong>; natural for data that comes in <strong>squares (areas)</strong>. Two problems: unit step has no fixed meaning; tick placement unclear.</li>
+    <li><strong>Polar</strong> = angle + radial distance &rarr; for <span class="hl">periodic</span> data. <strong>Maps</strong> need projections; lat/long as Cartesian is misleading.</li>
+    <li><strong>Aspect ratio:</strong> tall-narrow emphasizes change along <strong>y</strong>; short-wide does the opposite. <span class="hl">Bank the key trend to 45&deg;</span> &rarr; else a standard rectangle &rarr; square only for two variables with identical scale &amp; units.</li>
+  </ol>
+  <div class="callout exam">
+    <span class="lbl">WHAT THE QUIZ WILL LOOK LIKE (from Quiz 1 &amp; 2)</span>
+    <p>10 MCQs, versions A/B. Stems quote the book (&ldquo;According to Chapter&nbsp;3&hellip;&rdquo;), love <strong>NOT / EXCEPT</strong>, contrast <strong>near-synonyms</strong> (log vs square-root, continuous vs discrete, ordered vs unordered factor, scale vs aesthetic vs coordinate system), and pose <strong>one-line scenarios</strong> (&ldquo;an analyst plots&hellip; which scale?&rdquo;). The same concept is asked from the opposite side in the other version &mdash; learn each pair both ways.</p>
+  </div>
+</section>
+
+<!-- ============ 01 CH 2 ============ -->
+<section class="block" id="ch2">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Chapter 2 &mdash; Mapping Data onto Aesthetics</h2>
+    <div class="sub">Key insight: all data visualizations map data values into quantifiable features of the resulting graphic. Those features are <strong>aesthetics</strong>.</div></div>
+
+  <div class="pipe">
+    <div class="step"><b>Data value</b>e.g. temperature 55.2&deg;F, location = Houston</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Scale</b>the one-to-one rule that converts it</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Aesthetic</b>a y-position, a color, a shape&hellip;</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Graphic</b>ink on paper / pixels on screen</div>
+  </div>
+
+  <h3>The six common aesthetics (Fig. 2-1)</h3>
+  <div class="aes">
+    <div class="tile"><svg viewBox="0 0 120 46" aria-hidden="true"><line x1="10" y1="40" x2="110" y2="40" stroke="#24435f"/><line x1="10" y1="6" x2="10" y2="40" stroke="#24435f"/><circle cx="30" cy="30" r="4" fill="#4fb8ae"/><circle cx="62" cy="14" r="4" fill="#4fb8ae"/><circle cx="92" cy="24" r="4" fill="#4fb8ae"/></svg><b>Position</b><span class="pill c">continuous + discrete</span></div>
+    <div class="tile"><svg viewBox="0 0 120 46" aria-hidden="true"><circle cx="26" cy="23" r="9" fill="#b9c3cb"/><rect x="51" y="14" width="18" height="18" fill="#b9c3cb"/><polygon points="94,13 105,33 83,33" fill="#b9c3cb"/></svg><b>Shape</b><span class="pill d">discrete only</span></div>
+    <div class="tile"><svg viewBox="0 0 120 46" aria-hidden="true"><circle cx="20" cy="23" r="4" fill="#d9a441"/><circle cx="50" cy="23" r="8" fill="#d9a441"/><circle cx="92" cy="23" r="14" fill="#d9a441"/></svg><b>Size</b><span class="pill c">continuous + discrete</span></div>
+    <div class="tile"><svg viewBox="0 0 120 46" aria-hidden="true"><circle cx="22" cy="23" r="9" fill="#4fb8ae"/><circle cx="48" cy="23" r="9" fill="#d9a441"/><circle cx="74" cy="23" r="9" fill="#e0685a"/><circle cx="100" cy="23" r="9" fill="#b9c3cb"/></svg><b>Color</b><span class="pill c">continuous + discrete</span></div>
+    <div class="tile"><svg viewBox="0 0 120 46" aria-hidden="true"><line x1="12" y1="10" x2="108" y2="10" stroke="#e9eef2" stroke-width="1"/><line x1="12" y1="22" x2="108" y2="22" stroke="#e9eef2" stroke-width="3"/><line x1="12" y1="36" x2="108" y2="36" stroke="#e9eef2" stroke-width="6"/></svg><b>Line width</b><span class="pill c">continuous + discrete</span></div>
+    <div class="tile"><svg viewBox="0 0 120 46" aria-hidden="true"><line x1="12" y1="10" x2="108" y2="10" stroke="#e9eef2" stroke-width="2"/><line x1="12" y1="23" x2="108" y2="23" stroke="#e9eef2" stroke-width="2" stroke-dasharray="8 5"/><line x1="12" y1="36" x2="108" y2="36" stroke="#e9eef2" stroke-width="2" stroke-dasharray="2 4"/></svg><b>Line type</b><span class="pill d">discrete only</span></div>
+  </div>
+  <ul>
+    <li><strong>Position</strong> is the critical one &mdash; <em>where</em> the element is. In 2D: an x and a y value (1D and 3D are also possible).</li>
+    <li>Every element has a shape, a size and a <strong>color &mdash; even in black-and-white</strong> (it must be black on white or white on black to be visible).</li>
+    <li><strong>Other aesthetics exist:</strong> font family / font face / font size for text; <strong>transparency</strong> when objects overlap.</li>
+  </ul>
+  <div class="callout key"><span class="lbl">MEMORY HOOK</span><p><strong>&ldquo;Shape and line type have no in-betweens.&rdquo;</strong> There is nothing halfway between a circle and a triangle, or between dashed and dotted &mdash; so they cannot show continuous data. Everything else (position, size, color, line width) can slide smoothly.</p></div>
+
+  <h3>Continuous vs discrete</h3>
+  <div class="cards">
+    <div class="card green"><span class="tag">CONTINUOUS</span><h4>Arbitrarily fine intermediates exist</h4><p>Time duration: between 50&nbsp;s and 51&nbsp;s lie 50.5, 50.51, 50.50001&hellip;</p></div>
+    <div class="card red"><span class="tag">DISCRETE</span><h4>No in-between values</h4><p>Number of persons in a room: 5 or 6, never 5.5.</p></div>
+  </div>
+
+  <h3>Types of variables (Table 2-1) &mdash; memorise this table</h3>
+  <div class="tbl-scroll"><table class="breakdown">
+    <thead><tr><th>Type</th><th>Example</th><th>Scale</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Quantitative / numerical continuous</strong></td><td>1.3, 5.7, 83, 1.5&times;10<sup>&minus;2</sup></td><td><strong>Continuous</strong></td><td>Arbitrary numbers: integers, rationals, reals.</td></tr>
+      <tr><td><strong>Quantitative / numerical discrete</strong></td><td>1, 2, 3, 4</td><td><strong>Discrete</strong></td><td>Usually but <em>not necessarily</em> integers &mdash; 0.5, 1.0, 1.5 is discrete if intermediates cannot exist in the dataset.</td></tr>
+      <tr><td><strong>Qualitative / categorical unordered</strong></td><td>dog, cat, fish</td><td><strong>Discrete</strong></td><td>No inherent order. Called <strong>factors</strong>.</td></tr>
+      <tr><td><strong>Qualitative / categorical ordered</strong></td><td>good, fair, poor</td><td><strong>Discrete</strong></td><td>&ldquo;Fair&rdquo; always lies between &ldquo;good&rdquo; and &ldquo;poor&rdquo;. Called <strong>ordered factors</strong>.</td></tr>
+      <tr><td><strong>Date or time</strong></td><td>Jan. 5 2018, 8:03am</td><td><strong>Continuous or discrete</strong></td><td>Specific days/times; also generic dates (July 4, Dec. 25 without year).</td></tr>
+      <tr><td><strong>Text</strong></td><td>The quick brown fox&hellip;</td><td><strong>None, or discrete</strong></td><td>Free-form; can be treated as categorical if needed.</td></tr>
+    </tbody></table></div>
+  <p><strong>Vocabulary:</strong> numerical = <span class="hl">quantitative</span> &middot; categorical = <span class="hl">qualitative</span> &middot; a variable holding qualitative data = <span class="hl">factor</span> &middot; its categories = <span class="hl">levels</span>.</p>
+
+  <h3>Worked example &mdash; the temperature-normals dataset (Table 2-2)</h3>
+  <div class="tbl-scroll"><table class="breakdown">
+    <thead><tr><th>Variable</th><th>Sample</th><th>Type</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Month</strong></td><td>Jan</td><td><strong>Ordered factor</strong></td></tr>
+      <tr><td><strong>Day</strong></td><td>1, 2</td><td><strong>Discrete numerical</strong></td></tr>
+      <tr><td><strong>Location</strong></td><td>Chicago, San Diego, Houston, Death Valley</td><td><strong>Unordered factor</strong></td></tr>
+      <tr><td><strong>Station ID</strong></td><td>USW00014819</td><td><strong>Unordered factor</strong> (an ID is a label, not a quantity)</td></tr>
+      <tr><td><strong>Temperature (&deg;F)</strong></td><td>25.6</td><td><strong>Continuous numerical</strong></td></tr>
+    </tbody></table></div>
+  <p class="fig-cap">&ldquo;Temperature normals&rdquo; = average daily temperatures over a 30-year window (NOAA), four US locations.</p>
+
+  <h3>Scales</h3>
+  <div class="callout"><span class="lbl">DEFINITION</span><p>A <strong>scale</strong> defines a <strong>unique mapping between data and aesthetics</strong>. It must be <strong>one-to-one</strong>: for each data value exactly one aesthetic value <em>and vice versa</em>. If not, the visualization becomes <strong>ambiguous</strong>.</p></div>
+  <p>Which variable goes on which scale is <strong>up to us</strong> &mdash; the same data gives very different figures:</p>
+  <div class="tbl-scroll"><table class="breakdown">
+    <thead><tr><th>Figure</th><th>Mapping</th><th>Geometry</th><th>Exam detail</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Fig. 2-3</strong> line plot</td><td>temperature &rarr; <strong>y</strong>, day of year &rarr; <strong>x</strong>, location &rarr; <strong>color</strong></td><td>solid lines</td><td>The &ldquo;standard&rdquo; choice. 3 scales.</td></tr>
+      <tr><td><strong>Fig. 2-4</strong> colored tiles</td><td>month &rarr; <strong>x</strong>, location &rarr; <strong>y</strong>, temperature &rarr; <strong>color</strong></td><td>squares</td><td>Squares, not lines, because color needs <strong>sufficiently large colored areas</strong> to convey information. <strong>Both position scales are discrete</strong> (month = ordered factor, 12 levels; location = unordered factor, 4 levels). 3 scales.</td></tr>
+      <tr><td><strong>Fig. 2-5</strong> cars scatter</td><td>displacement &rarr; <strong>x</strong>, fuel efficiency &rarr; <strong>y</strong>, power &rarr; <strong>color</strong>, weight &rarr; <strong>size</strong>, cylinders &rarr; <strong>shape</strong></td><td>points</td><td><strong>5 scales</strong>, 32 cars (1973&ndash;74, Motor Trend). Four variables continuous; <strong>cylinders = numerical discrete <em>or</em> qualitative ordered</strong>.</td></tr>
+    </tbody></table></div>
+  <ul>
+    <li><strong>Discrete position scales:</strong> levels are placed at <strong>equal spacing</strong>. <strong>Ordered</strong> factor &rarr; must be in the proper order. <strong>Unordered</strong> factor &rarr; order is <strong>arbitrary</strong> (Wilke sorted locations coldest Chicago &rarr; hottest Death Valley for a pleasant staggering of colors; any other order would be <em>equally valid</em>).</li>
+    <li><strong>Typical basic visualization = 3 scales</strong> (two position + one color). More is possible.</li>
+  </ul>
+</section>
+
+<!-- ============ 02 CH 3 ============ -->
+<section class="block" id="ch3">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Chapter 3 &mdash; Coordinate Systems and Axes</h2>
+    <div class="sub">Position scales decide <em>where</em> data goes. You cannot visualize data without placing different points at different locations.</div></div>
+
+  <div class="callout"><span class="lbl">DEFINITION</span><p><strong>Coordinate system = a set of position scales + their relative geometric arrangement.</strong> Regular 2D needs <strong>two numbers</strong> per point &rarr; <strong>two position scales</strong> (usually, but not necessarily, x and y). Arrangement is conventionally x horizontal / y vertical, but axes could meet at an acute angle, or one could run in a circle and the other radially.</p></div>
+
+  <div class="cards">
+    <div class="card"><span class="tag">A &middot; STRAIGHT, LINEAR</span><h4>Cartesian</h4><p>Orthogonal axes, even spacing. The most widely used.</p></div>
+    <div class="card gold"><span class="tag">B &middot; STRAIGHT, NONLINEAR</span><h4>Log &amp; square-root axes</h4><p>Still right-angle straight axes, but spacing in data units is uneven.</p></div>
+    <div class="card silver"><span class="tag">C &middot; CURVED</span><h4>Polar &amp; map projections</h4><p>The axes themselves are curved.</p></div>
+  </div>
+
+  <h3>A. Cartesian coordinates</h3>
+  <ul>
+    <li>Each location is uniquely specified by an <strong>x and a y</strong> value; axes run <strong>orthogonally</strong>; values are placed at <strong>even spacing</strong>.</li>
+    <li>Both axes are <strong>continuous position scales</strong> and can show <strong>positive and negative</strong> real numbers.</li>
+    <li>You must specify the <strong>range</strong> each axis covers. <span class="hl">Data outside the axis limits are discarded.</span></li>
+    <li>Data come with <strong>units</strong>; grid-line spacing corresponds to discrete steps in those units (every 10&deg;F, every 5&nbsp;km).</li>
+  </ul>
+  <div class="tbl-scroll"><table class="breakdown">
+    <thead><tr><th>Axes measured in&hellip;</th><th>Rule</th><th>Book example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Different units</strong></td><td>You may <strong>stretch or compress</strong> one axis relative to the other &mdash; every version is valid. Pick the aspect ratio so <strong>important differences in position are noticeable</strong>.</td><td>Fig. 3-2: Houston temperature (&deg;F) vs day of year, three aspect ratios, all valid.</td></tr>
+      <tr><td><strong>Same units</strong></td><td><strong>Grid spacings must be equal</strong> &mdash; the same distance along x or y = the same number of data units. Grid lines form <strong>perfect squares</strong>.</td><td>Fig. 3-3: Houston temperature vs San Diego temperature.</td></tr>
+    </tbody></table></div>
+  <div class="cards">
+    <div class="card bronze"><span class="tag">TALL &amp; NARROW</span><h4>Emphasizes change along y</h4><p>Slopes look steeper, more dramatic.</p></div>
+    <div class="card silver"><span class="tag">SHORT &amp; WIDE</span><h4>Does the opposite</h4><p>Change along y is flattened / de-emphasized.</p></div>
+  </div>
+  <div class="callout key"><span class="lbl">LINEAR TRANSFORMATION &amp; INVARIANCE</span><p>A <strong>change of units is a linear transformation</strong> (add/subtract a number and/or multiply by a number). <strong>Cartesian coordinate systems are invariant under linear transformations</strong> &mdash; convert &deg;F to &deg;C, change the axes accordingly, and the figure <strong>looks exactly the same</strong> (Fig. 3-3a vs 3-3b). Only the grid-line locations and axis numbers differ.</p></div>
+
+  <h3>B. Nonlinear axes</h3>
+  <p><strong>Linear scale:</strong> grid lines evenly spaced <em>both</em> in data units and in the picture. <strong>Nonlinear scale:</strong> even spacing in data units &harr; uneven spacing in the picture (or the reverse).</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 620 190" role="img" aria-label="The values 1, 3.16, 10, 31.6 and 100 on a linear scale and on a log scale">
+      <text x="20" y="22" fill="#8fa4b5" font-size="11">LINEAR SCALE &mdash; equal step = add a constant</text>
+      <line x1="40" y1="60" x2="580" y2="60" stroke="#b9c3cb"/>
+      <g stroke="#b9c3cb"><line x1="40" y1="60" x2="40" y2="66"/><line x1="175" y1="60" x2="175" y2="66"/><line x1="310" y1="60" x2="310" y2="66"/><line x1="445" y1="60" x2="445" y2="66"/><line x1="580" y1="60" x2="580" y2="66"/></g>
+      <g fill="#8fa4b5" font-size="10" text-anchor="middle"><text x="40" y="80">0</text><text x="175" y="80">25</text><text x="310" y="80">50</text><text x="445" y="80">75</text><text x="580" y="80">100</text></g>
+      <g fill="#4fb8ae"><circle cx="45.4" cy="46" r="5"/><circle cx="57.1" cy="46" r="5"/><circle cx="94" cy="46" r="5"/><circle cx="210.6" cy="46" r="5"/><circle cx="580" cy="46" r="5"/></g>
+      <text x="118" y="38" fill="#e0685a" font-size="10">small values crushed together</text>
+      <text x="20" y="118" fill="#8fa4b5" font-size="11">LOG SCALE &mdash; equal step = multiply by a constant (here &times;3.16)</text>
+      <line x1="40" y1="156" x2="580" y2="156" stroke="#b9c3cb"/>
+      <g stroke="#b9c3cb"><line x1="40" y1="156" x2="40" y2="162"/><line x1="310" y1="156" x2="310" y2="162"/><line x1="580" y1="156" x2="580" y2="162"/></g>
+      <g fill="#8fa4b5" font-size="10" text-anchor="middle"><text x="40" y="176">1</text><text x="310" y="176">10</text><text x="580" y="176">100</text></g>
+      <g fill="#d9a441"><circle cx="40" cy="142" r="5"/><circle cx="175" cy="142" r="5"/><circle cx="310" cy="142" r="5"/><circle cx="445" cy="142" r="5"/><circle cx="580" cy="142" r="5"/></g>
+      <g fill="#e9eef2" font-size="10" text-anchor="middle"><text x="40" y="132">1</text><text x="175" y="132">3.16</text><text x="310" y="132">10</text><text x="445" y="132">31.6</text><text x="580" y="132">100</text></g>
+    </svg>
+    <div class="fig-cap">After Fig. 3-4. The values 1, 3.16, 10, 31.6, 100 are evenly spaced on a log scale: 3.16 &asymp; 10<sup>0.5</sup> (halfway between 1 and 10) and 31.6 &asymp; 10<sup>1.5</sup> (halfway between 10 and 100).</div>
+  </div>
+
+  <div class="tbl-scroll"><table class="breakdown">
+    <thead><tr><th></th><th>Linear</th><th>Log</th><th>Square-root</th></tr></thead>
+    <tbody>
+      <tr><td><strong>One unit step means</strong></td><td>add / subtract a constant</td><td><strong>multiply / divide by a constant</strong></td><td class="no">no fixed rule &mdash; depends where you start</td></tr>
+      <tr><td><strong>Natural midpoint</strong></td><td>0</td><td><strong>1</strong></td><td>&mdash;</td></tr>
+      <tr><td><strong>Can show 0?</strong></td><td class="yes">yes</td><td class="no"><strong>never</strong> &mdash; log(0) = &minus;&infin;</td><td class="yes"><strong>yes</strong></td></tr>
+      <tr><td><strong>Compresses large values?</strong></td><td>no</td><td>yes</td><td>yes</td></tr>
+      <tr><td><strong>Natural for</strong></td><td>ordinary amounts</td><td><strong>ratios</strong>; anything obtained by multiplication/division; very different magnitudes</td><td>data that comes in <strong>squares</strong> &mdash; e.g. <strong>areas</strong> of geographic regions</td></tr>
+    </tbody></table></div>
+
+  <h3>Log scale &mdash; the six facts they ask</h3>
+  <ol>
+    <li><strong>Linear in multiplication:</strong> a unit step = multiplication by a fixed value. Multiplication on a log scale looks like addition on a linear scale.</li>
+    <li><strong>How it is built:</strong> log-transform the data values, and <em>exponentiate</em> the numbers shown at the grid lines.</li>
+    <li><strong>No mathematical difference</strong> between (a) log-transformed data on a linear scale and (b) original data on a log scale. The <strong>only difference is labeling</strong>. (b) is <strong>preferable</strong>: less mental burden, less risk of confusion about the base.</li>
+    <li><strong>Axis title = the name of the variable</strong>, <em>not</em> &ldquo;log of the variable&rdquo;. If you do plot log-transformed data, <strong>always specify the base</strong> (ln vs log<sub>10</sub>; plain &ldquo;log(x)&rdquo; is ambiguous).</li>
+    <li><strong>Ratios belong on a log scale.</strong> Texas county population &divide; median: on a log scale the counties are <strong>symmetric around the median</strong> (ratio = 1); the most populous have &gt;100&times; more, the least populous &gt;100&times; fewer. On a <strong>linear</strong> scale ratios <strong>&gt;1 are overemphasized and ratios &lt;1 obscured</strong>.</li>
+    <li><strong>1 is the midpoint</strong> (values &gt;1 = multiplications, &lt;1 = divisions: 10 = 1&times;10, 0.1 = 1/10). <strong>0 lies infinitely far from 1</strong> and can never appear.</li>
+  </ol>
+  <p><strong>Very different magnitudes</strong> also call for a log scale: Harris County 4,092,459 vs Loving County 82 inhabitants (2010 Census) &mdash; appropriate even without converting to ratios.</p>
+
+  <h3>Square-root scale</h3>
+  <ul>
+    <li><strong>Why it exists:</strong> a county with <strong>0 inhabitants</strong> cannot go on a log scale (it would sit at minus infinity). A square-root scale compresses large numbers too, <strong>but allows 0</strong>.</li>
+    <li><strong>Wilke&rsquo;s two problems:</strong> (1) a unit step has <strong>no constant meaning</strong> &mdash; it depends on the scale value you start from; (2) it is <strong>unclear where to put axis ticks</strong> (at squares like 0, 4, 25, 49, 81 = unintuitive; at linear intervals = too few at the low end or too many at the high end).</li>
+    <li><strong>Still valid</strong>, and natural for data in squares: plotting the <strong>areas</strong> of US Northeast states on a square-root scale highlights their <strong>linear extent</strong> (east-west / north-south) &mdash; i.e. roughly how long it takes to <strong>drive across</strong> them.</li>
+    <li>Evenly spaced on a square-root scale: 0, 1, 4, 9, 16, 25, 36, 49 (squares of 0&ndash;7).</li>
+  </ul>
+
+  <h3>C. Curved axes</h3>
+  <div class="cards">
+    <div class="card silver"><span class="tag">POLAR COORDINATES</span><h4>Angle + radial distance</h4>
+      <ul>
+        <li>The <strong>angle axis is circular</strong>.</li>
+        <li>For <strong>periodic</strong> data &mdash; values at one end logically join the other end (Dec 31 is one day before Jan 1).</li>
+        <li>Fig. 3-9: x &rarr; angle, y &rarr; radius. Circular axis runs 0 to 4, so <strong>x = 0 and x = 4 are the same location</strong>.</li>
+        <li>Fig. 3-10: radius = temperature; days run <strong>counterclockwise</strong>, Jan 1 at the <strong>6:00 position</strong>.</li>
+        <li><strong>Payoff:</strong> shows how similar Death Valley, Houston and San Diego are from <strong>late fall to early spring</strong> &mdash; obscured in Cartesian because late Dec and early Jan sit at opposite ends of the figure.</li>
+      </ul></div>
+    <div class="card gold"><span class="tag">GEOSPATIAL / MAPS</span><h4>Projections</h4>
+      <ul>
+        <li>Locations = longitude &amp; latitude, but the earth is a sphere.</li>
+        <li><strong>Lat/long as Cartesian axes = misleading, not recommended</strong>: substantial distortion of <strong>both areas and angles</strong>.</li>
+        <li>Projections trade off conserving <strong>areas</strong> vs <strong>angles</strong>.</li>
+        <li><strong>Interrupted Goode homolosine:</strong> <strong>perfectly</strong> represents true surface areas, at the cost of <strong>cutting land masses</strong> (Greenland, Antarctica).</li>
+        <li><strong>Robinson</strong> &amp; <strong>Winkel tripel:</strong> a <strong>balance</strong> between angular and area distortion; common for whole-globe maps.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ============ 03 ASPECT ============ -->
+<section class="block" id="aspect">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Aspect Ratio &mdash; the Data Meets Design article</h2>
+    <div class="sub">Software always defaults to some aspect ratio, but the default is <strong>arbitrary</strong>. Choose it intentionally &mdash; it is a storytelling tool.</div></div>
+
+  <div class="pipe">
+    <div class="step"><b>1 &middot; Let the data decide</b>Bank the main trend to <strong>45&deg;</strong>.</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>2 &middot; No clear trend?</b>Use a standard, familiar <strong>rectangle</strong>.</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>3 &middot; Square only if demanded</b>Two variables with <strong>identical scale &amp; units</strong>.</div>
+  </div>
+
+  <h3>Option 1 &mdash; Banking to 45&deg;</h3>
+  <p>The human visual system is <strong>most accurate at perceiving slopes and rates of change when a line segment is angled at about 45&deg;</strong>. Choosing the aspect ratio to put your key trend at that angle is called <span class="hl">banking to 45 degrees</span>.</p>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 620 200" role="img" aria-label="The same rising, oscillating series drawn nearly square, very wide, and very narrow">
+      <!-- near-square -->
+      <rect x="20" y="30" width="130" height="130" fill="none" stroke="#24435f"/>
+      <polyline fill="none" stroke="#4fb8ae" stroke-width="2" points="24,152 34,140 44,146 54,130 64,136 74,118 84,124 94,104 104,110 114,88 124,94 134,70 146,56"/>
+      <text x="85" y="180" fill="#e9eef2" font-size="11" text-anchor="middle">nearly square</text>
+      <text x="85" y="194" fill="#8fa4b5" font-size="10" text-anchor="middle">banks long-term rise</text>
+      <!-- wide -->
+      <rect x="180" y="80" width="320" height="56" fill="none" stroke="#24435f"/>
+      <polyline fill="none" stroke="#d9a441" stroke-width="2" points="184,128 208,112 232,122 256,106 280,116 304,100 328,110 352,94 376,104 400,88 424,98 448,84 472,92 496,86"/>
+      <text x="340" y="156" fill="#e9eef2" font-size="11" text-anchor="middle">very wide</text>
+      <text x="340" y="170" fill="#8fa4b5" font-size="10" text-anchor="middle">banks the yearly oscillation</text>
+      <!-- narrow -->
+      <rect x="540" y="16" width="50" height="146" fill="none" stroke="#24435f"/>
+      <polyline fill="none" stroke="#e0685a" stroke-width="2" points="543,156 547,140 551,146 555,124 559,130 563,104 567,110 571,80 575,86 579,54 583,60 587,26"/>
+      <text x="565" y="180" fill="#e9eef2" font-size="11" text-anchor="middle">very narrow</text>
+      <text x="565" y="194" fill="#8fa4b5" font-size="10" text-anchor="middle">exaggerates rise</text>
+    </svg>
+    <div class="fig-cap">Mauna Loa CO<sub>2</sub> has two trends: a <strong>long-term rise</strong> and a <strong>yearly oscillation</strong>. Schematic of the article&rsquo;s three versions.</div>
+  </div>
+  <div class="tbl-scroll"><table class="breakdown">
+    <thead><tr><th>Goal (CO<sub>2</sub> example)</th><th>Shape</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Emphasize the <strong>long-term rise</strong></td><td><strong>Nearly square</strong></td><td>Banks the slow overall trend to 45&deg;.</td></tr>
+      <tr><td>Emphasize the <strong>yearly oscillation</strong></td><td><strong>Very wide</strong></td><td>Banks the more rapid changes to 45&deg;.</td></tr>
+      <tr><td>Make the rise look <strong>more drastic</strong></td><td><strong>Very narrow</strong> (compressed x-axis)</td><td>Visually steepens the same rise &mdash; modulates dramatic impact.</td></tr>
+    </tbody></table></div>
+
+  <h3>Option 2 &mdash; Standard rectangles (when no single dominant trend)</h3>
+  <p>Example given: <strong>spectroscopic data</strong>, with multiple important features visible at many aspect ratios. Use a familiar <strong>non-square</strong> rectangle:</p>
+  <div class="cards">
+    <div class="card gold"><span class="tag">GOLDEN RATIO</span><h4>~1.61 : 1</h4><p>Used in art and architecture for millennia.</p></div>
+    <div class="card silver"><span class="tag">PAPER</span><h4>US Letter ~1.29 : 1 &middot; A4 ~1.41 : 1</h4><p>&ldquo;Normal&rdquo; from a lifetime of reading.</p></div>
+    <div class="card bronze"><span class="tag">VIDEO</span><h4>4 : 3 &middot; 16 : 9</h4><p>Deeply familiar screen formats.</p></div>
+  </div>
+  <p><strong>Publishing practice:</strong> match the medium &mdash; US Letter for American journals, A4 for European journals &mdash; unless the data dictates otherwise.</p>
+
+  <h3>The exception &mdash; when to use a square</h3>
+  <p>Only when comparing <strong>two variables that share the identical scale and units</strong>. The model case is a <strong>correlation plot</strong>: homework scores vs exam scores, both 0&ndash;100. A square plot with equal axes makes the <strong>45&deg; line of perfect agreement</strong> intuitive. Otherwise, <strong>avoid a square</strong>.</p>
+
+  <h3>The psychology &mdash; why rectangles</h3>
+  <ul>
+    <li><strong>Fundamental reason:</strong> our <span class="hl">binocular field of vision is a wide horizontal rectangle</span>, not a square.</li>
+    <li>So our visual media are rectangular: phones &amp; TVs, movie screens (extreme wide), books &amp; photographs, paintings &amp; windows.</li>
+    <li>Artists who make <strong>square</strong> paintings are often <strong>making a point</strong>.</li>
+  </ul>
+  <div class="callout key"><span class="lbl">HOW THE ARTICLE AND THE BOOK AGREE</span><p>Wilke: different units &rarr; any aspect ratio is valid, so choose the one where important differences are noticeable (the article tells you <em>how</em>: bank to 45&deg;). Same units &rarr; equal grid spacing (the article&rsquo;s &ldquo;square for identical scale and units&rdquo;).</p></div>
+</section>
+
+<!-- ============ 04 TRAPS ============ -->
+<section class="block" id="traps">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Traps, Confusable Pairs &amp; Scenario Decoder</h2></div>
+
+  <h3>Confusable pairs</h3>
+  <div class="tbl-scroll"><table class="breakdown">
+    <thead><tr><th>Pair</th><th>How to tell them apart</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Aesthetic vs scale vs coordinate system</strong></td><td>Aesthetic = the visual feature (color). Scale = the mapping rule data &harr; aesthetic. Coordinate system = position scales <em>plus</em> their geometric arrangement.</td></tr>
+      <tr><td><strong>Quantitative discrete vs qualitative ordered</strong></td><td>Both use a discrete scale. Discrete numbers are counts/units (1, 2, 3); ordered factors are categories with rank (good, fair, poor). Number of cylinders can be <em>either</em>.</td></tr>
+      <tr><td><strong>Ordered vs unordered factor on an axis</strong></td><td>Ordered &rarr; levels must appear in order. Unordered &rarr; any order is equally valid.</td></tr>
+      <tr><td><strong>Log vs square-root</strong></td><td>Both compress large values. Log: ratios, midpoint 1, <strong>no zero</strong>. Square-root: <strong>allows zero</strong>, areas, but unit step is meaningless and ticks are awkward.</td></tr>
+      <tr><td><strong>Log-transformed data on linear axis vs log axis</strong></td><td>Mathematically identical picture. Differ only in tick/axis labels. Log axis is preferred; its title is the variable name.</td></tr>
+      <tr><td><strong>Nonlinear axis vs curved axis</strong></td><td>Log/sqrt axes are still <em>straight</em> and at right angles &mdash; only the spacing is nonlinear. Polar and map projections have axes that are themselves <em>curved</em>.</td></tr>
+      <tr><td><strong>Goode homolosine vs Robinson / Winkel tripel</strong></td><td>Goode = <em>perfect</em> areas, cut-up land masses. Robinson and Winkel tripel = a <em>compromise</em> between area and angle distortion.</td></tr>
+      <tr><td><strong>Equal grid spacing vs square figure</strong></td><td>Wilke&rsquo;s rule for same-unit axes is that the <em>grid cells</em> are squares (one unit on x = one unit on y in length). The article&rsquo;s square <em>plot</em> arises when the two variables also cover the same range (both 0&ndash;100).</td></tr>
+      <tr><td><strong>&ldquo;Nearly square&rdquo; CO<sub>2</sub> plot vs &ldquo;avoid squares&rdquo;</strong></td><td>No contradiction: banking to 45&deg; (Option 1) outranks the default-rectangle advice (Option 2). The near-square there is <em>data-driven</em>, not a default.</td></tr>
+    </tbody></table></div>
+
+  <h3>Scenario decoder &mdash; &ldquo;an analyst wants to&hellip;&rdquo;</h3>
+  <div class="tbl-scroll"><table class="breakdown">
+    <thead><tr><th>If the stem says&hellip;</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>fold-changes, relative risk, &ldquo;divided by the median&rdquo;, any <strong>ratio</strong></td><td><strong>Log scale</strong></td></tr>
+      <tr><td>values from tens to millions, <strong>no zeros</strong></td><td><strong>Log scale</strong></td></tr>
+      <tr><td>wide range <strong>and some values are exactly 0</strong></td><td><strong>Square-root scale</strong> (log impossible)</td></tr>
+      <tr><td><strong>areas</strong> of regions; interest in linear extent / driving time</td><td><strong>Square-root scale</strong></td></tr>
+      <tr><td>hourly / daily / monthly cycle, &ldquo;end joins the start&rdquo;</td><td><strong>Polar coordinates</strong></td></tr>
+      <tr><td>world map, longitude/latitude</td><td><strong>A map projection</strong>, not Cartesian lat/long</td></tr>
+      <tr><td>world map where <strong>areas must be exact</strong></td><td><strong>Interrupted Goode homolosine</strong></td></tr>
+      <tr><td>same quantity &amp; unit on both axes (temp vs temp, score vs score)</td><td><strong>Equal grid spacing</strong> / square plot</td></tr>
+      <tr><td>different units on x and y</td><td>Any aspect ratio is valid; <strong>bank the key trend to 45&deg;</strong></td></tr>
+      <tr><td>data has no dominant trend</td><td><strong>Standard rectangle</strong> (golden ratio, paper, video)</td></tr>
+      <tr><td>wants a trend to look <strong>more dramatic</strong></td><td><strong>Narrow / tall</strong> plot</td></tr>
+      <tr><td>continuous variable mapped to <strong>shape</strong> or <strong>line type</strong></td><td><strong>Wrong</strong> &mdash; those are discrete-only; use position, size, color, or line width</td></tr>
+      <tr><td>key variable shown as <strong>color</strong></td><td>Needs <strong>large colored areas</strong> (tiles, not thin lines)</td></tr>
+      <tr><td>two categories share one color / one shape</td><td>Scale is <strong>not one-to-one</strong> &rarr; <strong>ambiguous</strong></td></tr>
+      <tr><td>points fall outside the chosen axis range</td><td>They are <strong>discarded</strong></td></tr>
+      <tr><td>&deg;F converted to &deg;C, km to miles</td><td><strong>Linear transformation</strong> &rarr; figure unchanged</td></tr>
+    </tbody></table></div>
+
+  <div class="callout trap">
+    <span class="lbl">CLASSIC WRONG ANSWERS</span>
+    <ul>
+      <li>&ldquo;The axis title on a log scale should be log(variable)&rdquo; &mdash; <strong>no</strong>, it is the variable&rsquo;s name.</li>
+      <li>&ldquo;0 is the midpoint of a log scale&rdquo; &mdash; <strong>no</strong>, 1 is; 0 cannot appear at all.</li>
+      <li>&ldquo;Color can only show categories&rdquo; &mdash; <strong>no</strong>, color handles continuous <em>and</em> discrete.</li>
+      <li>&ldquo;Station ID has digits, so it is numerical&rdquo; &mdash; <strong>no</strong>, it is an unordered factor.</li>
+      <li>&ldquo;Month is a number / unordered&rdquo; &mdash; in Table 2-2 it is an <strong>ordered factor</strong>.</li>
+      <li>&ldquo;Square-root scales are invalid&rdquo; &mdash; <strong>no</strong>, Wilke calls them valid position scales with drawbacks.</li>
+      <li>&ldquo;Ratios look fine on a linear scale&rdquo; &mdash; <strong>no</strong>, &gt;1 overemphasized, &lt;1 obscured.</li>
+      <li>&ldquo;Different aspect ratios of the same data are wrong/misleading&rdquo; &mdash; for different-unit axes they are <strong>all valid</strong>.</li>
+      <li>&ldquo;Square is the safe default&rdquo; &mdash; <strong>no</strong>, rectangle is the default; square is the exception.</li>
+      <li>&ldquo;Discrete numbers must be integers&rdquo; &mdash; <strong>no</strong>, &ldquo;most commonly but not necessarily&rdquo;.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 05 FLASH ============ -->
+<section class="block" id="flash">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Active-Recall Flashcards</h2><div class="sub">Say the answer out loud before you click. 24 cards.</div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="ghost" id="fShuffle">Shuffle</button><button class="ghost" id="fReset">Flip all back</button></div>
+  <div class="flash-grid" id="flashGrid"></div>
+</section>
+
+<!-- ============ 06 QUIZ ============ -->
+<section class="block" id="quiz">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Interactive Quiz &mdash; 96-question bank</h2>
+    <div class="sub">Options are reshuffled every time, so you cannot memorise positions. Every answer comes with the reason.</div></div>
+  <div id="quizHome">
+    <div class="modes">
+      <button class="mode-card" data-mode="mock"><b>Mock Quiz 3</b><span>10 questions, 10-minute clock, at least one from every topic &mdash; the real format.</span></button>
+      <button class="mode-card" data-mode="all"><b>Full Gauntlet</b><span>All 96 questions in random order. Do this once before you walk in.</span></button>
+      <button class="mode-card" data-mode="missed" id="missedBtn"><b>Redo My Mistakes</b><span id="missedLbl">Nothing missed yet.</span></button>
+    </div>
+    <p style="margin-bottom:2px;"><strong>Drill one topic:</strong></p>
+    <div class="topic-row" id="topicRow"></div>
+  </div>
+  <div id="quizRun" hidden></div>
+</section>
+
+<!-- ============ 07 WRITTEN ============ -->
+<section class="block" id="written">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Written &amp; Scenario Practice</h2><div class="sub">Answer in your head or on paper first, then open the model answer. Useful for the mid/final as well.</div></div>
+
+  <details class="qa"><summary>Define &ldquo;aesthetic&rdquo; and &ldquo;scale&rdquo;. Why must a scale be one-to-one?</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <p>An <strong>aesthetic</strong> is a quantifiable feature of a graphical element onto which data is mapped &mdash; position, shape, size, color, line width, line type. A <strong>scale</strong> defines the unique mapping between data values and aesthetic values. It must be <strong>one-to-one</strong> (each data value &harr; exactly one aesthetic value and vice versa); otherwise a reader cannot recover the data value from what they see and the visualization is <strong>ambiguous</strong>.</p></div></details>
+
+  <details class="qa"><summary>A dataset has: patient ID, blood group, pain level (mild/moderate/severe), number of visits, body temperature, admission timestamp, doctor&rsquo;s notes. Classify each variable and give its scale.</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <ul><li>Patient ID &mdash; qualitative <strong>unordered</strong> factor &rarr; discrete (like Station ID).</li><li>Blood group &mdash; qualitative unordered &rarr; discrete.</li><li>Pain level &mdash; qualitative <strong>ordered</strong> factor &rarr; discrete.</li><li>Number of visits &mdash; quantitative <strong>discrete</strong> &rarr; discrete.</li><li>Body temperature &mdash; quantitative <strong>continuous</strong> &rarr; continuous.</li><li>Admission timestamp &mdash; date/time &rarr; continuous or discrete.</li><li>Doctor&rsquo;s notes &mdash; text &rarr; none, or discrete if treated as categorical.</li></ul></div></details>
+
+  <details class="qa"><summary>You have five variables for 32 cars: displacement, fuel efficiency, power, weight, cylinders. Propose a single-figure mapping and justify the aesthetic chosen for cylinders.</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <p>Wilke&rsquo;s Fig. 2-5: displacement &rarr; x, fuel efficiency &rarr; y, power &rarr; color, weight &rarr; size, cylinders &rarr; shape (five scales). The four continuous variables go on continuous-capable aesthetics (position, color, size). <strong>Cylinders</strong> has only a few distinct values (numerical discrete or qualitative ordered), so it fits <strong>shape</strong>, which can only represent discrete data.</p></div></details>
+
+  <details class="qa"><summary>Explain why Fig. 2-4 uses colored squares instead of lines, and why both of its position scales are discrete.</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <p>The key variable (temperature) is mapped to <strong>color</strong>, and color only conveys information when the <strong>colored areas are sufficiently large</strong> &mdash; hence one square per month and location. The x-axis shows <strong>month</strong> (ordered factor, 12 levels) and the y-axis shows <strong>location</strong> (unordered factor, 4 levels); neither is continuous. Levels are equally spaced; months must be in order, locations may be in any order.</p></div></details>
+
+  <details class="qa"><summary>A colleague plots Houston temperature against San Diego temperature and stretches the x-axis so the plot fills a wide slide. What is wrong, and would it be wrong for temperature vs day of year?</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <p>Both axes show the <strong>same quantity in the same units</strong>, so grid spacings must be <strong>equal</strong> &mdash; the same distance along x and y must represent the same number of degrees (grid lines form perfect squares). Stretching x breaks that. For <strong>temperature vs day of year</strong> the axes have <strong>different units</strong>, so stretching or compressing is valid; the choice depends on the story (tall-narrow emphasizes change along y, short-wide the opposite).</p></div></details>
+
+  <details class="qa"><summary>Compare linear, logarithmic and square-root scales. State when each is the natural choice.</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <ul><li><strong>Linear:</strong> unit step = add a constant; even spacing in data units and picture; midpoint 0. General-purpose.</li><li><strong>Log:</strong> unit step = multiply by a constant; midpoint 1; cannot show 0. Natural for <strong>ratios</strong>, data from multiplication/division, and very different magnitudes.</li><li><strong>Square-root:</strong> compresses large values but <strong>allows 0</strong>; no fixed meaning for a unit step and awkward tick placement. Natural for data in <strong>squares</strong> such as geographic areas (shows linear extent).</li></ul></div></details>
+
+  <details class="qa"><summary>You plot log<sub>10</sub>(population) on a linear axis labelled &ldquo;log(population)&rdquo;. Give two improvements Wilke would suggest.</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <p>(1) Plot the original data on a <strong>logarithmic scale</strong> instead &mdash; mathematically identical, but tick labels show real population numbers, placing less mental burden on the reader; title the axis &ldquo;population&rdquo;, not its logarithm. (2) If you keep log-transformed data, <strong>specify the base</strong> (log<sub>10</sub>), because &ldquo;log(x)&rdquo; is ambiguous between natural log and base 10.</p></div></details>
+
+  <details class="qa"><summary>Why are ratios misleading on a linear scale? Use the Texas-county example.</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <p>Population &divide; median gives ratios above and below 1. On a linear scale, ratios below 1 are squeezed into the interval 0&ndash;1 while ratios above 1 stretch out to 100+, so the plot <strong>overemphasizes ratios &gt;1 and obscures ratios &lt;1</strong>. On a log scale 100&times; and 1/100 are the same distance from 1, revealing that Texas counties are <strong>symmetrically distributed around the median</strong>.</p></div></details>
+
+  <details class="qa"><summary>When and why would you use polar coordinates? What did the polar temperature plot reveal that the Cartesian one hid?</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <p>For <strong>periodic</strong> data where one end of the scale logically joins the other (days of the year). Positions are given by an <strong>angle</strong> and a <strong>radial distance</strong>. The polar version of the temperature normals highlights how similar Death Valley, Houston and San Diego are from <strong>late fall to early spring</strong>; in Cartesian coordinates late-December and early-January values sit at opposite sides and never form a single visual unit.</p></div></details>
+
+  <details class="qa"><summary>Why is plotting longitude and latitude on Cartesian axes not recommended? Name three projections and their trade-offs.</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <p>The earth is a sphere, so a Cartesian lat/long grid causes <strong>substantial distortions in both areas and angles</strong>. <strong>Interrupted Goode homolosine</strong> represents areas perfectly but splits land masses (Greenland, Antarctica). <strong>Robinson</strong> and <strong>Winkel tripel</strong> each strike a balance between angular and area distortion and are common for world maps.</p></div></details>
+
+  <details class="qa"><summary>Give the three-step workflow for choosing an aspect ratio, with one example for each step.</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <ol><li><strong>Let the data decide:</strong> bank the key trend to 45&deg;, where slope perception is most accurate. CO<sub>2</sub>: nearly square for the long-term rise, very wide for the yearly oscillation.</li><li><strong>No dominant trend:</strong> use a standard non-square rectangle &mdash; golden ratio (~1.61:1), US Letter (~1.29:1), A4 (~1.41:1), 4:3 or 16:9. Example: spectroscopic data.</li><li><strong>Square only when demanded:</strong> two variables with identical scale and units, e.g. homework vs exam scores (0&ndash;100), so the 45&deg; agreement line is intuitive.</li></ol></div></details>
+
+  <details class="qa"><summary>A news chart of rising prices is drawn very tall and narrow. Is it a valid visualization? What is its effect?</summary><div class="qa-a"><div class="model">MODEL ANSWER</div>
+    <p>If the axes have different units (price vs time) it is technically <strong>valid</strong> (Wilke: all aspect ratios are valid visualizations). But a narrow plot <strong>visually steepens</strong> the rise and makes it look more drastic &mdash; aspect ratio modulates perceived dramatic impact. A fair choice banks the real trend to roughly 45&deg; rather than exaggerating it.</p></div></details>
+</section>
+
+<footer>
+  Sources: Claus O. Wilke, <em>Fundamentals of Data Visualization</em>, Ch. 2 &amp; 3 &middot; <a href="https://data-meets-design.com/docs/plotelements/aspect/">Data Meets Design &mdash; Aspect ratio</a><br>
+  DS-3001 Data Analysis and Visualization &middot; Week 7 &middot; Quiz 3
+</footer>
+</div>
+
+<script>
+/* ---------- Flashcards ---------- */
+const CARDS = [
+  ["What is the key insight of Chapter 2?", "All data visualizations map data values into quantifiable features of the graphic &mdash; <b>aesthetics</b>."],
+  ["Name the six aesthetics in Fig. 2-1.", "Position, shape, size, color, line width, line type."],
+  ["Which aesthetics can show continuous data?", "Position, size, color, line width."],
+  ["Which aesthetics are discrete-only?", "Shape and line type."],
+  ["Define continuous data.", "Values for which arbitrarily fine intermediates exist (e.g. time duration)."],
+  ["Factor? Levels?", "Factor = variable holding qualitative data. Levels = its categories. Can be ordered or unordered."],
+  ["Scale for date/time? For text?", "Date/time: continuous or discrete. Text: none, or discrete."],
+  ["Classify the five variables in Table 2-2.", "Month = ordered factor; day = discrete numerical; location = unordered factor; station ID = unordered factor; temperature = continuous numerical."],
+  ["What is a scale, and its key property?", "A unique mapping between data and aesthetics. Must be <b>one-to-one</b>, or the figure is ambiguous."],
+  ["Why squares in Fig. 2-4?", "Temperature is mapped to color; color needs sufficiently large colored areas."],
+  ["The five scales of Fig. 2-5?", "x = displacement, y = fuel efficiency, color = power, size = weight, shape = cylinders."],
+  ["Define coordinate system.", "A set of position scales plus their relative geometric arrangement."],
+  ["What happens to data outside the axis limits?", "They are discarded."],
+  ["Axes in the same units &mdash; rule?", "Equal grid spacing; grid lines form perfect squares."],
+  ["Axes in different units &mdash; rule?", "Stretch/compress freely; all valid. Tall-narrow emphasizes change along y."],
+  ["Why does &deg;F &rarr; &deg;C not change the figure?", "A unit change is a linear transformation; Cartesian coordinates are invariant under linear transformations."],
+  ["A unit step on a log scale means&hellip;", "Multiplication (or division) by a fixed value."],
+  ["Midpoint of a log scale? Can 0 appear?", "Midpoint is 1. Zero can never appear (log 0 = &minus;&infin;)."],
+  ["Correct axis title for a log scale?", "The name of the variable &mdash; not the log of the variable."],
+  ["What data should generally go on a log scale?", "Ratios (and anything from multiplication/division, or spanning very different magnitudes)."],
+  ["Square-root scale: one advantage, two problems, one use.", "Allows 0. Problems: no constant meaning of a unit step; unclear tick placement. Use: areas of regions."],
+  ["When are polar coordinates useful?", "For periodic data &mdash; positions given by angle and radial distance."],
+  ["Goode homolosine vs Robinson/Winkel tripel?", "Goode: exact areas, land masses cut. Robinson &amp; Winkel tripel: balance area and angle distortion."],
+  ["Aspect-ratio workflow in three steps.", "1) Bank main trend to 45&deg;. 2) Else a standard rectangle. 3) Square only for two variables with identical scale &amp; units."]
+];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function drawCards(list){
+  const g=document.getElementById('flashGrid'); g.innerHTML='';
+  list.forEach(c=>{
+    const b=document.createElement('button'); b.className='fcard'; b.type='button';
+    b.innerHTML='<span class="flip-hint">flip</span><div class="fq">'+c[0]+'</div><div class="fa">'+c[1]+'</div>';
+    b.addEventListener('click',()=>b.classList.toggle('flipped'));
+    g.appendChild(b);
+  });
+}
+
+/* ---------- Quiz bank ---------- */
+const TOPICS = {AE:"Aesthetics", DT:"Data types", SC:"Scales & mapping", CA:"Cartesian", LG:"Log & sqrt", PO:"Polar & maps", AR:"Aspect ratio"};
+const BANK = [
+/* ===== Aesthetics ===== */
+{t:"AE",q:"According to Chapter 2, all data visualizations map data values into quantifiable features of the resulting graphic. What are these features called?",o:["Aesthetics","Scales","Coordinate systems","Levels"],a:0,e:"The features are aesthetics. A scale is the mapping rule; a coordinate system is position scales plus their arrangement; levels are the categories of a factor."},
+{t:"AE",q:"Which of the following aesthetics can usually represent only discrete data?",o:["Shape","Size","Color","Position"],a:0,e:"Shape and line type are discrete-only. Position, size, color and line width can represent continuous data too."},
+{t:"AE",q:"Which set contains only aesthetics that can represent continuous data?",o:["Position, size, color, line width","Position, shape, color, line type","Shape, size, line width, line type","Color, shape, size, position"],a:0,e:"Fig. 2-1: position, size, line width and color handle continuous and discrete data; shape and line type do not."},
+{t:"AE",q:"Which of the following is NOT one of the commonly used aesthetics shown in Figure 2-1?",o:["Scale","Line type","Line width","Shape"],a:0,e:"The six are position, shape, size, color, line width, line type. A scale is not an aesthetic; it maps data onto one."},
+{t:"AE",q:"Why does Wilke say even a black-and-white drawing uses the color aesthetic?",o:["Graphical elements need a color to be visible against the background","Black and white are continuous color scales","Printers convert all aesthetics to color","Color is required for a scale to be one-to-one"],a:0,e:"Elements must be, for example, black on a white background or white on a black one to be visible."},
+{t:"AE",q:"An analyst maps a continuous temperature variable to the <em>line type</em> (solid, dashed, dotted) of a curve. What is the core problem?",o:["Line type can usually only represent discrete data","Line type is not an aesthetic","Line type requires a logarithmic scale","Line type can only be used in polar coordinates"],a:0,e:"There are no arbitrarily fine intermediates between dash patterns, so line type cannot carry continuous data."},
+{t:"AE",q:"Which aesthetic does Wilke describe as a critical component of every graphical element, describing where the element is located?",o:["Position","Size","Shape","Color"],a:0,e:"Position; in standard 2D graphics it is described by an x and a y value."},
+{t:"AE",q:"If graphical objects overlap, which additional aesthetic does Chapter 2 say we may need to specify?",o:["Whether they are partially transparent","Their font family","Their coordinate system","Their aspect ratio"],a:0,e:"Beyond the six in Fig. 2-1: font family/face/size for text, and transparency for overlapping objects."},
+{t:"AE",q:"A scatterplot uses circles for cats, squares for dogs and triangles for fish. Which aesthetic encodes species, and is this appropriate?",o:["Shape; appropriate because species is discrete","Shape; inappropriate because shape needs continuous data","Size; appropriate because species is categorical","Line type; appropriate because species is unordered"],a:0,e:"Shape is discrete-only, which is exactly right for an unordered categorical variable."},
+{t:"AE",q:"All aesthetics fall into one of two groups according to Chapter 2. What distinguishes the groups?",o:["Whether they can represent continuous data or not","Whether they are used in 2D or 3D graphics","Whether they apply to points or to lines","Whether they need a legend or not"],a:0,e:"&ldquo;All aesthetics fall into one of two groups: those that can represent continuous data and those that cannot.&rdquo;"},
+
+/* ===== Data types ===== */
+{t:"DT",q:"How does Chapter 2 define continuous data values?",o:["Values for which arbitrarily fine intermediates exist","Values that are always integers","Values that have an intrinsic order","Values that change over time"],a:0,e:"Example: time duration &mdash; between 50 s and 51 s there are arbitrarily many intermediates."},
+{t:"DT",q:"According to Chapter 2, the number of persons in a room is an example of what kind of value?",o:["Discrete","Continuous","Qualitative unordered","Text"],a:0,e:"A room can hold 5 or 6 persons but not 5.5."},
+{t:"DT",q:"Variables holding qualitative data are called ______, and their different categories are called ______.",o:["factors; levels","levels; factors","scales; aesthetics","aesthetics; scales"],a:0,e:"Factors hold qualitative data; their categories are levels."},
+{t:"DT",q:"The ratings &ldquo;good, fair, poor&rdquo; are best described as which type of variable?",o:["Qualitative/categorical ordered","Qualitative/categorical unordered","Quantitative/numerical discrete","Quantitative/numerical continuous"],a:0,e:"&ldquo;Fair&rdquo; always lies between &ldquo;good&rdquo; and &ldquo;poor&rdquo; &mdash; an ordered factor."},
+{t:"DT",q:"In the temperature-normals dataset (Table 2-2), how is the variable <em>month</em> classified?",o:["Ordered factor","Unordered factor","Continuous numerical value","Text"],a:0,e:"Month is an ordered factor; day is discrete numerical; location and station ID are unordered factors; temperature is continuous."},
+{t:"DT",q:"In Table 2-2, station ID values look like &ldquo;USW00014819&rdquo;. How does Wilke classify station ID?",o:["Unordered factor","Discrete numerical value","Continuous numerical value","Ordered factor"],a:0,e:"An ID is a label, not a quantity: an unordered factor, just like location."},
+{t:"DT",q:"In Table 2-2, how is the variable <em>day</em> classified?",o:["Discrete numerical value","Continuous numerical value","Ordered factor","Date or time"],a:0,e:"Day (1, 2, &hellip;) is a discrete numerical value in Wilke&rsquo;s classification."},
+{t:"DT",q:"According to Table 2-1, what is the appropriate scale for date or time variables?",o:["Continuous or discrete","Continuous only","Discrete only","None"],a:0,e:"Dates/times can sit on either a continuous or a discrete scale."},
+{t:"DT",q:"According to Table 2-1, what is the appropriate scale for free-form text?",o:["None, or discrete","Continuous","Continuous or discrete","Logarithmic"],a:0,e:"Text has no scale, or a discrete one if treated as categorical."},
+{t:"DT",q:"The numbers 0.5, 1.0, 1.5 can be treated as discrete when:",o:["Intermediate values cannot exist in the given dataset","They are rounded to integers first","They are plotted on a log scale","They are mapped to color"],a:0,e:"Discrete numbers are &ldquo;most commonly but not necessarily integers&rdquo;."},
+{t:"DT",q:"Which statement about terminology in Chapter 2 is correct?",o:["Numerical data is called quantitative and categorical data is called qualitative","Numerical data is called qualitative and categorical data is called quantitative","Ordered factors are called quantitative","Text data is called quantitative discrete"],a:0,e:"Quantitative = numerical; qualitative = categorical."},
+{t:"DT",q:"Which variable type in Table 2-1 is NOT matched with a discrete scale?",o:["Quantitative/numerical continuous","Quantitative/numerical discrete","Qualitative/categorical ordered","Qualitative/categorical unordered"],a:0,e:"Only continuous numerical data takes a continuous scale; the other three are discrete."},
+{t:"DT",q:"In Figure 2-5, the number of cylinders of a car can be considered:",o:["Either numerical discrete or qualitative ordered","Numerical continuous only","Qualitative unordered only","Either date/time or free-form text"],a:0,e:"Wilke explicitly says cylinders can be numerical discrete or qualitative ordered."},
+{t:"DT",q:"A survey records T-shirt size as S, M, L, XL. Which type and scale apply?",o:["Qualitative ordered; discrete scale","Qualitative unordered; discrete scale","Quantitative discrete; continuous scale","Quantitative continuous; continuous scale"],a:0,e:"Categories with an intrinsic order form an ordered factor, shown on a discrete scale."},
+
+/* ===== Scales & mapping ===== */
+{t:"SC",q:"What does a scale define, according to Chapter 2?",o:["A unique mapping between data and aesthetics","The geometric arrangement of the axes","The number of variables in the dataset","The aspect ratio of the figure"],a:0,e:"Scales link data values to aesthetic values."},
+{t:"SC",q:"A scale must be one-to-one. What happens if it is not?",o:["The data visualization becomes ambiguous","The axis automatically becomes logarithmic","Data outside the limits are discarded","The aspect ratio must be square"],a:0,e:"For each data value there must be exactly one aesthetic value and vice versa; otherwise the figure is ambiguous."},
+{t:"SC",q:"A chart colors both Chicago and Houston in the same shade of blue. Which principle is violated?",o:["The scale must be one-to-one","Axes with the same units need equal grid spacing","Ratios must be shown on a log scale","Shape can only represent discrete data"],a:0,e:"Two data values share one aesthetic value, so the color scale is not one-to-one."},
+{t:"SC",q:"In the standard line plot of temperature normals (Figure 2-3), how are the variables mapped?",o:["Temperature to y, day of year to x, location to color","Month to x, location to y, temperature to color","Temperature to x, location to y, day to color","Day to y, temperature to color, location to x"],a:0,e:"Fig. 2-3: temperature on y, day of year on x, location as line color."},
+{t:"SC",q:"In Figure 2-4, temperature is mapped onto color instead of the y axis. Why did Wilke use squares rather than lines?",o:["Color needs sufficiently large colored areas to convey useful information","Lines cannot be drawn on discrete position scales","Squares guarantee a one-to-one scale","Squares are required whenever a factor is unordered"],a:0,e:"When the key variable is shown as color, the colored areas must be large enough to read."},
+{t:"SC",q:"Which statement about the two position scales in Figure 2-4 (month on x, location on y) is correct?",o:["Both are discrete","Both are continuous","x is continuous and y is discrete","x is discrete and y is continuous"],a:0,e:"Month is an ordered factor with 12 levels and location an unordered factor with 4 levels &mdash; both discrete."},
+{t:"SC",q:"On a discrete position scale, how are the levels of a factor generally placed?",o:["At equal spacing along the axis","At logarithmic spacing","In proportion to their frequency","At random positions"],a:0,e:"Levels are placed at equal spacing; ordered factors in their order, unordered factors in any order."},
+{t:"SC",q:"Wilke ordered the four locations in Figure 2-4 from coldest (Chicago) to hottest (Death Valley). Had he chosen another order, the figure would be:",o:["Equally valid, because location is an unordered factor","Invalid, because factors must be sorted by value","Ambiguous, because the scale would no longer be one-to-one","Misleading, because position scales must be continuous"],a:0,e:"For an unordered factor the order is arbitrary; he chose it only for a pleasant staggering of colors."},
+{t:"SC",q:"What does Chapter 2 describe as the typical number of scales for a basic visualization?",o:["Three: two position scales and one color scale","Two: one position scale and one color scale","Five: two position, one color, one size, one shape","One: a single position scale"],a:0,e:"Figures 2-3 and 2-4 each use three scales; more are possible."},
+{t:"SC",q:"Figure 2-5 (fuel efficiency versus displacement) uses five scales. Which aesthetic is NOT one of them?",o:["Line type","Size","Shape","Color"],a:0,e:"The five are x position, y position, color (power), size (weight) and shape (cylinders)."},
+{t:"SC",q:"In Figure 2-5, which variable is mapped to the <em>size</em> of the data points?",o:["Weight","Power","Number of cylinders","Displacement"],a:0,e:"Color = power, size = weight, shape = cylinders, x = displacement, y = fuel efficiency."},
+{t:"SC",q:"A scatterplot places GDP on x and life expectancy on y, colors points by continent, and sizes them by population. How many scales does it use?",o:["Four","Two","Three","Five"],a:0,e:"Two position scales + one color scale + one size scale = four."},
+{t:"SC",q:"Which statement best reflects Chapter 2&rsquo;s view on choosing which variable goes on which scale?",o:["It is up to us; the same data can be mapped in different ways","The key variable must always be on the y axis","Categorical variables may only be mapped to color","Each dataset has exactly one valid mapping"],a:0,e:"&ldquo;It is up to us which variables we map onto which scales&rdquo; &mdash; compare Figs 2-3 and 2-4."},
+
+/* ===== Cartesian ===== */
+{t:"CA",q:"How does Chapter 3 define a coordinate system?",o:["A set of position scales plus their relative geometric arrangement","A unique mapping between data values and aesthetics values","Any pair of straight axes that meet at a right angle","The range of numbers that each axis of the plot covers"],a:0,e:"Position scales plus how they are arranged geometrically."},
+{t:"CA",q:"Why do regular 2D visualizations need two position scales?",o:["Two numbers are required to uniquely specify a point","Every dataset has exactly two variables","One scale is needed for color and one for shape","Because axes must be orthogonal"],a:0,e:"Two numbers locate a point in 2D, hence two position scales &mdash; usually but not necessarily x and y."},
+{t:"CA",q:"In a Cartesian coordinate system, what happens to data values that fall outside the axis limits?",o:["They are discarded","They are placed on the nearest axis edge","They are log-transformed","They are shown in a different color"],a:0,e:"Values between the limits are placed; values outside are discarded."},
+{t:"CA",q:"Which of the following is NOT a property of the standard 2D Cartesian coordinate system described in Chapter 3?",o:["Both axes must be measured in the same units","The x and y axes run orthogonally to each other","Data values are placed at an even spacing along both axes","The axes are continuous position scales that can represent positive and negative real numbers"],a:0,e:"Cartesian axes very commonly represent two different units."},
+{t:"CA",q:"When the x and y axes of a Cartesian plot are measured in different units, we can:",o:["Stretch or compress one axis relative to the other","Only use a square aspect ratio with equal grid spacing","Not show both variables validly in the same figure","Only use logarithmic axes for both variables"],a:0,e:"Fig. 3-2: three aspect ratios, all valid visualizations of the same data."},
+{t:"CA",q:"According to Chapter 3, a tall and narrow figure:",o:["Emphasizes change along the y axis","Emphasizes change along the x axis","Makes all changes look smaller","Is invalid when the axes have different units"],a:0,e:"Tall and narrow emphasizes change along y; short and wide does the opposite."},
+{t:"CA",q:"When the x and y axes are measured in the same units, what does Chapter 3 require?",o:["Equal grid spacing on the two axes","A logarithmic scale on both axes","A short and wide aspect ratio","A polar coordinate system"],a:0,e:"The grid lines should form perfect squares."},
+{t:"CA",q:"An analyst plots daily temperature in Houston against daily temperature in San Diego, both in &deg;F. How should the grid look?",o:["Grid lines should form perfect squares","The x axis should be compressed to emphasize change","The y axis should be logarithmic","Any stretching is equally appropriate"],a:0,e:"Same quantity in the same units on both axes &rarr; equal grid spacing (Fig. 3-3)."},
+{t:"CA",q:"According to Chapter 3, a change in units (for example &deg;F to &deg;C) is what kind of transformation?",o:["A linear transformation","A logarithmic transformation","A square-root transformation","A polar transformation"],a:0,e:"Adding/subtracting a number and/or multiplying by a number &mdash; a linear transformation."},
+{t:"CA",q:"Figures 3-3a (&deg;F) and 3-3b (&deg;C) show the same data in different units. What does Wilke observe?",o:["The two visualizations look exactly the same","The Celsius version is compressed along the y axis","The data points move relative to each other","The Celsius version requires a nonlinear axis"],a:0,e:"Cartesian coordinate systems are invariant under linear transformations."},
+{t:"CA",q:"Ideally, what should the chosen aspect ratio ensure according to Chapter 3?",o:["That any important differences in position are noticeable","That the figure is always square","That the x axis is always longer than the y axis","That grid lines are hidden"],a:0,e:"&ldquo;Ideally, we want to choose an aspect ratio that ensures that any important differences in position are noticeable.&rdquo;"},
+{t:"CA",q:"In a Cartesian coordinate system, the spacing between grid lines along an axis corresponds to:",o:["Discrete steps in the data units","Multiplication by a fixed value","Equal angles around the origin","The number of data points"],a:0,e:"For example a grid line every 10 degrees Fahrenheit or every 5 kilometers."},
+
+/* ===== Log & sqrt ===== */
+{t:"LG",q:"What characterises a <em>linear</em> position scale according to Chapter 3?",o:["Grid lines are evenly spaced in data units and in the visualization","A unit step corresponds to multiplication by a fixed value","The axis itself is curved rather than straight","Zero can never appear anywhere on the scale"],a:0,e:"In a nonlinear scale, even spacing in data units corresponds to uneven spacing in the picture."},
+{t:"LG",q:"Log scales are described as &ldquo;linear in multiplication&rdquo;. What does this mean?",o:["A unit step on the scale corresponds to multiplication with a fixed value","A unit step corresponds to adding a fixed value","Values are multiplied by their logarithm before plotting","Only multiples of 10 can be displayed"],a:0,e:"Multiplication on a log scale looks like addition on a linear scale."},
+{t:"LG",q:"On a log scale, which number lies exactly halfway between 1 and 10?",o:["3.16","5","5.5","2"],a:0,e:"10<sup>0.5</sup> &asymp; 3.16, and 3.16 &times; 3.16 &asymp; 10."},
+{t:"LG",q:"On a log scale, which number lies exactly halfway between 10 and 100?",o:["31.6","55","50","20"],a:0,e:"10<sup>1.5</sup> = 10 &times; 10<sup>0.5</sup> &asymp; 31.6."},
+{t:"LG",q:"What is the correct axis title for a logarithmic scale?",o:["The name of the variable shown","The logarithm of the variable shown","The base of the logarithm","The words &ldquo;log scale&rdquo; only"],a:0,e:"Wilke: the correct title is the name of the variable, not the logarithm of that variable."},
+{t:"LG",q:"What is the difference between plotting log-transformed data on a linear scale and plotting the original data on a logarithmic scale?",o:["Only the labeling of the axis ticks and the axis as a whole","The shape of the data distribution","The log scale discards values below 1","The linear scale shows ratios more accurately"],a:0,e:"Mathematically there is no difference; only the labeling differs."},
+{t:"LG",q:"Why is the labeling of a logarithmic scale usually preferable to plotting log-transformed values?",o:["It places less mental burden on the reader","It allows zero to be displayed","It makes the figure invariant under linear transformations","It removes the need for axis ticks"],a:0,e:"Readers see actual data values, and there is less risk of confusion between natural log and base 10."},
+{t:"LG",q:"When plotting log-transformed data, what does Wilke say you should always do?",o:["Specify the base in the axis labeling","Use the natural logarithm","Add 1 to every value","Use a square aspect ratio"],a:0,e:"A label like log(x) is ambiguous; always state the base."},
+{t:"LG",q:"According to Chapter 3, which kind of data should generally be shown on a log scale?",o:["Ratios","Dates","Unordered factors","Geographic areas"],a:0,e:"Log scales are the natural choice for data obtained by multiplication or division, especially ratios."},
+{t:"LG",q:"What goes wrong when ratios are displayed on a linear scale (Figure 3-6)?",o:["Ratios greater than 1 are overemphasized and ratios less than 1 are obscured","Ratios less than 1 are overemphasized and ratios greater than 1 are obscured","The ratio of 1 cannot be displayed","All ratios appear equal"],a:0,e:"As a general rule, ratios should not be displayed on a linear scale."},
+{t:"LG",q:"What value is the natural midpoint of a log scale, similar to 0 on a linear scale?",o:["1","0","10","e"],a:0,e:"Values above 1 are multiplications, below 1 divisions."},
+{t:"LG",q:"Why can the value 0 never appear on a log scale?",o:["It lies infinitely far from 1, since log(0) is minus infinity","Because log scales only show integers","Because 0 is the midpoint and is hidden","Because 0 is not a ratio"],a:0,e:"Reaching 0 from 1 takes infinitely many divisions by a finite value."},
+{t:"LG",q:"Texas county populations range from 82 (Loving) to 4,092,459 (Harris), with no zeros. Which scale does Chapter 3 consider appropriate?",o:["Logarithmic","Linear","Polar","Discrete"],a:0,e:"Log scales are frequently used when data contains numbers of very different magnitudes."},
+{t:"LG",q:"A dataset spans a huge range and includes a county with 0 inhabitants. Which scale is sometimes recommended instead of a log scale?",o:["Square-root scale","Linear scale","Discrete scale","Natural-log scale"],a:0,e:"A square-root scale compresses large numbers like a log scale but allows the presence of 0."},
+{t:"LG",q:"Which of the following is one of the two problems Wilke sees with square-root scales?",o:["A unit step has no constant meaning","They cannot display the value 0","They do not compress large numbers","They are not valid position scales"],a:0,e:"The second problem: it is unclear how best to place axis ticks."},
+{t:"LG",q:"Which of the following is NOT a criticism Wilke makes of square-root scales?",o:["They cannot show the value 0","It is unclear how to best place axis ticks","No simple rule describes what a unit step means","Ticks at squares such as 0, 4, 25, 49, 81 would be unintuitive"],a:0,e:"Allowing 0 is their advantage over log scales."},
+{t:"LG",q:"For which kind of data does Wilke argue the square-root scale is the natural scale?",o:["Data that comes in squares, such as areas","Ratios, such as a value divided by a median","Periodic data, such as days of the year","Dates and times, such as timestamps"],a:0,e:"Areas on a square-root scale highlight the regions&rsquo; linear extent."},
+{t:"LG",q:"Showing the areas of US Northeast states on a square-root scale more accurately represents:",o:["The relative time it takes to drive across each state","The population of each state","The ratio of each state&rsquo;s area to the median","The latitude of each state"],a:0,e:"Square root of area tracks linear extent east-west or north-south."},
+{t:"LG",q:"On a log<sub>10</sub> axis, how does the distance between 1 and 10 compare with the distance between 100 and 1,000?",o:["They are equal","The second is 100 times larger","The second is 10 times larger","The first is larger"],a:0,e:"Both are one multiplication by 10, so they span the same distance."},
+{t:"LG",q:"In Figure 3-5, each Texas county&rsquo;s population is divided by the median. What does a ratio of exactly 1 mean?",o:["The county has the median number of inhabitants","The county has one inhabitant","The county is the most populous","The county has zero inhabitants"],a:0,e:"On the log scale the counties are symmetrically distributed around this value."},
+{t:"LG",q:"A biologist plots gene-expression fold-changes ranging from 0.01 to 100. Which axis lets halving and doubling appear equally far from &ldquo;no change&rdquo;?",o:["A logarithmic axis","A linear axis","A square-root axis","A discrete axis"],a:0,e:"Fold-changes are ratios; on a log scale 0.5 and 2 are equidistant from 1."},
+{t:"LG",q:"To create a log scale, we log-transform the data values while doing what to the numbers shown along the axis grid lines?",o:["Exponentiating them","Squaring them","Dividing them by the median","Rounding them to integers"],a:0,e:"That is why the tick labels show original data values."},
+
+/* ===== Polar & maps ===== */
+{t:"PO",q:"In the polar coordinate system, positions are specified via:",o:["An angle and a radial distance from the origin","Two orthogonal distances from the origin","Longitude and latitude","A logarithm and a square root"],a:0,e:"The angle axis is therefore circular."},
+{t:"PO",q:"For what kind of data can polar coordinates be useful?",o:["Data of a periodic nature","Ratios","Data with very different magnitudes","Unordered factors"],a:0,e:"Periodic data: values at one end of the scale can be logically joined to the other end."},
+{t:"PO",q:"What did plotting the temperature normals in polar coordinates (Figure 3-10) highlight?",o:["Similar winter temperatures in Death Valley, Houston and San Diego","That Chicago is the hottest location in summer","That temperature is a discrete variable","That the data must be shown on a log scale"],a:0,e:"The polar version emphasizes the cyclical property of the data."},
+{t:"PO",q:"Why does the Cartesian plot (Figure 2-3) obscure the similarity of winter temperatures?",o:["Late December and early January sit at opposite ends","The y axis of that figure is logarithmic","Color cannot be used to show location","The aspect ratio of that figure is square"],a:0,e:"They do not form a single visual unit in Cartesian coordinates."},
+{t:"PO",q:"In Figure 3-9 the circular axis runs from 0 to 4. What follows?",o:["x = 0 and x = 4 are the same location","x = 4 lies outside the plot and is discarded","x = 0 cannot be displayed","x = 2 is at the center"],a:0,e:"The x coordinates became angular coordinates, so the ends of the axis join."},
+{t:"PO",q:"According to Chapter 3, drawing the world with longitude and latitude as Cartesian axes is:",o:["Misleading and not recommended","The preferred approach for whole-globe maps","Area-preserving but angle-distorting","Only valid on a log scale"],a:0,e:"It causes substantial distortions in both areas and angles relative to the 3D globe."},
+{t:"PO",q:"Which projection perfectly represents true surface areas at the cost of dividing some land masses into separate pieces?",o:["Interrupted Goode homolosine","Robinson","Winkel tripel","Cartesian longitude and latitude"],a:0,e:"It splits land masses, most notably Greenland and Antarctica."},
+{t:"PO",q:"What do the Robinson and Winkel tripel projections have in common?",o:["Both balance angular and area distortions","Both perfectly preserve areas","Both treat longitude and latitude as Cartesian axes","Both cut Greenland and Antarctica into pieces"],a:0,e:"They are compromise projections."},
+{t:"PO",q:"In Figure 3-10, what does the radial distance from the center indicate?",o:["The daily temperature","The day of the year","The location","The latitude of the station"],a:0,e:"Days of the year run counterclockwise, starting with Jan. 1st at the 6:00 position."},
+{t:"PO",q:"A retailer wants to show average sales for each hour of a 24-hour day, stressing that 23:00 flows into 00:00. Which coordinate system fits best?",o:["Polar coordinates","Cartesian coordinates with a log x axis","Cartesian longitude and latitude","A square-root scale"],a:0,e:"Hour of day is periodic: the end of the scale joins the start."},
+{t:"PO",q:"How do coordinate systems with curved axes differ from the nonlinear (log, square-root) axes of Chapter 3?",o:["Curved systems bend the axes themselves; log and square-root axes stay straight","Curved systems cannot show continuous data, whereas nonlinear axes can","Nonlinear axes can only show periodic data, whereas curved systems cannot","There is no difference; the two terms are synonyms"],a:0,e:"Log and square-root axes are straight with a nonlinear mapping; polar and map projections bend the axes."},
+
+/* ===== Aspect ratio ===== */
+{t:"AR",q:"According to the aspect-ratio article, what is &ldquo;banking to 45 degrees&rdquo; based on?",o:["Slopes are perceived most accurately at about 45 degrees","Screens are usually tilted at 45 degrees","The golden ratio equals the tangent of 45 degrees","Axes must meet at 45 degrees"],a:0,e:"You choose the aspect ratio so the key trend sits near 45&deg;."},
+{t:"AR",q:"To emphasize the <em>long-term rise</em> in the Mauna Loa CO<sub>2</sub> data, the article makes the plot:",o:["Nearly square","Very wide","Very narrow","In polar coordinates"],a:0,e:"A nearly square plot banks the long-term trend to 45&deg;."},
+{t:"AR",q:"To emphasize the <em>yearly oscillation</em> in the CO<sub>2</sub> data, the article makes the plot:",o:["Very wide","Nearly square","Very narrow","Logarithmic"],a:0,e:"A very wide plot banks the more rapid changes to 45&deg;."},
+{t:"AR",q:"What is the effect of compressing the x-axis into a very narrow plot?",o:["It visually steepens the trend, making it appear more drastic","It flattens the trend","It hides seasonal oscillation by removing data","It makes the scale one-to-one"],a:0,e:"Aspect ratio can modulate the perceived dramatic impact of a trend."},
+{t:"AR",q:"If the data lacks a single dominant trend, what does the article recommend?",o:["A standard non-square rectangular ratio","A square","The narrowest plot that fits","Whatever the software defaults to"],a:0,e:"For example the golden ratio, a paper size, or a video standard."},
+{t:"AR",q:"What is the approximate golden ratio quoted in the article?",o:["~1.61 : 1","~1.41 : 1","~1.29 : 1","~1.78 : 1"],a:0,e:"A4 is ~1.41:1 and US Letter ~1.29:1; 16:9 is ~1.78:1."},
+{t:"AR",q:"Which pairing of paper standard and aspect ratio matches the article?",o:["US Letter ~1.29 : 1 and A4 ~1.41 : 1","US Letter ~1.41 : 1 and A4 ~1.29 : 1","US Letter ~1.61 : 1 and A4 ~1.41 : 1","US Letter 4 : 3 and A4 16 : 9"],a:0,e:"US Letter is the squatter of the two."},
+{t:"AR",q:"According to the article, when is a square aspect ratio the right choice?",o:["When two variables share the identical scale and units","Whenever there is no dominant trend","When publishing in European journals","When the data is periodic"],a:0,e:"Example: homework scores vs exam scores, both 0&ndash;100, so the 45&deg; line of perfect agreement is intuitive."},
+{t:"AR",q:"What is the fundamental reason the article gives for humans preferring rectangles?",o:["Our binocular field of vision forms a wide horizontal rectangle","Rectangular plots use less ink than square ones","Squares cannot show the golden ratio","Software cannot render squares accurately"],a:0,e:"Hence phones, TVs, movie screens, books, paintings and windows are rectangular."},
+{t:"AR",q:"How does the article characterise the default aspect ratio produced by plotting software?",o:["An arbitrary choice that you should replace intentionally","Optimised automatically by banking to 45 degrees","Always the golden ratio","Always correct for the medium"],a:0,e:"&ldquo;These default aspect ratios are an arbitrary choice&rdquo; &mdash; aspect ratio is a storytelling tool."},
+{t:"AR",q:"Which of the following is NOT listed in the article as a standard rectangle?",o:["1 : 1","16 : 9","Golden ratio (~1.61 : 1)","A4 (~1.41 : 1)"],a:0,e:"1:1 is a square &mdash; the exception, not a standard rectangle."},
+{t:"AR",q:"What is the correct order of the article&rsquo;s workflow for choosing an aspect ratio?",o:["Bank the main trend to 45&deg; &rarr; else a standard rectangle &rarr; square only when the data demands it","Start with a square &rarr; then a rectangle &rarr; then bank to 45&deg;","Use the software default &rarr; then the golden ratio &rarr; then a square","Standard rectangle &rarr; square &rarr; bank to 45&deg;"],a:0,e:"First let the data decide; default to a familiar rectangle; reserve squares."},
+{t:"AR",q:"When preparing figures for publication, what does the author of the article often do?",o:["Match the aspect ratio of the medium being published in","Always use 16 : 9 because it is the video standard","Always use a square to save space","Use the golden ratio regardless of the data"],a:0,e:"Unless the specific data dictates a different aspect ratio."},
+{t:"AR",q:"A teacher plots homework score (0&ndash;100) against exam score (0&ndash;100). Which design matches both Wilke and the article?",o:["A square plot with equal axes","A very wide plot to emphasize oscillation","A golden-ratio rectangle with a log y axis","A polar plot"],a:0,e:"Same units on both axes &rarr; equal grid spacing (Wilke) and a square plot (article)."}
+];
+
+/* ---------- Quiz engine ---------- */
+const $ = id => document.getElementById(id);
+let run=[], pos=0, score=0, wrong=[], timer=null, secs=0, missed=new Set(), answered=false;
+try{ JSON.parse(localStorage.getItem('dav_q3_missed')||'[]').forEach(i=>{ if(BANK[i]) missed.add(i); }); }catch(e){}
+function saveMissed(){ try{ localStorage.setItem('dav_q3_missed', JSON.stringify([...missed])); }catch(e){} }
+function refreshHome(){
+  $('missedBtn').disabled = missed.size===0;
+  $('missedLbl').textContent = missed.size ? missed.size+' question'+(missed.size>1?'s':'')+' waiting. They leave the list when you get them right.' : 'Nothing missed yet.';
+}
+function buildTopics(){
+  const row=$('topicRow');
+  Object.keys(TOPICS).forEach(k=>{
+    const n=BANK.filter(q=>q.t===k).length;
+    const b=document.createElement('button'); b.className='ghost'; b.type='button';
+    b.textContent=TOPICS[k]+' ('+n+')';
+    b.addEventListener('click',()=>start('topic',k));
+    row.appendChild(b);
+  });
+}
+function start(mode, topic){
+  let ids = BANK.map((q,i)=>i);
+  if(mode==='topic') ids = ids.filter(i=>BANK[i].t===topic);
+  if(mode==='missed') ids = [...missed];
+  shuffle(ids);
+  if(mode==='mock'){
+    const pick=[], used=new Set();
+    Object.keys(TOPICS).forEach(k=>{ const i=ids.find(x=>BANK[x].t===k); pick.push(i); used.add(i); });
+    ids.forEach(i=>{ if(pick.length<10 && !used.has(i)){ pick.push(i); used.add(i); } });
+    ids = shuffle(pick);
+  }
+  run = ids.map(i=>{
+    const q=BANK[i], order=shuffle(q.o.map((_,k)=>k));
+    return {id:i, q:q, opts:order.map(k=>q.o[k]), ans:order.indexOf(q.a)};
+  });
+  pos=0; score=0; wrong=[];
+  clearInterval(timer); timer=null; secs = mode==='mock' ? 600 : 0;
+  $('quizHome').hidden=true; $('quizRun').hidden=false;
+  if(mode==='mock'){ timer=setInterval(()=>{ secs--; const t=$('qTimer'); if(t) paintTimer(t); },1000); }
+  show();
+  $('quiz').scrollIntoView();
+}
+function paintTimer(t){
+  const s=Math.abs(secs), m=Math.floor(s/60), r=s%60;
+  t.textContent=(secs<0?'+':'')+m+':'+String(r).padStart(2,'0')+(secs<0?' over':' left');
+  t.classList.toggle('over', secs<0);
+}
+function show(){
+  const it=run[pos]; answered=false;
+  const L='ABCD';
+  let h='<div class="quiz-bar"><span class="q-counter">Q '+(pos+1)+' / '+run.length+' &middot; score '+score+'</span>'
+       +'<div class="progress-track"><div class="progress-fill" style="width:'+(pos/run.length*100)+'%"></div></div>'
+       +(timer?'<span class="q-timer" id="qTimer"></span>':'')+'</div>';
+  h+='<div class="q-card"><div style="margin-bottom:10px;"><span class="badge">'+TOPICS[it.q.t]+'</span></div>'
+    +'<div class="q-text"><span class="qn">'+(pos+1)+'.</span>'+it.q.q+'</div><div class="options">';
+  it.opts.forEach((o,i)=>{ h+='<button type="button" class="option" data-i="'+i+'"><span class="letter">'+L[i]+'</span><span>'+o+'</span></button>'; });
+  h+='</div><div id="fb"></div><div class="q-actions"><button class="ghost" type="button" id="quitBtn">Quit to menu</button>'
+    +'<button class="primary" type="button" id="nextBtn" hidden>'+(pos+1<run.length?'Next question':'See results')+'</button></div></div>';
+  $('quizRun').innerHTML=h;
+  if(timer) paintTimer($('qTimer'));
+  $('quizRun').querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i)));
+  $('quitBtn').addEventListener('click',home);
+  $('nextBtn').addEventListener('click',()=>{ pos++; pos<run.length ? show() : results(); });
+}
+function answer(i){
+  if(answered) return; answered=true;
+  const it=run[pos], ok = i===it.ans;
+  $('quizRun').querySelectorAll('.option').forEach((b,k)=>{
+    b.disabled=true;
+    if(k===it.ans) b.classList.add('correct');
+    else if(k===i) b.classList.add('incorrect');
+  });
+  if(ok){ score++; missed.delete(it.id); } else { wrong.push(it); missed.add(it.id); }
+  saveMissed();
+  $('fb').innerHTML='<div class="feedback '+(ok?'correct':'incorrect')+'"><span class="verdict">'+(ok?'Correct':'Not quite')+'</span>'
+    +(ok?'':'<div style="margin-bottom:4px;">Answer: <strong>'+it.opts[it.ans]+'</strong></div>')+it.q.e+'</div>';
+  const n=$('nextBtn'); n.hidden=false; n.focus();
+}
+function results(){
+  clearInterval(timer); const timed = timer!==null; timer=null;
+  const pct=Math.round(score/run.length*100);
+  const verdict = pct>=90?'Quiz-ready. Do one more mock to confirm.':pct>=70?'Solid. Redo your mistakes, then another mock.':pct>=50?'Halfway there. Re-read the sections named below, then drill those topics.':'Go back to the Crux and the two chapter sections before trying again.';
+  const by={};
+  run.forEach(it=>{ const k=it.q.t; by[k]=by[k]||{n:0,w:0}; by[k].n++; });
+  wrong.forEach(it=>{ by[it.q.t].w++; });
+  let h='<div class="q-card"><h3 style="margin:0 0 6px;">Results</h3><div class="score-block"><div class="score-circle" style="--pct:'+pct+'"><div class="inner"><span class="pct">'+pct+'%</span><span class="lbl">SCORE</span></div></div>'
+    +'<div class="score-meta"><p><strong>'+score+' / '+run.length+'</strong> correct</p>'
+    +(timed?'<p>'+(secs>=0?'Finished with '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' to spare':'Over time by '+Math.floor(-secs/60)+':'+String(-secs%60).padStart(2,'0'))+'</p>':'')
+    +'<p>'+verdict+'</p></div></div>';
+  h+='<div class="tbl-scroll"><table class="breakdown" style="min-width:0"><thead><tr><th>Topic</th><th>Correct</th></tr></thead><tbody>';
+  Object.keys(by).forEach(k=>{ const c=by[k].n-by[k].w; h+='<tr><td>'+TOPICS[k]+'</td><td class="'+(by[k].w?'no':'yes')+'">'+c+' / '+by[k].n+'</td></tr>'; });
+  h+='</tbody></table></div>';
+  if(wrong.length){
+    h+='<h3 style="margin:18px 0 6px;">Review what you missed</h3>';
+    wrong.forEach(it=>{ h+='<div class="miss"><div class="mq">'+it.q.q+'</div><div class="ma">&#10003; '+it.opts[it.ans]+'</div><div class="me">'+it.q.e+'</div></div>'; });
+  }
+  h+='<div class="q-actions"><button class="ghost" type="button" id="homeBtn">Back to menu</button><button class="primary" type="button" id="againBtn">New mock quiz</button></div></div>';
+  $('quizRun').innerHTML=h;
+  $('homeBtn').addEventListener('click',home);
+  $('againBtn').addEventListener('click',()=>start('mock'));
+  $('quiz').scrollIntoView();
+}
+function home(){ clearInterval(timer); timer=null; $('quizRun').hidden=true; $('quizRun').innerHTML=''; $('quizHome').hidden=false; refreshHome(); }
+
+document.addEventListener('DOMContentLoaded',()=>{
+  drawCards(CARDS.slice());
+  $('fShuffle').addEventListener('click',()=>drawCards(shuffle(CARDS.slice())));
+  $('fReset').addEventListener('click',()=>document.querySelectorAll('.fcard.flipped').forEach(c=>c.classList.remove('flipped')));
+  buildTopics(); refreshHome();
+  document.querySelectorAll('.mode-card').forEach(b=>b.addEventListener('click',()=>start(b.dataset.mode)));
+});
+</script>
+</body>
+</html>

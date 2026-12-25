@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Power BI Guide</title>
+<meta name="description" content="Every Power BI click, DAX and answer template"><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--card:#ffffff;--line:#e4e1d8;--accent:#1f5f8b;
+--code-bg:#f4f2ec;--kw:#8a3ffc;--str:#0b7a3e;--com:#b4530a;--num:#a3165c;--edit:#fff1c2;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;
+--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;
+--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .6em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.5em 0 .4em}
+a{color:var(--accent)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:.6em 0 1.4em}
+pre code{background:none;padding:0;font-size:inherit}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--str)}.cm{color:var(--com);font-style:italic}.nu{color:var(--num)}
+.edit{background:var(--edit);display:inline-block;min-width:100%}
+.tbl{overflow-x:auto;margin:.6em 0 1em}
+table{border-collapse:collapse;font-size:.92rem;min-width:60%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+ul{padding-left:1.3em}li{margin:.2em 0}
+.md{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 18px;margin:1.2em 0 .4em}
+.md h1,.md h2{border-top:none;margin-top:.6em;padding-top:0}
+.legend{font-size:.85rem;color:var(--muted)}
+nav.toc{font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin-bottom:1em}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0}
+</style></head>
+<body><main><nav class="toc"><strong>Jump to:</strong><br><a href="#power-bi-exam-guide-lab-5-likely-variants">POWER BI — exam guide (Lab 5 + likely variants)</a><a href="#1-import-inspect">1. Import &amp; inspect</a><a href="#2-clean-in-power-query-each-action-one-applied-step-on-the-right-undoes-it">2. Clean in Power Query (each action = one Applied Step on the right; ✕ undoes it)</a><a href="#3-model-star-schema">3. Model (star schema)</a><a href="#4-dax-measures-home-modeling-new-measure">4. DAX measures (Home/Modeling → New measure)</a><a href="#5-visuals-click-empty-canvas-first-or-you-change-the-selected-visual">5. Visuals (click EMPTY canvas first, or you change the selected visual)</a><a href="#6-answer-templates-for-written-questions">6. Answer templates for written questions</a></nav>
+<p class="legend">Colours: <span class="cm">orange italic = explanation comments</span> · <span class="edit">yellow line = change this in the exam</span></p>
+<h1 id="power-bi-exam-guide-lab-5-likely-variants">POWER BI — exam guide (Lab 5 + likely variants)</h1>
+<p><strong>Golden order:</strong> Get Data → Transform (Power Query) → Model → Measures (DAX) → Visualize → Answer questions. <strong>Save first:</strong> File → Save as → <code>Lab_Retail_&lt;YourID&gt;.pbix</code>, then Ctrl+S after every task. Screenshots: Win+Shift+S.</p>
+<h2 id="1-import-inspect">1. Import &amp; inspect</h2>
+<ol><li>Blank report → Home → <strong>Get data</strong> → <strong>Excel workbook</strong> → pick file → tick the sheet (e.g. <strong>Sales</strong>) → <strong>Load</strong>.</li><li><strong>Table view</strong> (2nd icon on left): row count is shown bottom-left. Click a column → <strong>Column tools</strong> tab shows its Data type.</li><li>Home → <strong>Transform data</strong> → Power Query opens. <strong>View</strong> tab → tick <strong>Column quality</strong>, <strong>Column distribution</strong>, <strong>Column profile</strong>.</li><li>Bottom bar says "based on top 1000 rows" → click it → <strong>Column profiling based on entire data set</strong>.</li></ol>
+<div class="tbl"><table><tr><th>Question type</th><th>Where to look</th></tr><tr><td>How many rows / columns?</td><td>Table view bottom-left / Power Query bottom-left ("N COLUMNS, M ROWS")</td></tr><tr><td>Missing values?</td><td>Column quality: <strong>Empty %</strong>; or filter ▼ shows <code>(null)</code> / <code>(blank)</code></td></tr><tr><td>How many distinct values?</td><td>Column distribution: "X distinct, Y unique" under the header</td></tr><tr><td>Wrong type?</td><td>Icon left of header: ABC text, 123 whole, 1.2 decimal, $ fixed decimal, calendar date</td></tr><tr><td>Duplicates?</td><td>Select OrderID → Column profile → Count vs Distinct count differ</td></tr></table></div>
+<h2 id="2-clean-in-power-query-each-action-one-applied-step-on-the-right-undoes-it">2. Clean in Power Query (each action = one Applied Step on the right; ✕ undoes it)</h2>
+<div class="tbl"><table><tr><th>Task</th><th>Clicks</th></tr><tr><td>Rename column</td><td>double-click header → type → Enter</td></tr><tr><td>Change type</td><td>click type icon left of header → choose; if asked → <strong>Replace current</strong></td></tr><tr><td>Remove column</td><td>right-click header → <strong>Remove</strong></td></tr><tr><td>Keep only some columns</td><td>Ctrl+click headers → right-click → <strong>Remove Other Columns</strong></td></tr><tr><td>Remove duplicates</td><td>select key column (e.g. OrderID) → Home → <strong>Remove Rows → Remove Duplicates</strong></td></tr><tr><td>Replace null</td><td>select column → Transform → <strong>Replace Values</strong> → find <code>null</code> → replace <code>Unknown</code></td></tr><tr><td>Fill missing numbers</td><td>Replace Values <code>null</code> → <code>0</code> ; or Transform → <strong>Fill → Down</strong></td></tr><tr><td>Remove blank rows</td><td>Home → Remove Rows → <strong>Remove Blank Rows</strong>; or filter ▼ untick <code>(null)</code></td></tr><tr><td>Fix spelling / spaces / case</td><td>Transform → <strong>Format → Trim</strong>, then <strong>Capitalize Each Word</strong> (or UPPERCASE / lowercase)</td></tr><tr><td>Fix one wrong word ("Nrth")</td><td>Replace Values <code>Nrth</code> → <code>North</code></td></tr><tr><td>Filter invalid rows</td><td>column ▼ → <strong>Number Filters → Greater Than…</strong> → 0</td></tr><tr><td>If/else column</td><td>Add Column → <strong>Conditional Column</strong> (If … equals/≤ … Then … ; Add clause ; Else)</td></tr><tr><td>Math column</td><td>Add Column → <strong>Custom Column</strong> → e.g. <code>[Quantity] * [UnitPrice]</code></td></tr><tr><td>Split "City, Country"</td><td>Transform → <strong>Split Column → By Delimiter</strong> → <code>,</code></td></tr><tr><td>Year / Month from date</td><td>select date → Add Column → <strong>Date → Year / Month → Name of Month</strong></td></tr><tr><td>Wide → long (months as columns)</td><td>select ID columns → right-click → <strong>Unpivot Other Columns</strong></td></tr><tr><td>Summary table in PQ</td><td>Transform → <strong>Group By</strong> (column, operation Sum/Count)</td></tr><tr><td>Lookup (dimension) table</td><td>Queries pane → right-click Sales → <strong>Reference</strong> → rename → Remove Other Columns → Remove Duplicates</td></tr><tr><td>Combine two tables by key</td><td>Home → <strong>Merge Queries</strong> → pick table + matching columns → expand ⇄ icon</td></tr><tr><td>Stack two tables</td><td>Home → <strong>Append Queries</strong></td></tr><tr><td>Finish</td><td>Home → <strong>Close &amp; Apply</strong></td></tr></table></div>
+<p><strong>Check your cleaning:</strong> Report view → Card visual → drag <code>Sales[Sales]</code>. Lab 5 target: <strong>105,932.52</strong>.</p>
+<h2 id="3-model-star-schema">3. Model (star schema)</h2>
+<ol><li>Modeling → <strong>New table</strong> → paste:</li></ol>
+<pre><code>Dim_Date =
+ADDCOLUMNS(
+    CALENDAR(DATE(<span class="nu">2025</span>, <span class="nu">1</span>, <span class="nu">1</span>), DATE(<span class="nu">2025</span>, <span class="nu">12</span>, <span class="nu">31</span>)),
+    <span class="st">&quot;Year&quot;</span>, YEAR([Date]),
+    <span class="st">&quot;Month Number&quot;</span>, MONTH([Date]),
+    <span class="st">&quot;Month&quot;</span>, FORMAT([Date], <span class="st">&quot;mmm&quot;</span>),
+    <span class="st">&quot;Quarter&quot;</span>, <span class="st">&quot;Q&quot;</span> &amp; ROUNDUP(MONTH([Date]) / <span class="nu">3</span>, <span class="nu">0</span>)
+)</code></pre>
+<ol><li>Table view → Dim_Date → click <strong>Month</strong> → Column tools → <strong>Sort by column → Month Number</strong> (else Apr, Aug, Dec…).</li><li>Right-click Dim_Date → <strong>Mark as date table</strong> → Date.</li><li><strong>Model view</strong> (3rd icon): delete wrong auto lines (right-click → Delete). Drag <strong>Dim_Product[Product] → Sales[Product]</strong>, <strong>Dim_Region[Region] → Sales[Region]</strong>, <strong>Dim_Date[Date] → Sales[OrderDate]</strong>. Check: **One to many (1:*)<strong>, </strong>Single<strong> direction, </strong>Active**.</li><li>Right-click Sales[Product], [Region], [Category], [OrderDate] → <strong>Hide in report view</strong>. Use the Dim_ columns in visuals.</li></ol>
+<h2 id="4-dax-measures-home-modeling-new-measure">4. DAX measures (Home/Modeling → <strong>New measure</strong>)</h2>
+<pre><code>Total Sales      = SUM(Sales[Sales])
+Total Profit     = SUM(Sales[Profit])
+Total Quantity   = SUM(Sales[Quantity])
+Order Count      = DISTINCTCOUNT(Sales[OrderID])
+Avg Order Value  = DIVIDE([Total Sales], [Order Count])
+Profit Margin    = DIVIDE([Total Profit], [Total Sales])
+Avg Discount     = AVERAGE(Sales[Discount])
+North Sales      = CALCULATE([Total Sales], Dim_Region[Region] = <span class="st">&quot;North&quot;</span>)
+Sales Last Month = CALCULATE([Total Sales], PREVIOUSMONTH(Dim_Date[Date]))
+YTD Sales        = TOTALYTD([Total Sales], Dim_Date[Date])
+% of Total Sales = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Sales)))</code></pre>
+<p>Calculated <strong>column</strong> (one value per row, Table tools → New column): <code>Line Total = Sales[Quantity] * Sales[UnitPrice]</code> ; <code>Profit Flag = IF(Sales[Profit] &gt; 0, "Profit", "Loss")</code>. Format a measure as % / currency: select it → Measure tools → Format. <strong>Measure vs column:</strong> measure = calculated on the fly for whatever is filtered (use for totals/ratios); column = stored per row (use for grouping/slicing).</p>
+<h2 id="5-visuals-click-empty-canvas-first-or-you-change-the-selected-visual">5. Visuals (click EMPTY canvas first, or you change the selected visual)</h2>
+<div class="tbl"><table><tr><th>Ask</th><th>Visual</th><th>Wells</th></tr><tr><td>Compare categories</td><td>Clustered <strong>column</strong> chart</td><td>X: Dim_Product[Category], Y: Sales[Sales]</td></tr><tr><td>Rank / long names</td><td>Clustered <strong>bar</strong> chart</td><td>Y: Dim_Region[Region], X: Sales[Sales]</td></tr><tr><td>Trend over time</td><td><strong>Line</strong> chart</td><td>X: Dim_Date[Month], Y: Sales[Sales]</td></tr><tr><td>Share of total</td><td><strong>Pie / Donut</strong></td><td>Legend: Category, Values: Sales</td></tr><tr><td>One number (KPI)</td><td><strong>Card</strong></td><td>Fields: Total Sales</td></tr><tr><td>Table with totals</td><td><strong>Matrix</strong></td><td>Rows: Region, Columns: Category, Values: Sales</td></tr><tr><td>Let user filter</td><td><strong>Slicer</strong></td><td>Field: Region / Customer Segment / Dim_Date[Month]</td></tr><tr><td>Two measures + one axis</td><td><strong>Line and clustered column</strong></td><td>Column Y: Sales, Line Y: Profit</td></tr></table></div>
+<ul><li>Sort: visual <strong>…</strong> (More options) → <strong>Sort axis</strong> → field → Sort descending/ascending. Months: sort axis by <strong>Month Number</strong> ascending.</li><li>Format (paintbrush): <strong>Data labels On</strong>, General → <strong>Title</strong> text, colours under Columns/Bars.</li><li>Top 5 only: Filters pane → field → Filter type <strong>Top N</strong> → 5 → By value: Sales.</li><li>Rename page: right-click tab → Rename.</li></ul>
+<h2 id="6-answer-templates-for-written-questions">6. Answer templates for written questions</h2>
+<div class="tbl"><table><tr><th>Question</th><th>How to answer</th></tr><tr><td>Highest/lowest category/region</td><td>read sorted bar chart: "X has the highest sales (value), Y the lowest (value)"</td></tr><tr><td>Describe the trend</td><td>"Sales rise/fall from Jan to Dec, peak in M (value), lowest in M (value); second half higher/lower than first"</td></tr><tr><td>Highest sales = highest profit?</td><td>compare Sales by Category vs Profit by Category; if different: "high sales doesn't mean high margin — discounts/costs reduce profit"</td></tr><tr><td>Why remove duplicates?</td><td>"OrderID must be unique; duplicates would be counted twice and inflate totals"</td></tr><tr><td>Why keep &gt;0 filters if nothing was removed?</td><td>"safety net: future refreshes may bring invalid rows; steps re-run on every refresh"</td></tr><tr><td>Why dimension tables?</td><td>"avoid repeated text, one place to filter/group, star schema = faster and clearer model"</td></tr><tr><td>Why a Date table?</td><td>"continuous calendar for time intelligence, sort months correctly, Year/Quarter/Month grouping"</td></tr></table></div></main></body></html>

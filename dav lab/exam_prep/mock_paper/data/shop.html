@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DAV Mart - All Products</title>
+<style>body{font-family:sans-serif;margin:20px} .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.product-card{border:1px solid #ccc;padding:10px;border-radius:8px} .out-of-stock{opacity:.5}
+.old-price{text-decoration:line-through;color:#888} img{width:60px;height:60px;background:#eee}
+aside{border:2px dashed orange;padding:10px;margin:14px 0} table{border-collapse:collapse} td,th{border:1px solid #999;padding:4px 8px}</style>
+</head>
+<body>
+  <header><h1>DAV Mart</h1><nav><a href="/">Home</a> | <a href="/deals">Deals</a></nav></header>
+  <div id="cookie-banner" class="popup">We use cookies. <button class="accept">Accept</button></div>
+  <aside class="featured">
+    <h2>Featured today</h2>
+    <div class="product-card" data-sku="P03">
+      <a href="/p/p03"><img src="/img/p03.jpg" alt="Bluetooth Speaker"></a>
+      <h3 class="title">Bluetooth Speaker</h3><p class="cat">Electronics</p>
+      <div class="prices"><span class="price">Rs 5,999</span></div>
+    </div>
+  </aside>
+  <main id="catalog">
+    <h2>All products <small>(12 items)</small></h2>
+    <div class="grid">
+      <div class="product-card" data-sku="P01">
+        <a href="/p/p01"><img src="/img/p01.jpg" alt="Wireless Mouse"></a>
+        <h3 class="title">Wireless Mouse</h3>
+        <p class="cat">Electronics</p>
+        <div class="prices"><span class="price">Rs 1,299</span> <span class="old-price">Rs 1,599</span></div>
+        <span class="rating" data-stars="4.5">&#9733; 4.5</span>
+        
+        <ul class="reviews"><li class="review"><b class="who">Ali</b> <span class="stars" data-stars="5">5/5</span></li><li class="review"><b class="who">Noor</b> <span class="stars" data-stars="4">4/5</span></li><li class="review"><b class="who">Omar</b> <span class="stars" data-stars="3">3/5</span></li></ul>
+      </div>
+      <div class="product-card" data-sku="P02">
+        <a href="/p/p02"><img src="/img/p02.jpg" alt="USB-C Charger 65W"></a>
+        <h3 class="title">USB-C Charger 65W</h3>
+        <p class="cat">Electronics</p>
+        <div class="prices"><span class="price">Rs 3,499</span> </div>
+        <span class="rating" data-stars="4.2">&#9733; 4.2</span>
+        
+        <ul class="reviews"><li class="review"><b class="who">Sara</b> <span class="stars" data-stars="4">4/5</span></li></ul>
+      </div>
+      <div class="product-card out-of-stock" data-sku="P03">
+        <a href="/p/p03"><img src="/img/p03.jpg" alt="Bluetooth Speaker"></a>
+        <h3 class="title">Bluetooth Speaker</h3>
+        <p class="cat">Electronics</p>
+        <div class="prices"><span class="price">Rs 5,999</span> <span class="old-price">Rs 7,499</span></div>
+        <span class="rating" data-stars="4.7">&#9733; 4.7</span>
+        <span class="badge">Out of stock</span>
+        <ul class="reviews"><li class="review"><b class="who">Noor</b> <span class="stars" data-stars="4">4/5</span></li></ul>
+      </div>
+      <div class="product-card" data-sku="P04">
+        <a href="/p/p04"><img src="/img/p04.jpg" alt="Cotton T-Shirt"></a>
+        <h3 class="title">Cotton T-Shirt</h3>
+        <p class="cat">Clothing</p>
+        <div class="prices"><span class="price">Rs 899</span> <span class="old-price">Rs 1,199</span></div>
+        <span class="rating" data-stars="3.9">&#9733; 3.9</span>
+        
+        <ul class="reviews"><li class="review"><b class="who">Noor</b> <span class="stars" data-stars="4">4/5</span></li></ul>
+      </div>
+      <div class="product-card" data-sku="P05">
+        <a href="/p/p05"><img src="/img/p05.jpg" alt="Denim Jacket"></a>
+        <h3 class="title">Denim Jacket</h3>
+        <p class="cat">Clothing</p>
+        <div class="prices"><span class="price">Rs 4,599</span> </div>
+        <span class="rating" data-stars="4.1">&#9733; 4.1</span>
+        
+        <ul class="reviews"><li class="review"><b class="who">Zain</b> <span class="stars" data-stars="2">2/5</span></li><li class="review"><b class="who">Ali</b> <span class="stars" data-stars="5">5/5</span></li><li class="review"><b class="who">Hina</b> <span class="stars" data-stars="5">5/5</span></li></ul>
+      </div>
+      <div class="product-card out-of-stock" data-sku="P06">
+        <a href="/p/p06"><img src="/img/p06.jpg" alt="Running Shoes"></a>
+        <h3 class="title">Running Shoes</h3>
+        <p class="cat">Clothing</p>
+        <div class="prices"> <span class="old-price">Rs 8,999</span></div>
+        <span class="rating" data-stars="4.4">&#9733; 4.4</span>
+        <span class="badge">Out of stock</span>
+        <ul class="reviews"><li class="review"><b class="who">Ali</b> <span class="stars" data-stars="5">5/5</span></li></ul>
+      </div>
+      <div class="product-card" data-sku="P07">
+        <a href="/p/p07"><img src="/img/p07.jpg" alt="Ceramic Mug"></a>
+        <h3 class="title">Ceramic Mug</h3>
+        <p class="cat">Home</p>
+        <div class="prices"><span class="price">Rs 499</span> <span class="old-price">Rs 650</span></div>
+        <span class="rating" data-stars="4.0">&#9733; 4.0</span>
+        
+        <ul class="reviews"><li class="review"><b class="who">Sara</b> <span class="stars" data-stars="4">4/5</span></li></ul>
+      </div>
+      <div class="product-card" data-sku="P08">
+        <a href="/p/p08"><img src="/img/p08.jpg" alt="Table Lamp"></a>
+        <h3 class="title">Table Lamp</h3>
+        <p class="cat">Home</p>
+        <div class="prices"><span class="price">Rs 2,799</span> <span class="old-price">Rs 3,299</span></div>
+        <span class="rating" data-stars="4.6">&#9733; 4.6</span>
+        
+        <ul class="reviews"><li class="review"><b class="who">Zain</b> <span class="stars" data-stars="2">2/5</span></li></ul>
+      </div>
+      <div class="product-card" data-sku="P09">
+        <a href="/p/p09"><img src="/img/p09.jpg" alt="Cushion Cover (2 pack)"></a>
+        <h3 class="title">Cushion Cover (2 pack)</h3>
+        <p class="cat">Home</p>
+        <div class="prices"><span class="price">Rs 1,099</span> </div>
+        <span class="rating" data-stars="3.6">&#9733; 3.6</span>
+        
+        <ul class="reviews"><li class="review"><b class="who">Ali</b> <span class="stars" data-stars="5">5/5</span></li><li class="review"><b class="who">Zain</b> <span class="stars" data-stars="2">2/5</span></li><li class="review"><b class="who">Sara</b> <span class="stars" data-stars="4">4/5</span></li></ul>
+      </div>
+      <div class="product-card" data-sku="P10">
+        <a href="/p/p10"><img src="/img/p10.jpg" alt="Notebook A5"></a>
+        <h3 class="title">Notebook A5</h3>
+        <p class="cat">Stationery</p>
+        <div class="prices"><span class="price">Rs 349</span> <span class="old-price">Rs 399</span></div>
+        <span class="rating" data-stars="4.3">&#9733; 4.3</span>
+        
+        <ul class="reviews"><li class="review"><b class="who">Noor</b> <span class="stars" data-stars="4">4/5</span></li><li class="review"><b class="who">Zain</b> <span class="stars" data-stars="2">2/5</span></li><li class="review"><b class="who">Hina</b> <span class="stars" data-stars="5">5/5</span></li></ul>
+      </div>
+      <div class="product-card" data-sku="P11">
+        <a href="/p/p11"><img src="/img/p11.jpg" alt="Gel Pens (10)"></a>
+        <h3 class="title">Gel Pens (10)</h3>
+        <p class="cat">Stationery</p>
+        <div class="prices"><span class="price">Rs 599</span> <span class="old-price">Rs 799</span></div>
+        <span class="rating" data-stars="4.8">&#9733; 4.8</span>
+        
+        <ul class="reviews"><li class="review"><b class="who">Hina</b> <span class="stars" data-stars="5">5/5</span></li></ul>
+      </div>
+      <div class="product-card out-of-stock" data-sku="P12">
+        <a href="/p/p12"><img src="/img/p12.jpg" alt="Desk Organizer"></a>
+        <h3 class="title">Desk Organizer</h3>
+        <p class="cat">Stationery</p>
+        <div class="prices"><span class="price">Rs 1,899</span> <span class="old-price">Rs 2,499</span></div>
+        <span class="rating" data-stars="3.8">&#9733; 3.8</span>
+        <span class="badge">Out of stock</span>
+        <ul class="reviews"><li class="review"><b class="who">Omar</b> <span class="stars" data-stars="3">3/5</span></li><li class="review"><b class="who">Ali</b> <span class="stars" data-stars="5">5/5</span></li><li class="review"><b class="who">Sara</b> <span class="stars" data-stars="4">4/5</span></li></ul>
+      </div>
+    </div>
+  </main>
+  <section>
+    <h2>Our branches</h2>
+    <table id="branches">
+      <thead><tr><th>Branch ID</th><th>City</th><th>Manager</th><th>Opened</th></tr></thead>
+      <tbody>
+        <tr><td>B1</td><td>Lahore</td><td>Ayesha Malik</td><td>2019</td></tr>
+        <tr><td>B2</td><td>Karachi</td><td>Bilal Ahmed</td><td>2020</td></tr>
+        <tr><td>B3</td><td>Islamabad</td><td>Sana Tariq</td><td>2022</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <footer><p>&copy; 2026 DAV Mart</p></footer>
+</body>
+</html>

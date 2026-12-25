@@ -1,0 +1,1258 @@
+{
+  "store": {
+    "name": "DAV Mart",
+    "currency": "PKR",
+    "branches": [
+      {
+        "id": "B1",
+        "city": "Lahore"
+      },
+      {
+        "id": "B2",
+        "city": "Karachi"
+      },
+      {
+        "id": "B3",
+        "city": "Islamabad"
+      }
+    ]
+  },
+  "generated_at": "2026-04-01T09:00:00",
+  "meta": {
+    "version": 2,
+    "source": {
+      "system": "pos",
+      "export": {
+        "by": "admin",
+        "format": "json"
+      }
+    }
+  },
+  "orders": [
+    {
+      "order_id": "O1001",
+      "date": "2026-01-23",
+      "branch": "B2",
+      "customer": {
+        "id": "C06",
+        "name": "Zara Noor",
+        "contact": {
+          "phone": "0307374122"
+        }
+      },
+      "items": [
+        {
+          "sku": "P03",
+          "qty": 3,
+          "unit_price": "5,999"
+        },
+        {
+          "sku": "P04",
+          "qty": 1,
+          "unit_price": "899"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1002",
+      "date": "2026-01-18",
+      "branch": "B1",
+      "customer": {
+        "id": "C07",
+        "name": "Guest",
+        "contact": {
+          "phone": "0347067228",
+          "email": "guest7@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P09",
+          "qty": 3,
+          "unit_price": "1,099"
+        }
+      ],
+      "status": "delivered"
+    },
+    {
+      "order_id": "O1003",
+      "date": "2026-01-08",
+      "branch": "B2",
+      "customer": {
+        "id": "C02",
+        "name": "Sara Ahmed",
+        "contact": {
+          "phone": "0328606962",
+          "email": "sara@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P02",
+          "qty": 4,
+          "unit_price": "3,499"
+        }
+      ],
+      "status": "delivered"
+    },
+    {
+      "order_id": "O1004",
+      "date": "2026-01-12",
+      "branch": "B1",
+      "customer": {
+        "id": "C11",
+        "name": "Noor Fatima",
+        "contact": {
+          "phone": "0345107245",
+          "email": "noor@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P12",
+          "qty": 1,
+          "unit_price": "1,899"
+        },
+        {
+          "sku": "P11",
+          "qty": 2,
+          "unit_price": "599"
+        }
+      ],
+      "status": "Delivered",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1005",
+      "date": "2026-01-08",
+      "branch": "B2",
+      "customer": {
+        "id": "C13",
+        "name": "Maria Javed",
+        "contact": {
+          "phone": "0327730428",
+          "email": "maria@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P04",
+          "qty": 1,
+          "unit_price": "899"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1006",
+      "date": "2026-01-11",
+      "branch": "B1",
+      "customer": {
+        "id": "C11",
+        "name": "Noor Fatima",
+        "contact": {
+          "phone": "0323342608",
+          "email": "noor@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P07",
+          "qty": 4,
+          "unit_price": "499"
+        },
+        {
+          "sku": "P11",
+          "qty": 2,
+          "unit_price": "599"
+        }
+      ],
+      "status": "Cancelled ",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1007",
+      "date": "2026-01-19",
+      "branch": "B2",
+      "customer": {
+        "id": "C06",
+        "name": "Zara Noor",
+        "contact": {
+          "phone": "0301790481",
+          "email": "zara@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P03",
+          "qty": 4,
+          "unit_price": "5,999"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1008",
+      "date": "2026-01-03",
+      "branch": "B2",
+      "customer": {
+        "id": "C07",
+        "name": "Guest",
+        "contact": {
+          "phone": "0322871534",
+          "email": "guest7@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P08",
+          "qty": 1,
+          "unit_price": "2,799"
+        },
+        {
+          "sku": "P09",
+          "qty": 1,
+          "unit_price": "1,099"
+        },
+        {
+          "sku": "P05",
+          "qty": 3,
+          "unit_price": "4,599"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1009",
+      "date": "2026-01-09",
+      "branch": "B3",
+      "customer": {
+        "id": "C13",
+        "name": "Maria Javed",
+        "contact": {
+          "phone": "0329517169",
+          "email": "maria@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P09",
+          "qty": 1,
+          "unit_price": "1,099"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1010",
+      "date": "2026-01-25",
+      "branch": "B3",
+      "customer": {
+        "id": "C01",
+        "name": "Ali Khan",
+        "contact": {
+          "phone": "0311971823",
+          "email": "ali.khan@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P06",
+          "qty": 1,
+          "unit_price": "7,999"
+        },
+        {
+          "sku": "P08",
+          "qty": 3,
+          "unit_price": "2,799"
+        },
+        {
+          "sku": "P01",
+          "qty": 3,
+          "unit_price": "1,299"
+        }
+      ],
+      "status": "pending",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1011",
+      "date": "2026-01-27",
+      "branch": "B1",
+      "customer": {
+        "id": "C13",
+        "name": "Maria Javed",
+        "contact": {
+          "phone": "0314374754",
+          "email": "maria@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P03",
+          "qty": 2,
+          "unit_price": "5,999"
+        },
+        {
+          "sku": "P12",
+          "qty": 3,
+          "unit_price": "1,899"
+        },
+        {
+          "sku": "P08",
+          "qty": 4,
+          "unit_price": "2,799"
+        }
+      ],
+      "status": "Delivered",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1012",
+      "date": "2026-01-17",
+      "branch": "B2",
+      "customer": {
+        "id": "C02",
+        "name": "Sara Ahmed",
+        "contact": {
+          "phone": "0321352896",
+          "email": "sara@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P04",
+          "qty": 1,
+          "unit_price": "899"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "card",
+        "paid": false
+      }
+    },
+    {
+      "order_id": "O1013",
+      "date": "2026-01-21",
+      "branch": "B1",
+      "customer": {
+        "id": "C04",
+        "name": "Hina Baig",
+        "contact": {
+          "phone": "0309626108",
+          "email": "hina@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P01",
+          "qty": 3,
+          "unit_price": "1,299"
+        }
+      ],
+      "status": "cancelled",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1014",
+      "date": "2026-01-19",
+      "branch": "B3",
+      "customer": {
+        "id": "C08",
+        "name": "Omar Farooq",
+        "contact": {
+          "phone": "0312582524"
+        }
+      },
+      "items": [
+        {
+          "sku": "P08",
+          "qty": 4,
+          "unit_price": "2,799"
+        }
+      ],
+      "status": "Delivered",
+      "payment": {
+        "method": "cash",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1015",
+      "date": "2026-02-24",
+      "branch": "B1",
+      "customer": {
+        "id": "C11",
+        "name": "Noor Fatima",
+        "contact": {
+          "phone": "0314214348",
+          "email": "noor@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P11",
+          "qty": 4,
+          "unit_price": "599"
+        },
+        {
+          "sku": "P02",
+          "qty": 3,
+          "unit_price": "3,499"
+        },
+        {
+          "sku": "P01",
+          "qty": 1,
+          "unit_price": "1,299"
+        }
+      ],
+      "status": "cancelled"
+    },
+    {
+      "order_id": "O1016",
+      "date": "2026-02-06",
+      "branch": "B2",
+      "customer": {
+        "id": "C08",
+        "name": "Omar Farooq",
+        "contact": {
+          "phone": "0342642635"
+        }
+      },
+      "items": [
+        {
+          "sku": "P02",
+          "qty": 4,
+          "unit_price": "3,499"
+        }
+      ],
+      "status": "Cancelled ",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1017",
+      "date": "2026-02-28",
+      "branch": "B1",
+      "customer": {
+        "id": "C03",
+        "name": "Usman Tariq",
+        "contact": {
+          "phone": "0303762152",
+          "email": "usman@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P08",
+          "qty": 2,
+          "unit_price": "2,799"
+        },
+        {
+          "sku": "P12",
+          "qty": 4,
+          "unit_price": "1,899"
+        }
+      ],
+      "status": "Delivered",
+      "payment": {
+        "method": "cash",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1018",
+      "date": "2026-02-23",
+      "branch": "B3",
+      "customer": {
+        "id": "C11",
+        "name": "Noor Fatima",
+        "contact": {
+          "phone": "0342022698",
+          "email": "noor@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P08",
+          "qty": 3,
+          "unit_price": "2,799"
+        },
+        {
+          "sku": "P03",
+          "qty": 2,
+          "unit_price": "5,999"
+        },
+        {
+          "sku": "P04",
+          "qty": 1,
+          "unit_price": "899"
+        }
+      ],
+      "status": "delivered"
+    },
+    {
+      "order_id": "O1019",
+      "date": "2026-02-16",
+      "branch": "B3",
+      "customer": {
+        "id": "C09",
+        "name": "Ayesha Khan",
+        "contact": {
+          "phone": "0312149597",
+          "email": "ayesha@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P01",
+          "qty": 1,
+          "unit_price": "1,299"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1020",
+      "date": "2026-02-20",
+      "branch": "B1",
+      "customer": {
+        "id": "C10",
+        "name": "Hamza Ali",
+        "contact": {
+          "phone": "0324426900"
+        }
+      },
+      "items": [
+        {
+          "sku": "P07",
+          "qty": 3,
+          "unit_price": "499"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "cash",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1021",
+      "date": "2026-02-21",
+      "branch": "B2",
+      "customer": {
+        "id": "C08",
+        "name": "Omar Farooq",
+        "contact": {
+          "phone": "0304576135",
+          "email": "omar@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P02",
+          "qty": 4,
+          "unit_price": "3,499"
+        },
+        {
+          "sku": "P01",
+          "qty": 1,
+          "unit_price": "1,299"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1022",
+      "date": "2026-02-12",
+      "branch": "B2",
+      "customer": {
+        "id": "C03",
+        "name": "Usman Tariq",
+        "contact": {
+          "phone": "0303253031",
+          "email": "usman@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P09",
+          "qty": 1,
+          "unit_price": "1,099"
+        },
+        {
+          "sku": "P05",
+          "qty": 3,
+          "unit_price": "4,599"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1023",
+      "date": "2026-02-20",
+      "branch": "B1",
+      "customer": {
+        "id": "C12",
+        "name": "Fahad Iqbal",
+        "contact": {
+          "phone": "0321852264"
+        }
+      },
+      "items": [
+        {
+          "sku": "P04",
+          "qty": 3,
+          "unit_price": "899"
+        },
+        {
+          "sku": "P11",
+          "qty": 4,
+          "unit_price": "599"
+        }
+      ],
+      "status": "Delivered",
+      "payment": {
+        "method": "card",
+        "paid": false
+      }
+    },
+    {
+      "order_id": "O1024",
+      "date": "2026-02-25",
+      "branch": "B1",
+      "customer": {
+        "id": "C11",
+        "name": "Noor Fatima",
+        "contact": {
+          "phone": "0302262382",
+          "email": "noor@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P03",
+          "qty": 4,
+          "unit_price": "5,999"
+        },
+        {
+          "sku": "P08",
+          "qty": 1,
+          "unit_price": "2,799"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "cash",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1025",
+      "date": "2026-02-05",
+      "branch": "B2",
+      "customer": {
+        "id": "C03",
+        "name": "Usman Tariq",
+        "contact": {
+          "phone": "0307003042",
+          "email": "usman@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P05",
+          "qty": 3,
+          "unit_price": "4,599"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "cash",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1026",
+      "date": "2026-02-28",
+      "branch": "B2",
+      "customer": {
+        "id": "C10",
+        "name": "Hamza Ali",
+        "contact": {
+          "phone": "0316573147"
+        }
+      },
+      "items": [
+        {
+          "sku": "P03",
+          "qty": 2,
+          "unit_price": "5,999"
+        },
+        {
+          "sku": "P04",
+          "qty": 4,
+          "unit_price": "899"
+        },
+        {
+          "sku": "P12",
+          "qty": 1,
+          "unit_price": "1,899"
+        }
+      ],
+      "status": "Delivered",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1027",
+      "date": "2026-02-09",
+      "branch": "B1",
+      "customer": {
+        "id": "C13",
+        "name": "Maria Javed",
+        "contact": {
+          "phone": "0336866294",
+          "email": "maria@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P02",
+          "qty": 4,
+          "unit_price": "3,499"
+        },
+        {
+          "sku": "P07",
+          "qty": 2,
+          "unit_price": "499"
+        },
+        {
+          "sku": "P01",
+          "qty": 2,
+          "unit_price": "1,299"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1028",
+      "date": "2026-02-11",
+      "branch": "B2",
+      "customer": {
+        "id": "C02",
+        "name": "Sara Ahmed",
+        "contact": {
+          "phone": "0302935113",
+          "email": "sara@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P06",
+          "qty": 4,
+          "unit_price": "7,999"
+        },
+        {
+          "sku": "P11",
+          "qty": 3,
+          "unit_price": "599"
+        }
+      ],
+      "status": "delivered"
+    },
+    {
+      "order_id": "O1029",
+      "date": "2026-03-09",
+      "branch": "B1",
+      "customer": {
+        "id": "C02",
+        "name": "Sara Ahmed",
+        "contact": {
+          "phone": "0344188992",
+          "email": "sara@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P07",
+          "qty": 4,
+          "unit_price": "499"
+        },
+        {
+          "sku": "P06",
+          "qty": 1,
+          "unit_price": "7,999"
+        },
+        {
+          "sku": "P11",
+          "qty": 4,
+          "unit_price": "599"
+        }
+      ],
+      "status": "Delivered"
+    },
+    {
+      "order_id": "O1030",
+      "date": "2026-03-26",
+      "branch": "B3",
+      "customer": {
+        "id": "C11",
+        "name": "Noor Fatima",
+        "contact": {
+          "phone": "0326266630",
+          "email": "noor@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P12",
+          "qty": 3,
+          "unit_price": "1,899"
+        },
+        {
+          "sku": "P11",
+          "qty": 4,
+          "unit_price": "599"
+        },
+        {
+          "sku": "P04",
+          "qty": 1,
+          "unit_price": "899"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "cash",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1031",
+      "date": "2026-03-22",
+      "branch": "B2",
+      "customer": {
+        "id": "C06",
+        "name": "Zara Noor",
+        "contact": {
+          "phone": "0337361002",
+          "email": "zara@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P12",
+          "qty": 2,
+          "unit_price": "1,899"
+        },
+        {
+          "sku": "P05",
+          "qty": 2,
+          "unit_price": "4,599"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "cash",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1032",
+      "date": "2026-03-27",
+      "branch": "B1",
+      "customer": {
+        "id": "C05",
+        "name": "Bilal Raza",
+        "contact": {
+          "phone": "0338418210",
+          "email": "bilal@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P04",
+          "qty": 3,
+          "unit_price": "899"
+        },
+        {
+          "sku": "P07",
+          "qty": 4,
+          "unit_price": "499"
+        }
+      ],
+      "status": "Cancelled ",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1033",
+      "date": "2026-03-03",
+      "branch": "B2",
+      "customer": {
+        "id": "C09",
+        "name": "Ayesha Khan",
+        "contact": {
+          "phone": "0314340845"
+        }
+      },
+      "items": [
+        {
+          "sku": "P11",
+          "qty": 1,
+          "unit_price": "599"
+        },
+        {
+          "sku": "P10",
+          "qty": 2,
+          "unit_price": "349"
+        },
+        {
+          "sku": "P06",
+          "qty": 3,
+          "unit_price": "7,999"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "cash",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1034",
+      "date": "2026-03-25",
+      "branch": "B1",
+      "customer": {
+        "id": "C08",
+        "name": "Omar Farooq",
+        "contact": {
+          "phone": "0337705062",
+          "email": "omar@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P11",
+          "qty": 2,
+          "unit_price": "599"
+        },
+        {
+          "sku": "P10",
+          "qty": 4,
+          "unit_price": "349"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1035",
+      "date": "2026-03-08",
+      "branch": "B1",
+      "customer": {
+        "id": "C13",
+        "name": "Maria Javed",
+        "contact": {
+          "phone": "0318795419",
+          "email": "maria@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P09",
+          "qty": 2,
+          "unit_price": "1,099"
+        },
+        {
+          "sku": "P08",
+          "qty": 1,
+          "unit_price": "2,799"
+        },
+        {
+          "sku": "P01",
+          "qty": 4,
+          "unit_price": "1,299"
+        }
+      ],
+      "status": "Cancelled ",
+      "payment": {
+        "method": "cash",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1036",
+      "date": "2026-03-24",
+      "branch": "B3",
+      "customer": {
+        "id": "C07",
+        "name": "Guest",
+        "contact": {
+          "phone": "0329745959",
+          "email": "guest7@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P08",
+          "qty": 4,
+          "unit_price": "2,799"
+        },
+        {
+          "sku": "P03",
+          "qty": 3,
+          "unit_price": "5,999"
+        },
+        {
+          "sku": "P12",
+          "qty": 2,
+          "unit_price": "1,899"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1037",
+      "date": "2026-03-08",
+      "branch": "B2",
+      "customer": {
+        "id": "C06",
+        "name": "Zara Noor",
+        "contact": {
+          "phone": "0317426265",
+          "email": "zara@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P09",
+          "qty": 2,
+          "unit_price": "1,099"
+        },
+        {
+          "sku": "P02",
+          "qty": 2,
+          "unit_price": "3,499"
+        }
+      ],
+      "status": "delivered"
+    },
+    {
+      "order_id": "O1038",
+      "date": "2026-03-14",
+      "branch": "B2",
+      "customer": {
+        "id": "C09",
+        "name": "Ayesha Khan",
+        "contact": {
+          "phone": "0331327691",
+          "email": "ayesha@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P07",
+          "qty": 2,
+          "unit_price": "499"
+        },
+        {
+          "sku": "P01",
+          "qty": 4,
+          "unit_price": "1,299"
+        }
+      ],
+      "status": "pending",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1039",
+      "date": "2026-03-10",
+      "branch": "B2",
+      "customer": {
+        "id": "C07",
+        "name": "Guest",
+        "contact": {
+          "phone": "0328312114",
+          "email": "guest7@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P12",
+          "qty": 2,
+          "unit_price": "1,899"
+        },
+        {
+          "sku": "P09",
+          "qty": 4,
+          "unit_price": "1,099"
+        },
+        {
+          "sku": "P10",
+          "qty": 2,
+          "unit_price": "349"
+        }
+      ],
+      "status": "Delivered",
+      "payment": {
+        "method": "wallet",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1040",
+      "date": "2026-03-24",
+      "branch": "B1",
+      "customer": {
+        "id": "C08",
+        "name": "Omar Farooq",
+        "contact": {
+          "phone": "0331454696"
+        }
+      },
+      "items": [
+        {
+          "sku": "P10",
+          "qty": 1,
+          "unit_price": "349"
+        }
+      ],
+      "status": "Delivered"
+    },
+    {
+      "order_id": "O1041",
+      "date": "2026-03-15",
+      "branch": "B1",
+      "customer": {
+        "id": "C01",
+        "name": "Ali Khan",
+        "contact": {
+          "phone": "0326662319",
+          "email": "ali.khan@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P07",
+          "qty": 2,
+          "unit_price": "499"
+        },
+        {
+          "sku": "P06",
+          "qty": 4,
+          "unit_price": "7,999"
+        }
+      ],
+      "status": "Delivered",
+      "payment": {
+        "method": "cash",
+        "paid": true
+      }
+    },
+    {
+      "order_id": "O1042",
+      "date": "2026-03-03",
+      "branch": "B2",
+      "customer": {
+        "id": "C01",
+        "name": "Ali Khan",
+        "contact": {
+          "phone": "0305148725",
+          "email": "ali.khan@mail.com"
+        }
+      },
+      "items": [
+        {
+          "sku": "P09",
+          "qty": 2,
+          "unit_price": "1,099"
+        },
+        {
+          "sku": "P01",
+          "qty": 1,
+          "unit_price": "1,299"
+        },
+        {
+          "sku": "P06",
+          "qty": 1,
+          "unit_price": "7,999"
+        }
+      ],
+      "status": "delivered",
+      "payment": {
+        "method": "card",
+        "paid": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>DAV Cheat Sheet</title>
+<meta name="description" content="One-page exam cheat sheet"><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--card:#ffffff;--line:#e4e1d8;--accent:#1f5f8b;
+--code-bg:#f4f2ec;--kw:#8a3ffc;--str:#0b7a3e;--com:#b4530a;--num:#a3165c;--edit:#fff1c2;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;
+--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;
+--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .6em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.5em 0 .4em}
+a{color:var(--accent)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:.6em 0 1.4em}
+pre code{background:none;padding:0;font-size:inherit}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--str)}.cm{color:var(--com);font-style:italic}.nu{color:var(--num)}
+.edit{background:var(--edit);display:inline-block;min-width:100%}
+.tbl{overflow-x:auto;margin:.6em 0 1em}
+table{border-collapse:collapse;font-size:.92rem;min-width:60%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+ul{padding-left:1.3em}li{margin:.2em 0}
+.md{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 18px;margin:1.2em 0 .4em}
+.md h1,.md h2{border-top:none;margin-top:.6em;padding-top:0}
+.legend{font-size:.85rem;color:var(--muted)}
+nav.toc{font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin-bottom:1em}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0}
+</style></head>
+<body><main><nav class="toc"><strong>Jump to:</strong><br><a href="#dav-lab-exam-cheat-sheet">DAV LAB EXAM CHEAT SHEET</a><a href="#0-pandas-cleaning-the-8-step-recipe">0. PANDAS CLEANING: the 8-step recipe</a><a href="#1-lab-4-pandas-multiindex-the-lines-that-score-most">1. LAB 4 (pandas MultiIndex): the lines that score most</a><a href="#2-lab-6-json-the-4-building-blocks">2. LAB 6 (JSON): the 4 building blocks</a><a href="#3-scraping-a-downloaded-html-file">3. SCRAPING a downloaded HTML file</a><a href="#4-power-bi-see-powerbi-html-for-every-click">4. POWER BI: see powerbi.html for every click</a></nav>
+<p class="legend">Colours: <span class="cm">orange italic = explanation comments</span> · <span class="edit">yellow line = change this in the exam</span></p>
+<h1 id="dav-lab-exam-cheat-sheet">DAV LAB EXAM CHEAT SHEET</h1>
+<p>Exam topics: <strong>Power BI · Pandas basics + cleaning · MultiIndex (Lab 4) · Scraping a downloaded HTML file (Playwright) · JSON / Lab 6</strong>. No Spark.</p>
+<h2 id="0-pandas-cleaning-the-8-step-recipe">0. PANDAS CLEANING: the 8-step recipe</h2>
+<pre><code>df.shape; df.info(); df.isna().sum(); df.duplicated().sum(); df[<span class="st">&#x27;col&#x27;</span>].value_counts(dropna=<span class="kw">False</span>)   <span class="cm"># 1 look</span>
+df.columns = df.columns.str.strip().str.lower().str.replace(<span class="st">&#x27; &#x27;</span>, <span class="st">&#x27;_&#x27;</span>)                              <span class="cm"># 2 names</span>
+df = df.drop_duplicates(subset=[<span class="st">&#x27;id&#x27;</span>]).reset_index(drop=<span class="kw">True</span>)                                      <span class="cm"># 3 duplicates</span>
+df[<span class="st">&#x27;marks&#x27;</span>] = pd.to_numeric(df[<span class="st">&#x27;marks&#x27;</span>], errors=<span class="st">&#x27;coerce&#x27;</span>)                                          <span class="cm"># 4 types (bad -&gt; NaN)</span>
+df[<span class="st">&#x27;date&#x27;</span>] = pd.to_datetime(df[<span class="st">&#x27;date&#x27;</span>], errors=<span class="st">&#x27;coerce&#x27;</span>)
+df[<span class="st">&#x27;city&#x27;</span>] = df[<span class="st">&#x27;city&#x27;</span>].str.strip().str.title().replace({<span class="st">&#x27;Khi&#x27;</span>: <span class="st">&#x27;Karachi&#x27;</span>})                        <span class="cm"># 5 text</span>
+df[<span class="st">&#x27;fee&#x27;</span>] = df[<span class="st">&#x27;fee&#x27;</span>].fillna(df[<span class="st">&#x27;fee&#x27;</span>].median())                                                   <span class="cm"># 6 missing (number)</span>
+df[<span class="st">&#x27;city&#x27;</span>] = df[<span class="st">&#x27;city&#x27;</span>].fillna(df[<span class="st">&#x27;city&#x27;</span>].mode()[<span class="nu">0</span>]); df = df.dropna(subset=[<span class="st">&#x27;marks&#x27;</span>])             <span class="cm">#   (text / must-have)</span>
+df = df[df[<span class="st">&#x27;fee&#x27;</span>] &gt; <span class="nu">0</span>].copy(); df[<span class="st">&#x27;marks&#x27;</span>] = df[<span class="st">&#x27;marks&#x27;</span>].clip(upper=<span class="nu">100</span>)                           <span class="cm"># 7 invalid values</span>
+df.to_csv(<span class="st">&#x27;clean.csv&#x27;</span>, index=<span class="kw">False</span>)                                                                <span class="cm"># 8 check again + save</span></code></pre>
+<ul><li><strong>Always assign back</strong>: <code>df['c'] = df['c'].fillna(0)</code>. <code>inplace=True</code> on a column does nothing in new pandas.</li><li>New columns: <code>np.where(cond, 'Pass', 'Fail')</code> · <code>pd.cut(s, bins=[0,59,79,100], labels=['F','B','A'])</code> · <code>.dt.year</code> / <code>.dt.month_name()</code></li><li>Filter: <code>df[(a) &amp; (b)]</code> · <code>isin([...])</code> · <code>between(lo, hi)</code> · <code>str.contains('x', case=False, na=False)</code></li><li>Outliers (IQR): <code>q1, q3 = s.quantile([.25, .75]); iqr = q3 - q1</code> → outside <code>q1 - 1.5*iqr</code> … <code>q3 + 1.5*iqr</code></li><li>Join: <code>pd.merge(a, b, on='key', how='left')</code> · stack: <code>pd.concat([a, b])</code></li></ul>
+<h2 id="1-lab-4-pandas-multiindex-the-lines-that-score-most">1. LAB 4 (pandas MultiIndex): the lines that score most</h2>
+<pre><code>df = pd.read_csv(<span class="st">&#x27;file.csv&#x27;</span>, encoding=<span class="st">&#x27;ISO-8859-1&#x27;</span>, dtype={<span class="st">&#x27;InvoiceNo&#x27;</span>: str, <span class="st">&#x27;StockCode&#x27;</span>: str})
+df[<span class="st">&#x27;InvoiceDate&#x27;</span>] = pd.to_datetime(df[<span class="st">&#x27;InvoiceDate&#x27;</span>])
+df[<span class="st">&#x27;Month&#x27;</span>] = df[<span class="st">&#x27;InvoiceDate&#x27;</span>].dt.strftime(<span class="st">&#x27;%Y-%m&#x27;</span>)
+df_clean = df[~df[<span class="st">&#x27;InvoiceNo&#x27;</span>].str.startswith(<span class="st">&#x27;C&#x27;</span>) &amp; (df[<span class="st">&#x27;Quantity&#x27;</span>] &gt; <span class="nu">0</span>)].copy()
+df_clean[<span class="st">&#x27;Revenue&#x27;</span>] = df_clean[<span class="st">&#x27;Quantity&#x27;</span>] * df_clean[<span class="st">&#x27;UnitPrice&#x27;</span>]
+
+s = df_clean.groupby([<span class="st">&#x27;Country&#x27;</span>,<span class="st">&#x27;StockCode&#x27;</span>,<span class="st">&#x27;Month&#x27;</span>]).agg(TotalQty=(<span class="st">&#x27;Quantity&#x27;</span>,<span class="st">&#x27;sum&#x27;</span>),
+                                                          TotalRevenue=(<span class="st">&#x27;Revenue&#x27;</span>,<span class="st">&#x27;sum&#x27;</span>)).sort_index()
+idx = pd.IndexSlice
+s.loc[<span class="st">&#x27;Germany&#x27;</span>]                         <span class="cm"># one level</span>
+s.loc[(<span class="st">&#x27;France&#x27;</span>,<span class="st">&#x27;85123A&#x27;</span>)]               <span class="cm"># two levels</span>
+s.loc[idx[:, <span class="st">&#x27;21730&#x27;</span>:<span class="st">&#x27;22752&#x27;</span>, :], :]     <span class="cm"># slice a middle level  (index MUST be sorted)</span>
+s.xs(<span class="st">&#x27;2010-12&#x27;</span>, level=<span class="st">&#x27;Month&#x27;</span>)           <span class="cm"># pick by level name  (drop_level=False keeps it)</span>
+s[<span class="st">&#x27;TotalRevenue&#x27;</span>].unstack(<span class="st">&#x27;StockCode&#x27;</span>)   <span class="cm"># long -&gt; wide         .stack() = wide -&gt; long</span>
+df_clean.pivot_table(index=<span class="st">&#x27;Country&#x27;</span>, columns=<span class="st">&#x27;Month&#x27;</span>, values=<span class="st">&#x27;Revenue&#x27;</span>, aggfunc=<span class="st">&#x27;sum&#x27;</span>, margins=<span class="kw">True</span>)
+s.groupby(level=[<span class="st">&#x27;Country&#x27;</span>,<span class="st">&#x27;Month&#x27;</span>])[<span class="st">&#x27;TotalRevenue&#x27;</span>].transform(<span class="st">&#x27;sum&#x27;</span>)   <span class="cm"># group total on every row</span></code></pre>
+<p><strong>Pattern for ANY new question:</strong> filter rows -&gt; <code>groupby([...]).agg(...)</code> -&gt; <code>sort_index()</code> -&gt; select with <code>.loc</code> / <code>.xs</code>.</p>
+<h3 id="short-theory-answers-write-as-comments">Short theory answers (write as # comments)</h3>
+<ul><li><strong>Why sort before slicing?</strong> MultiIndex slicing uses binary search on a lexsorted index; unsorted -&gt; <code>UnsortedIndexError</code>. Fix: <code>.sort_index()</code>, check <code>.index.is_monotonic_increasing</code>.</li><li><strong>What happened to Country in <code>.loc['Germany']</code>?</strong> It was dropped because it has only one value now.</li><li><strong>margins=True</strong> adds an <code>All</code> row and column = totals; bottom-right = grand total.</li><li><strong>from_product + reindex</strong> makes every combination exist, so "no sale" shows as 0 instead of being missing.</li><li><strong>transform vs agg:</strong> agg returns one row per group; transform returns the group value repeated on every original row (same length), so you can divide.</li><li><strong>Region in index or column?</strong> Column: it depends only on Country, so it adds no uniqueness.</li><li><strong>unstack/stack</strong> move an index level to columns and back. <strong>melt</strong> is the reverse of pivot.</li></ul>
+<h2 id="2-lab-6-json-the-4-building-blocks">2. LAB 6 (JSON): the 4 building blocks</h2>
+<pre><code>data = json.load(open(<span class="st">&#x27;users.json&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>))      <span class="cm"># file given in exam (no internet)</span>
+<span class="cm"># online version: r = requests.get(url, timeout=10); if r.status_code == 200: data = r.json()</span>
+
+<span class="kw">for</span> key, value <span class="kw">in</span> data.items():                              <span class="cm"># describe top-level keys</span>
+    <span class="kw">print</span>(key, type(value).__name__, len(value) <span class="kw">if</span> isinstance(value, list) <span class="kw">else</span> <span class="st">&#x27;&#x27;</span>)
+
+<span class="kw">def</span> extract_all_keys(obj):                                   <span class="cm"># recursion: dict -&gt; keys+recurse, list -&gt; recurse</span>
+    keys = set()
+    <span class="kw">if</span> isinstance(obj, dict):
+        <span class="kw">for</span> k, v <span class="kw">in</span> obj.items():
+            keys.add(k); keys.update(extract_all_keys(v))
+    <span class="kw">elif</span> isinstance(obj, list):
+        <span class="kw">for</span> item <span class="kw">in</span> obj:
+            keys.update(extract_all_keys(item))
+    <span class="kw">return</span> keys
+
+df = pd.json_normalize(data[<span class="st">&#x27;results&#x27;</span>], sep=<span class="st">&#x27;_&#x27;</span>)             <span class="cm"># nested -&gt; location_city, dob_age</span>
+cols = [c <span class="kw">for</span> c <span class="kw">in</span> wanted <span class="kw">if</span> c <span class="kw">in</span> df.columns]                <span class="cm"># no crash if a column is missing</span>
+reviews = pd.json_normalize(data[<span class="st">&#x27;products&#x27;</span>], record_path=<span class="st">&#x27;reviews&#x27;</span>, meta=[<span class="st">&#x27;id&#x27;</span>, <span class="st">&#x27;title&#x27;</span>])   <span class="cm"># one row per inner item</span></code></pre>
+<ul><li><code>isin([...])</code> for "is one of", conditions joined with <code>&amp;</code>, each in brackets.</li><li><code>.round(2)</code>, <code>groupby('category').agg(name=('col','func')).reset_index()</code>, <code>to_csv('x.csv', index=False)</code>.</li></ul>
+<h2 id="3-scraping-a-downloaded-html-file">3. SCRAPING a downloaded HTML file</h2>
+<p><strong>Playwright (what Lab 1 used)</strong>: same code as for a website, only <code>goto</code> gets the file path:</p>
+<pre><code><span class="kw">from</span> playwright.async_api <span class="kw">import</span> async_playwright
+<span class="kw">import</span> pathlib, json
+<span class="kw">async</span> <span class="kw">with</span> async_playwright() <span class="kw">as</span> p:
+    browser = <span class="kw">await</span> p.chromium.launch()
+    page = <span class="kw">await</span> browser.new_page()
+    <span class="kw">await</span> page.goto(pathlib.Path(<span class="st">&#x27;page.html&#x27;</span>).resolve().as_uri())   <span class="cm"># local file -&gt; file:///...</span>
+    <span class="kw">await</span> page.screenshot(path=<span class="st">&#x27;home.png&#x27;</span>, full_page=<span class="kw">True</span>)
+    rows = []
+    <span class="kw">for</span> card <span class="kw">in</span> <span class="kw">await</span> page.query_selector_all(<span class="st">&#x27;li.product&#x27;</span>):
+        name = <span class="kw">await</span> card.query_selector(<span class="st">&#x27;.product-name&#x27;</span>)
+        img = <span class="kw">await</span> card.query_selector(<span class="st">&#x27;img&#x27;</span>)
+        rows.append({<span class="st">&#x27;name&#x27;</span>: <span class="kw">await</span> name.inner_text() <span class="kw">if</span> name <span class="kw">else</span> <span class="kw">None</span>,
+                     <span class="st">&#x27;image&#x27;</span>: <span class="kw">await</span> img.get_attribute(<span class="st">&#x27;src&#x27;</span>) <span class="kw">if</span> img <span class="kw">else</span> <span class="kw">None</span>})
+    <span class="kw">await</span> browser.close()
+<span class="kw">print</span>(json.dumps(rows, indent=<span class="nu">2</span>))</code></pre>
+<p><strong>BeautifulSoup backup</strong> (if Playwright's browser isn't installed):</p>
+<pre><code>soup = BeautifulSoup(open(<span class="st">&#x27;page.html&#x27;</span>, encoding=<span class="st">&#x27;utf-8&#x27;</span>).read(), <span class="st">&#x27;html.parser&#x27;</span>)
+rows = []
+<span class="kw">for</span> card <span class="kw">in</span> soup.select(<span class="st">&#x27;li.product&#x27;</span>):                       <span class="cm"># the REPEATING block</span>
+    el = card.select_one(<span class="st">&#x27;.price&#x27;</span>)                           <span class="cm"># first match or None</span>
+    rows.append({<span class="st">&#x27;price&#x27;</span>: el.get_text(strip=<span class="kw">True</span>) <span class="kw">if</span> el <span class="kw">else</span> <span class="kw">None</span>,
+                 <span class="st">&#x27;link&#x27;</span>: card.select_one(<span class="st">&#x27;a&#x27;</span>).get(<span class="st">&#x27;href&#x27;</span>)})  <span class="cm"># attribute</span>
+df = pd.DataFrame(rows)
+df[<span class="st">&#x27;price&#x27;</span>] = df[<span class="st">&#x27;price&#x27;</span>].str.replace(r<span class="st">&#x27;[^0-9.]&#x27;</span>, <span class="st">&#x27;&#x27;</span>, regex=<span class="kw">True</span>).astype(float)</code></pre>
+<p>Selectors: <code>tag</code> · <code>.class</code> · <code>#id</code> · <code>tag.class</code> · <code>parent child</code> · <code>parent &gt; child</code> · <code>a[href]</code>. Tables: <code>pd.read_html(io.StringIO(html))[0]</code> or loop <code>tr</code> → <code>td</code>. Several pages: <code>for path in sorted(glob.glob('page*.html'))</code>. Playwright in Jupyter: <strong>async</strong> API + <code>await</code>, local file via <code>pathlib.Path('page.html').resolve().as_uri()</code>.</p>
+<h2 id="4-power-bi-see-powerbi-html-for-every-click">4. POWER BI: see powerbi.html for every click</h2>
+<p><strong>Get Data → Transform (Power Query) → Model → Measures → Visualize → Analyze</strong></p>
+<pre><code>Total Sales   = SUM(Sales[Sales])
+Profit Margin = DIVIDE(SUM(Sales[Profit]), SUM(Sales[Sales]))
+Dim_Date = ADDCOLUMNS(CALENDAR(DATE(<span class="nu">2025</span>,<span class="nu">1</span>,<span class="nu">1</span>), DATE(<span class="nu">2025</span>,<span class="nu">12</span>,<span class="nu">31</span>)), <span class="st">&quot;Year&quot;</span>, YEAR([Date]),
+    <span class="st">&quot;Month Number&quot;</span>, MONTH([Date]), <span class="st">&quot;Month&quot;</span>, FORMAT([Date], <span class="st">&quot;mmm&quot;</span>), <span class="st">&quot;Quarter&quot;</span>, <span class="st">&quot;Q&quot;</span> &amp; ROUNDUP(MONTH([Date])/<span class="nu">3</span>, <span class="nu">0</span>))</code></pre>
+<p>Fact = events with numbers. Dimension = lookup lists. Star schema = fact in the middle. 1-to-many: filters flow from dimension (1) to fact (many).</p></main></body></html>

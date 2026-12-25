@@ -1,0 +1,240 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab 4 MultiIndex</title>
+<meta name="description" content="Lab 4 MultiIndex template with every function explained"><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--card:#ffffff;--line:#e4e1d8;--accent:#1f5f8b;
+--code-bg:#f4f2ec;--kw:#8a3ffc;--str:#0b7a3e;--com:#b4530a;--num:#a3165c;--edit:#fff1c2;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;
+--card:#1e2024;--line:#33363c;--accent:#7cb7e6;--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#e8e6e1;--muted:#a09d95;--card:#1e2024;--line:#33363c;--accent:#7cb7e6;
+--code-bg:#202328;--kw:#c4a1ff;--str:#7fd3a0;--com:#f2a65a;--num:#ff8cc6;--edit:#4a3d12;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .6em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.5em 0 .4em}
+a{color:var(--accent)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:.6em 0 1.4em}
+pre code{background:none;padding:0;font-size:inherit}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--str)}.cm{color:var(--com);font-style:italic}.nu{color:var(--num)}
+.edit{background:var(--edit);display:inline-block;min-width:100%}
+.tbl{overflow-x:auto;margin:.6em 0 1em}
+table{border-collapse:collapse;font-size:.92rem;min-width:60%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+ul{padding-left:1.3em}li{margin:.2em 0}
+.md{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 18px;margin:1.2em 0 .4em}
+.md h1,.md h2{border-top:none;margin-top:.6em;padding-top:0}
+.legend{font-size:.85rem;color:var(--muted)}
+nav.toc{font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin-bottom:1em}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0}
+</style></head>
+<body><main><nav class="toc"><strong>Jump to:</strong><br><a href="#lab-4-advanced-pandas-multiindex-fully-explained">LAB 4 — Advanced pandas &amp; MultiIndex (fully explained)</a><a href="#practice-data-delete-this-cell-in-the-exam">Practice data (DELETE this cell in the exam)</a><a href="#task-0-load-clean">Task 0 — Load &amp; clean</a><a href="#task-a1-set-index-build-a-multiindex-from-columns">Task A1 — set_index (build a MultiIndex from columns)</a><a href="#task-a2-groupby-named-aggregation-the-most-important-line-in-the-lab">Task A2 — groupby + named aggregation (the most important line in the lab)</a><a href="#task-a3-from-product-reindex-make-no-sale-an-explicit-0">Task A3 — from_product + reindex (make &quot;no sale&quot; an explicit 0)</a><a href="#task-a4-from-tuples-hand-picked-combinations">Task A4 — from_tuples (hand-picked combinations)</a><a href="#task-b-selecting-from-a-multiindex">Task B — Selecting from a MultiIndex</a><a href="#task-c-sorting-index-management">Task C — Sorting &amp; index management</a><a href="#task-d-reshaping-long-wide">Task D — Reshaping (long ↔ wide)</a><a href="#task-e-multiindex-on-columns">Task E — MultiIndex on COLUMNS</a><a href="#task-f-level-wise-analysis">Task F — Level-wise analysis</a><a href="#task-g-final-deliverables-combining-everything">Task G — Final deliverables (combining everything)</a></nav>
+<p class="legend">Colours: <span class="cm">orange italic = explanation comments</span> · <span class="edit">yellow line = change this in the exam</span></p>
+<div class="md"><h1 id="lab-4-advanced-pandas-multiindex-fully-explained">LAB 4 — Advanced pandas &amp; MultiIndex (fully explained)</h1>
+<p><strong>How to use:</strong> run top to bottom. Lines marked <code># &lt;-- EDIT</code> are the ONLY ones you normally change. Every task has 3 parts: <strong>Situation</strong> (what problem it solves) → <strong>Functions</strong> (what each one takes) → <strong>Variants</strong> (what to do if the question is slightly different).</p>
+<p><strong>The one mental model:</strong> a MultiIndex is just "several columns glued together and moved to the left side as row labels". <code>set_index([...])</code> glues them on, <code>reset_index()</code> takes them off again. Everything else is selecting / reshaping those labels.</p></div>
+<pre><code><span class="kw">import</span> pandas <span class="kw">as</span> pd      <span class="cm"># pandas = tables (DataFrame) in Python. &quot;pd&quot; is the standard nickname.</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np       <span class="cm"># numpy = fast numbers. Only used here to make fake practice data.</span>
+idx = pd.IndexSlice      <span class="cm"># IndexSlice lets you write idx[a, b:c, :] inside .loc to slice several index levels at once.</span></code></pre>
+<div class="md"><h2 id="practice-data-delete-this-cell-in-the-exam">Practice data (DELETE this cell in the exam)</h2>
+<p>Makes a small CSV shaped exactly like UCI Online Retail (InvoiceNo, StockCode, Description, Quantity, InvoiceDate, UnitPrice, CustomerID, Country) so you can practise without the real file.</p></div>
+<pre><code>rng = np.random.default_rng(<span class="nu">0</span>)                     <span class="cm"># random generator with a fixed seed -&gt; same data every run</span>
+n = <span class="nu">400</span>
+fake = pd.DataFrame({
+    <span class="st">&#x27;InvoiceNo&#x27;</span>: [(<span class="st">&#x27;C&#x27;</span> <span class="kw">if</span> rng.random() &lt; <span class="nu">0.08</span> <span class="kw">else</span> <span class="st">&#x27;&#x27;</span>) + str(<span class="nu">536365</span> + i) <span class="kw">for</span> i <span class="kw">in</span> range(n)],   <span class="cm"># ~8% start with &#x27;C&#x27; (cancelled)</span>
+    <span class="st">&#x27;StockCode&#x27;</span>: rng.choice([<span class="st">&#x27;85123A&#x27;</span>, <span class="st">&#x27;21730&#x27;</span>, <span class="st">&#x27;22633&#x27;</span>, <span class="st">&#x27;22752&#x27;</span>, <span class="st">&#x27;84029E&#x27;</span>, <span class="st">&#x27;71053&#x27;</span>, <span class="st">&#x27;22423&#x27;</span>], n),
+    <span class="st">&#x27;Description&#x27;</span>: <span class="st">&#x27;ITEM&#x27;</span>,
+    <span class="st">&#x27;Quantity&#x27;</span>: rng.integers(<span class="nu">1</span>, <span class="nu">20</span>, n),
+    <span class="st">&#x27;InvoiceDate&#x27;</span>: pd.to_datetime(<span class="st">&#x27;2010-12-01&#x27;</span>) + pd.to_timedelta(rng.integers(<span class="nu">0</span>, <span class="nu">70</span>, n), unit=<span class="st">&#x27;D&#x27;</span>),
+    <span class="st">&#x27;UnitPrice&#x27;</span>: rng.choice([<span class="nu">1.25</span>, <span class="nu">2.55</span>, <span class="nu">3.39</span>, <span class="nu">4.95</span>], n),
+    <span class="st">&#x27;CustomerID&#x27;</span>: <span class="nu">17850</span>,
+    <span class="st">&#x27;Country&#x27;</span>: rng.choice([<span class="st">&#x27;United Kingdom&#x27;</span>, <span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;Germany&#x27;</span>, <span class="st">&#x27;EIRE&#x27;</span>, <span class="st">&#x27;Spain&#x27;</span>, <span class="st">&#x27;Netherlands&#x27;</span>], n),
+})
+fake.loc[fake[<span class="st">&#x27;InvoiceNo&#x27;</span>].str.startswith(<span class="st">&#x27;C&#x27;</span>), <span class="st">&#x27;Quantity&#x27;</span>] *= -<span class="nu">1</span>        <span class="cm"># cancellations have negative quantity</span>
+fake[<span class="st">&#x27;InvoiceDate&#x27;</span>] = fake[<span class="st">&#x27;InvoiceDate&#x27;</span>].dt.strftime(<span class="st">&#x27;%m/%d/%Y %H:%M&#x27;</span>)   <span class="cm"># store dates as TEXT like the real file</span>
+fake.to_csv(<span class="st">&#x27;online_retail.csv&#x27;</span>, index=<span class="kw">False</span>)                            <span class="cm"># write it to disk</span></code></pre>
+<div class="md"><h2 id="task-0-load-clean">Task 0 — Load &amp; clean</h2>
+<p><strong>Situation:</strong> raw sales file has text dates, cancelled orders (InvoiceNo starts with "C", negative Quantity) and no revenue column.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>pd.read_csv(path, encoding=, dtype=)</code></td><td>file path; <code>encoding='ISO-8859-1'</code> for non-UTF8 files; <code>dtype={'col': str}</code> forces a type</td><td>DataFrame</td></tr><tr><td><code>pd.to_datetime(series)</code></td><td>text column of dates (optional <code>format='%d/%m/%Y'</code>)</td><td>real datetime column</td></tr><tr><td><code>.dt.date</code> / <code>.dt.strftime('%Y-%m')</code> / <code>.dt.year</code> / <code>.dt.month</code></td><td>a datetime column</td><td>day / formatted text / numbers</td></tr><tr><td><code>.str.startswith('C')</code></td><td>text column</td><td>True/False per row</td></tr><tr><td><code>df[mask]</code></td><td>True/False series</td><td>only the True rows</td></tr><tr><td><code>~mask</code></td><td>a mask</td><td>flips True↔False (NOT)</td></tr><tr><td><code>.copy()</code></td><td>—</td><td>independent copy (avoids SettingWithCopyWarning)</td></tr></table></div>
+<p><strong>Variants:</strong></p>
+<ul><li>"Month as number" → <code>df['Month'] = df['InvoiceDate'].dt.month</code> ; "Year" → <code>.dt.year</code> ; "Weekday name" → <code>.dt.day_name()</code></li><li>"Week" → <code>.dt.isocalendar().week</code> ; "Hour" → <code>.dt.hour</code></li><li>"Remove missing CustomerID" → <code>df_clean = df_clean.dropna(subset=['CustomerID'])</code></li><li>"Remove UnitPrice &lt;= 0" → add <code>&amp; (df['UnitPrice'] &gt; 0)</code> to the mask</li><li>"Remove duplicates" → <code>df = df.drop_duplicates()</code></li><li>Date parse error / wrong day-month → <code>pd.to_datetime(df['InvoiceDate'], dayfirst=True)</code> or give <code>format=</code></li><li>Excel file instead of CSV → <code>pd.read_excel('file.xlsx', sheet_name=0)</code></li></ul></div>
+<pre><code><span class="edit">df = pd.read_csv(<span class="st">&#x27;online_retail.csv&#x27;</span>,                       <span class="cm"># &lt;-- EDIT file name</span></span>
+                 encoding=<span class="st">&#x27;ISO-8859-1&#x27;</span>,                     <span class="cm"># real UCI file is NOT utf-8; without this -&gt; UnicodeDecodeError</span>
+                 dtype={<span class="st">&#x27;InvoiceNo&#x27;</span>: str, <span class="st">&#x27;StockCode&#x27;</span>: str})  <span class="cm"># keep codes as text (else &#x27;85123A&#x27; vs 21730 mixed types)</span>
+df[<span class="st">&#x27;InvoiceDate&#x27;</span>] = pd.to_datetime(df[<span class="st">&#x27;InvoiceDate&#x27;</span>])       <span class="cm"># text &#x27;12/1/2010 8:26&#x27; -&gt; real datetime</span>
+df[<span class="st">&#x27;Date&#x27;</span>] = df[<span class="st">&#x27;InvoiceDate&#x27;</span>].dt.date                      <span class="cm"># just the calendar day (no time)</span>
+df[<span class="st">&#x27;Month&#x27;</span>] = df[<span class="st">&#x27;InvoiceDate&#x27;</span>].dt.strftime(<span class="st">&#x27;%Y-%m&#x27;</span>)        <span class="cm"># &#x27;2010-12&#x27; (text). %Y=year, %m=month number, %d=day</span>
+
+is_cancel = df[<span class="st">&#x27;InvoiceNo&#x27;</span>].str.startswith(<span class="st">&#x27;C&#x27;</span>)             <span class="cm"># True for cancelled invoices</span>
+df_cancelled = df[is_cancel].copy()                         <span class="cm"># keep returns separately (question says don&#x27;t discard)</span>
+df_clean = df[~is_cancel &amp; (df[<span class="st">&#x27;Quantity&#x27;</span>] &gt; <span class="nu">0</span>)].copy()     <span class="cm"># NOT cancelled AND positive qty. Use &amp; | ~ with brackets, never &#x27;and&#x27;</span>
+df_clean[<span class="st">&#x27;Revenue&#x27;</span>] = df_clean[<span class="st">&#x27;Quantity&#x27;</span>] * df_clean[<span class="st">&#x27;UnitPrice&#x27;</span>]   <span class="cm"># new column = row-by-row multiplication</span>
+
+<span class="kw">print</span>(df_clean.shape, df_cancelled.shape)                   <span class="cm"># (rows, columns)</span>
+<span class="kw">print</span>(<span class="st">&#x27;negative qty left:&#x27;</span>, (df_clean[<span class="st">&#x27;Quantity&#x27;</span>] &lt; <span class="nu">0</span>).sum())   <span class="cm"># sum of True values = count -&gt; should be 0</span>
+df_clean.head()                                             <span class="cm"># first 5 rows</span></code></pre>
+<div class="md"><h2 id="task-a1-set-index-build-a-multiindex-from-columns">Task A1 — set_index (build a MultiIndex from columns)</h2>
+<p><strong>Situation:</strong> you want rows labelled by several columns at once (Country → StockCode → InvoiceDate).</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>df.set_index(['a','b','c'])</code></td><td>list of column names (order = level order)</td><td>same data, those columns become the row index</td></tr><tr><td><code>.index.nlevels</code></td><td>—</td><td>number of levels (3)</td></tr><tr><td><code>.index.names</code></td><td>—</td><td>list of level names</td></tr><tr><td><code>.index.get_level_values(0)</code></td><td>level number OR name (<code>'Country'</code>)</td><td>the labels of that level for every row</td></tr></table></div>
+<p><strong>Variants:</strong> keep the columns too → <code>set_index([...], drop=False)</code> ; add a level to an existing index → <code>set_index('x', append=True)</code> ; swap level order → <code>.swaplevel(0, 1)</code> or <code>.reorder_levels([...])</code> ; remove one level → <code>.droplevel('InvoiceDate')</code>.</p></div>
+<pre><code>a1 = df_clean.copy().set_index([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;InvoiceDate&#x27;</span>])   <span class="cm"># 3 columns -&gt; 3 index levels</span>
+<span class="kw">print</span>(a1.index.nlevels)                      <span class="cm"># 3</span>
+<span class="kw">print</span>(a1.index.names)                        <span class="cm"># [&#x27;Country&#x27;, &#x27;StockCode&#x27;, &#x27;InvoiceDate&#x27;]</span>
+<span class="kw">print</span>(a1.index.get_level_values(<span class="nu">0</span>)[:<span class="nu">5</span>])      <span class="cm"># first 5 Country labels (0 = first level)</span></code></pre>
+<div class="md"><h2 id="task-a2-groupby-named-aggregation-the-most-important-line-in-the-lab">Task A2 — groupby + named aggregation (the most important line in the lab)</h2>
+<p><strong>Situation:</strong> "total X per A, B, C" → groupby makes one row per combination and the group columns become a MultiIndex automatically.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>df.groupby([cols])</code></td><td>list of columns to group by</td><td>a "grouped" object (nothing computed yet)</td></tr><tr><td><code>.agg(NewName=('col','func'))</code></td><td>named pairs: output name = (input column, 'sum'/'mean'/'count'/'max'/'min'/'nunique')</td><td>one row per group</td></tr><tr><td><code>.index.set_names([...])</code></td><td>list of new level names</td><td>a new index (assign it back!)</td></tr></table></div>
+<p><strong>Variants:</strong></p>
+<ul><li>"average price" → <code>AvgPrice=('UnitPrice','mean')</code> ; "number of invoices" → <code>Orders=('InvoiceNo','nunique')</code> ; "number of rows" → <code>('InvoiceNo','count')</code></li><li>Group by only 2 things → just shorten the list.</li><li>Want flat columns instead of index → <code>.groupby([...], as_index=False)</code> or add <code>.reset_index()</code></li><li>Sort biggest first → <code>.sort_values('TotalRevenue', ascending=False)</code> ; top 10 → <code>.nlargest(10, 'TotalRevenue')</code></li></ul></div>
+<pre><code>summary = df_clean.groupby([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>]).agg(
+    TotalQty=(<span class="st">&#x27;Quantity&#x27;</span>, <span class="st">&#x27;sum&#x27;</span>),            <span class="cm"># new column TotalQty = sum of Quantity in each group</span>
+    TotalRevenue=(<span class="st">&#x27;Revenue&#x27;</span>, <span class="st">&#x27;sum&#x27;</span>))         <span class="cm"># new column TotalRevenue = sum of Revenue in each group</span>
+<span class="kw">print</span>(summary.index.nlevels, summary.index.names)     <span class="cm"># proves it is already a 3-level MultiIndex</span>
+summary.index = summary.index.set_names([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])   <span class="cm"># rename levels by hand (must assign back)</span>
+summary.head()</code></pre>
+<div class="md"><h2 id="task-a3-from-product-reindex-make-no-sale-an-explicit-0">Task A3 — from_product + reindex (make "no sale" an explicit 0)</h2>
+<p><strong>Situation:</strong> groupby only creates rows for combinations that HAPPENED. To see every Country×Product×Month (including zero sales) build the full grid and reindex.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>.unique()</code></td><td>a column</td><td>array of distinct values</td></tr><tr><td><code>pd.MultiIndex.from_product([list1, list2, list3], names=[...])</code></td><td>lists of values per level</td><td>every combination (cartesian product)</td></tr><tr><td><code>df.reindex(new_index)</code></td><td>an index</td><td>rows in that exact order; missing ones filled with NaN</td></tr><tr><td><code>.fillna(0)</code></td><td>value to put into NaN cells</td><td>filled DataFrame</td></tr><tr><td><code>.sort_index()</code></td><td>—</td><td>rows sorted by index labels</td></tr></table></div>
+<p><strong>Variants:</strong> only 2 levels → give 2 lists ; fill with something else → <code>fillna(-1)</code> ; count how many combos had no sale → <code>(summary_full['TotalQty'] == 0).sum()</code>.</p></div>
+<pre><code>countries  = df_clean[<span class="st">&#x27;Country&#x27;</span>].unique()     <span class="cm"># every distinct country</span>
+stockcodes = df_clean[<span class="st">&#x27;StockCode&#x27;</span>].unique()   <span class="cm"># every distinct product</span>
+months     = df_clean[<span class="st">&#x27;Month&#x27;</span>].unique()       <span class="cm"># every distinct month</span>
+full_idx = pd.MultiIndex.from_product([countries, stockcodes, months],
+                                      names=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])   <span class="cm"># all combinations</span>
+summary_full = summary.reindex(full_idx).fillna(<span class="nu">0</span>).sort_index()   <span class="cm"># missing combos -&gt; NaN -&gt; 0</span>
+<span class="kw">print</span>(len(summary), <span class="st">&#x27;-&gt;&#x27;</span>, len(summary_full))   <span class="cm"># more rows now (the zero-sale ones)</span>
+summary_full.head()</code></pre>
+<div class="md"><h2 id="task-a4-from-tuples-hand-picked-combinations">Task A4 — from_tuples (hand-picked combinations)</h2>
+<p><strong>Situation:</strong> select a few specific (Country, StockCode) pairs.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>pd.MultiIndex.from_tuples([(a,b),...], names=[...])</code></td><td>list of tuples</td><td>a MultiIndex of exactly those pairs</td></tr><tr><td><code>.index.droplevel('Month')</code></td><td>level to remove</td><td>index without that level</td></tr><tr><td><code>.isin(other)</code></td><td>list / index</td><td>True where the label is in <code>other</code></td></tr></table></div>
+<p><strong>Variants:</strong> if your summary has exactly 2 levels (Country, StockCode) you can simply do <code>summary2.loc[pairs]</code> ; for full 3-level tuples use <code>summary.loc[[('France','85123A','2010-12'), ...]]</code>. If a pair doesn't exist you get nothing for it (isin) — <code>.loc[list]</code> would raise KeyError instead.</p></div>
+<pre><code><span class="edit">pairs = pd.MultiIndex.from_tuples([(<span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;85123A&#x27;</span>), (<span class="st">&#x27;Germany&#x27;</span>, <span class="st">&#x27;22633&#x27;</span>),     <span class="cm"># &lt;-- EDIT pairs (must exist in data)</span></span>
+                                   (<span class="st">&#x27;Spain&#x27;</span>, <span class="st">&#x27;21730&#x27;</span>), (<span class="st">&#x27;EIRE&#x27;</span>, <span class="st">&#x27;22752&#x27;</span>),
+                                   (<span class="st">&#x27;United Kingdom&#x27;</span>, <span class="st">&#x27;71053&#x27;</span>)],
+                                  names=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>])
+summary_sorted = summary.sort_index()
+a4 = summary_sorted[summary_sorted.index.droplevel(<span class="st">&#x27;Month&#x27;</span>).isin(pairs)]   <span class="cm"># keep rows whose (Country,StockCode) is in pairs</span>
+a4</code></pre>
+<div class="md"><h2 id="task-b-selecting-from-a-multiindex">Task B — Selecting from a MultiIndex</h2>
+<p><strong>Rule #1: run <code>.sort_index()</code> first. Always.</strong></p>
+<div class="tbl"><table><tr><th>Way</th><th>Syntax</th><th>Use when</th></tr><tr><td>Partial (first level)</td><td><code>s.loc['Germany']</code></td><td>one value of the FIRST level; that level disappears from the result</td></tr><tr><td>Tuple (first N levels)</td><td><code>s.loc[('France','85123A')]</code></td><td>values for the first 2 levels</td></tr><tr><td>Full tuple (one row)</td><td><code>s.loc[('France','85123A','2010-12')]</code></td><td>exactly one row</td></tr><tr><td>IndexSlice</td><td><code>s.loc[idx[:, 'a':'b', :], :]</code></td><td>range / list on a MIDDLE or LAST level. <code>:</code> = everything, <code>'a':'b'</code> = range INCLUDING both ends, <code>['x','y']</code> = list</td></tr><tr><td>xs</td><td><code>s.xs('2010-12', level='Month', drop_level=False)</code></td><td>one value of ANY level by name</td></tr></table></div>
+<p><strong>Variants:</strong></p>
+<ul><li>Several countries → <code>s.loc[['France','Germany']]</code> or <code>s.loc[idx[['France','Germany'], :, :], :]</code></li><li>One product, all countries → <code>s.xs('22633', level='StockCode')</code> or <code>s.loc[idx[:, '22633', :], :]</code></li><li>Only one column → put it as the second part: <code>s.loc[idx[:, :, '2010-12'], 'TotalRevenue']</code></li><li>Two levels at once with xs → <code>s.xs(('France','2010-12'), level=['Country','Month'])</code></li><li>Condition on values (not labels) → <code>s[s['TotalRevenue'] &gt; 100]</code></li></ul></div>
+<pre><code>summary = summary.sort_index()       <span class="cm"># ALWAYS sort before slicing</span>
+<span class="cm"># B1 - partial indexing: only first level given -&gt; Country level is DROPPED from the result (it would be the same value everywhere)</span>
+summary.loc[<span class="st">&#x27;Germany&#x27;</span>].head()</code></pre>
+<pre><code><span class="cm"># B2 - tuple for first two levels -&gt; returns every month for that country+product</span>
+summary.loc[(<span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;85123A&#x27;</span>)]</code></pre>
+<pre><code><span class="cm"># B3 - IndexSlice: &#x27;:&#x27; all countries, &#x27;21730&#x27;:&#x27;22752&#x27; product range (inclusive, alphabetical), &#x27;:&#x27; all months ; final &#x27;:&#x27; = all columns</span>
+summary.loc[idx[:, <span class="st">&#x27;21730&#x27;</span>:<span class="st">&#x27;22752&#x27;</span>, :], :].head(<span class="nu">10</span>)</code></pre>
+<pre><code><span class="cm"># B4 - xs = &quot;cross-section&quot;: pick one value of a level by name</span>
+<span class="kw">print</span>(summary.xs(<span class="st">&#x27;2010-12&#x27;</span>, level=<span class="st">&#x27;Month&#x27;</span>, drop_level=<span class="kw">False</span>).head())   <span class="cm"># keeps the Month level in the result</span>
+<span class="kw">print</span>(summary.xs(<span class="st">&#x27;2010-12&#x27;</span>, level=<span class="st">&#x27;Month&#x27;</span>).head())                     <span class="cm"># default drop_level=True -&gt; Month removed</span></code></pre>
+<pre><code><span class="cm"># B4 - same idea on a middle level, no reset_index needed</span>
+summary.xs(<span class="st">&#x27;22633&#x27;</span>, level=<span class="st">&#x27;StockCode&#x27;</span>).head()</code></pre>
+<div class="md"><h2 id="task-c-sorting-index-management">Task C — Sorting &amp; index management</h2>
+<p><strong>Situation C1/C2:</strong> label slicing on a MultiIndex needs a sorted (lexsorted) index → shuffled index gives <code>UnsortedIndexError</code>. Fix with <code>sort_index()</code>.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>.sample(frac=1, random_state=1)</code></td><td>fraction of rows (1 = all), seed</td><td>rows in random order</td></tr><tr><td><code>try: ... except Exception as e:</code></td><td>—</td><td>catches the error so the notebook keeps running; print it</td></tr><tr><td><code>.sort_index(level=, ascending=)</code></td><td>optional level / direction</td><td>sorted rows</td></tr><tr><td><code>.index.is_monotonic_increasing</code></td><td>—</td><td>True if sorted</td></tr><tr><td><code>.reset_index()</code></td><td>(optional <code>level='Month'</code> to remove only one)</td><td>index levels become normal columns</td></tr><tr><td><code>a.merge(b, on='key', how='left')</code></td><td>other DataFrame, key column, join type (<code>inner</code>/<code>left</code>/<code>right</code>/<code>outer</code>)</td><td>joined table</td></tr></table></div>
+<p><strong>Variants:</strong> key has different names → <code>merge(b, left_on='Country', right_on='Nation')</code> ; sort descending → <code>sort_index(ascending=False)</code> ; sort by values → <code>sort_values('TotalRevenue')</code> ; dictionary instead of table → <code>flat['Region'] = flat['Country'].map(my_dict)</code>.</p></div>
+<pre><code><span class="cm"># C1 - shuffle then try to slice -&gt; error, caught and printed</span>
+shuffled = summary.sample(frac=<span class="nu">1</span>, random_state=<span class="nu">1</span>)
+<span class="kw">try</span>:
+    shuffled.loc[idx[:, <span class="st">&#x27;21730&#x27;</span>:<span class="st">&#x27;22752&#x27;</span>, :], :]
+<span class="kw">except</span> Exception <span class="kw">as</span> e:
+    <span class="kw">print</span>(type(e).__name__, <span class="st">&#x27;:&#x27;</span>, e)
+<span class="cm"># Why: label slicing on a MultiIndex uses binary search, which only works when the</span>
+<span class="cm"># index is lexsorted; an unsorted index has no defined &quot;start&quot; and &quot;end&quot; position.</span></code></pre>
+<pre><code><span class="cm"># C2 - fix</span>
+fixed = shuffled.sort_index()
+<span class="kw">print</span>(fixed.index.is_monotonic_increasing)                 <span class="cm"># True = sorted</span>
+fixed.loc[idx[:, <span class="st">&#x27;21730&#x27;</span>:<span class="st">&#x27;22752&#x27;</span>, :], :].head()            <span class="cm"># now works</span></code></pre>
+<pre><code><span class="cm"># C3 - flatten + merge with a small lookup table</span>
+flat = fixed.reset_index()                                 <span class="cm"># Country/StockCode/Month become normal columns</span>
+region_map = pd.DataFrame({
+<span class="edit">    <span class="st">&#x27;Country&#x27;</span>: [<span class="st">&#x27;United Kingdom&#x27;</span>, <span class="st">&#x27;EIRE&#x27;</span>, <span class="st">&#x27;France&#x27;</span>, <span class="st">&#x27;Germany&#x27;</span>, <span class="st">&#x27;Netherlands&#x27;</span>, <span class="st">&#x27;Spain&#x27;</span>],      <span class="cm"># &lt;-- EDIT</span></span>
+    <span class="st">&#x27;Region&#x27;</span>:  [<span class="st">&#x27;UK &amp; Ireland&#x27;</span>, <span class="st">&#x27;UK &amp; Ireland&#x27;</span>, <span class="st">&#x27;Continental Europe&#x27;</span>, <span class="st">&#x27;Continental Europe&#x27;</span>,
+                <span class="st">&#x27;Continental Europe&#x27;</span>, <span class="st">&#x27;Continental Europe&#x27;</span>]})
+merged = flat.merge(region_map, on=<span class="st">&#x27;Country&#x27;</span>, how=<span class="st">&#x27;left&#x27;</span>)  <span class="cm"># left = keep every summary row; unknown countries get NaN Region</span>
+merged.head()</code></pre>
+<pre><code><span class="cm"># C4 - back to MultiIndex; Region stays a normal column</span>
+c4 = merged.set_index([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])
+<span class="cm"># Region is kept as a column, not an index level: it is fully determined by Country,</span>
+<span class="cm"># so adding it to the index adds no new uniqueness and only makes selection harder.</span>
+c4.head()</code></pre>
+<div class="md"><h2 id="task-d-reshaping-long-wide">Task D — Reshaping (long ↔ wide)</h2>
+<p><strong>Long</strong> = one row per (Country, Product, Month). <strong>Wide</strong> = one column per product/month.</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>series.unstack('Level')</code></td><td>level name to move to COLUMNS</td><td>wide table</td></tr><tr><td><code>.stack()</code></td><td>—</td><td>last column level moves back into rows (long)</td></tr><tr><td><code>.dropna()</code></td><td>—</td><td>removes NaN rows (stack in new pandas keeps them)</td></tr><tr><td><code>.reorder_levels([...])</code></td><td>new level order</td><td>same data, levels reordered</td></tr><tr><td><code>a.equals(b)</code></td><td>other object</td><td>True if identical</td></tr><tr><td><code>df.pivot_table(index=, columns=, values=, aggfunc=, margins=, fill_value=)</code></td><td>rows, columns, value column, 'sum'/'mean'/'count', totals?, value for empty cells</td><td>wide summary straight from raw data</td></tr><tr><td><code>df.melt(id_vars=, var_name=, value_name=)</code></td><td>columns to keep, name for old column headers, name for values</td><td>long table (reverse of pivot)</td></tr></table></div>
+<p><strong>Variants:</strong> quantity instead of revenue → <code>summary['TotalQty'].unstack(...)</code> ; months as columns → <code>.unstack('Month')</code> ; average → <code>aggfunc='mean'</code> ; fill empty cells with 0 → <code>fill_value=0</code> or <code>.unstack(fill_value=0)</code> ; several values → <code>values=['Revenue','Quantity']</code>.</p></div>
+<pre><code><span class="cm"># D1 - StockCode level moves to columns; rows stay (Country, Month)</span>
+wide = summary[<span class="st">&#x27;TotalRevenue&#x27;</span>].unstack(<span class="st">&#x27;StockCode&#x27;</span>)
+wide.head()</code></pre>
+<pre><code><span class="cm"># D2 - stack back (StockCode returns as LAST level), drop NaN, put levels in the original order, compare</span>
+long_back = (wide.stack().dropna()
+                 .reorder_levels([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])
+                 .sort_index())
+<span class="kw">print</span>(long_back.equals(summary[<span class="st">&#x27;TotalRevenue&#x27;</span>].sort_index()))   <span class="cm"># True = same as where we started</span></code></pre>
+<pre><code><span class="cm"># D3 - pivot_table straight from raw rows</span>
+pt = df_clean.pivot_table(index=<span class="st">&#x27;Country&#x27;</span>, columns=<span class="st">&#x27;Month&#x27;</span>, values=<span class="st">&#x27;Revenue&#x27;</span>,
+                          aggfunc=<span class="st">&#x27;sum&#x27;</span>, margins=<span class="kw">True</span>)
+<span class="cm"># margins=True adds an &#x27;All&#x27; row (total per month over all countries)</span>
+<span class="cm"># and an &#x27;All&#x27; column (total per country over all months); bottom-right = grand total.</span>
+pt</code></pre>
+<pre><code><span class="cm"># D4 - melt back to long: Country kept, the month headers become a &#x27;Month&#x27; column, cells become &#x27;Revenue&#x27;</span>
+melted = pt.reset_index().melt(id_vars=<span class="st">&#x27;Country&#x27;</span>, var_name=<span class="st">&#x27;Month&#x27;</span>, value_name=<span class="st">&#x27;Revenue&#x27;</span>)
+melted.head()
+<span class="cm"># Difference vs D2: melt keeps the &#x27;All&#x27; totals and NaN for no-sale cells, and has no StockCode level.</span></code></pre>
+<div class="md"><h2 id="task-e-multiindex-on-columns">Task E — MultiIndex on COLUMNS</h2>
+<p><strong>Situation:</strong> dictionary aggregation with several functions per column → column headers become 2 levels (<code>('Revenue','sum')</code>).</p>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>.agg({'col': ['sum','mean'], 'col2': ['max']})</code></td><td>dict column → list of functions</td><td>2-level columns</td></tr><tr><td><code>df[('Revenue','mean')]</code></td><td>tuple = (top, bottom) header</td><td>that one column</td></tr><tr><td><code>df.xs('mean', axis=1, level=1)</code></td><td>value, axis=1 means COLUMNS, which level (0=top,1=second)</td><td>all columns with that label</td></tr><tr><td><code>[f'{a}_{b}' for a, b in df.columns]</code></td><td>—</td><td>list of flat names like 'Revenue_sum'</td></tr><tr><td><code>.unstack('Country')</code></td><td>row level</td><td>moves it onto columns (now 3 column levels)</td></tr></table></div>
+<p><strong>Variants:</strong> all sums → <code>e1.xs('sum', axis=1, level=1)</code> ; only Revenue block → <code>e1['Revenue']</code> ; flatten with 3 levels → <code>['_'.join(map(str, c)) for c in df.columns]</code> ; France means → <code>e4.xs(('mean','France'), axis=1, level=[1,2])</code>.</p></div>
+<pre><code><span class="cm"># E1</span>
+e1 = df_clean.groupby([<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>]).agg({<span class="st">&#x27;Revenue&#x27;</span>: [<span class="st">&#x27;sum&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>, <span class="st">&#x27;count&#x27;</span>],
+                                                 <span class="st">&#x27;Quantity&#x27;</span>: [<span class="st">&#x27;sum&#x27;</span>, <span class="st">&#x27;max&#x27;</span>]})
+<span class="kw">print</span>(e1.columns)          <span class="cm"># MultiIndex of (column, function) pairs</span>
+e1.head()</code></pre>
+<pre><code><span class="cm"># E2 - two ways to get (&#x27;Revenue&#x27;,&#x27;mean&#x27;)</span>
+<span class="kw">print</span>(e1[(<span class="st">&#x27;Revenue&#x27;</span>, <span class="st">&#x27;mean&#x27;</span>)].head())          <span class="cm"># tuple indexing -&gt; a Series</span>
+<span class="kw">print</span>(e1.xs(<span class="st">&#x27;mean&#x27;</span>, axis=<span class="nu">1</span>, level=<span class="nu">1</span>).head())   <span class="cm"># every column whose 2nd header is &#x27;mean&#x27; -&gt; a DataFrame</span></code></pre>
+<pre><code><span class="cm"># E3 - flatten column names (needed before to_csv / plotting libraries)</span>
+e3 = e1.copy()
+e3.columns = [f<span class="st">&#x27;{a}_{b}&#x27;</span> <span class="kw">for</span> a, b <span class="kw">in</span> e3.columns]   <span class="cm"># (&#x27;Revenue&#x27;,&#x27;sum&#x27;) -&gt; &#x27;Revenue_sum&#x27;</span>
+e3.head()</code></pre>
+<pre><code><span class="cm"># E4 - unstack Country -&gt; columns now (Variable, Function, Country) = 3 levels; pick sum + Germany</span>
+e4 = e1.unstack(<span class="st">&#x27;Country&#x27;</span>)
+<span class="kw">print</span>(e4.columns.nlevels)                              <span class="cm"># 3</span>
+e4.xs((<span class="st">&#x27;sum&#x27;</span>, <span class="st">&#x27;Germany&#x27;</span>), axis=<span class="nu">1</span>, level=[<span class="nu">1</span>, <span class="nu">2</span>])       <span class="cm"># level 1 = function, level 2 = country</span></code></pre>
+<div class="md"><h2 id="task-f-level-wise-analysis">Task F — Level-wise analysis</h2>
+<div class="tbl"><table><tr><th>Function</th><th>Takes</th><th>Gives back</th></tr><tr><td><code>.groupby(level='Country').sum()</code></td><td>index level name(s) instead of columns</td><td>totals per level value</td></tr><tr><td><code>.groupby(...)['col'].transform('sum')</code></td><td>function name</td><td>SAME number of rows as input; each row gets its group's total</td></tr><tr><td><code>.idxmax()</code></td><td>—</td><td>the INDEX LABEL (full tuple) of the biggest value (per group if grouped)</td></tr></table></div>
+<p><strong>Why transform not agg?</strong> agg shrinks to one row per group; transform repeats the group value on every row so you can divide row ÷ group total.</p>
+<p><strong>Variants:</strong> share of the country's TOTAL (all months) → <code>groupby(level='Country')</code> ; share of product across countries → <code>groupby(level=['StockCode','Month'])</code> ; lowest → <code>idxmin()</code> ; top 3 per group → <code>dec.sort_values('RevenueShare', ascending=False).groupby(level='Country').head(3)</code> ; rank → <code>groupby(level='Country')['TotalRevenue'].rank(ascending=False)</code>.</p></div>
+<pre><code><span class="cm"># F1 - collapse product and month, keep country</span>
+summary.groupby(level=<span class="st">&#x27;Country&#x27;</span>).sum()</code></pre>
+<pre><code><span class="cm"># F2 - keep country and month</span>
+summary.groupby(level=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>]).sum().head()</code></pre>
+<pre><code><span class="cm"># F3 - share of country&#x27;s monthly revenue</span>
+f3 = summary.copy()
+f3[<span class="st">&#x27;CountryMonthTotal&#x27;</span>] = f3.groupby(level=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>])[<span class="st">&#x27;TotalRevenue&#x27;</span>].transform(<span class="st">&#x27;sum&#x27;</span>)
+f3[<span class="st">&#x27;RevenueShare&#x27;</span>] = f3[<span class="st">&#x27;TotalRevenue&#x27;</span>] / f3[<span class="st">&#x27;CountryMonthTotal&#x27;</span>] * <span class="nu">100</span>     <span class="cm"># percentage</span>
+f3.head()</code></pre>
+<pre><code><span class="cm"># F4 - top product per country in Dec 2010</span>
+<span class="edit">dec = f3.xs(<span class="st">&#x27;2010-12&#x27;</span>, level=<span class="st">&#x27;Month&#x27;</span>, drop_level=<span class="kw">False</span>)       <span class="cm"># &lt;-- EDIT month</span></span>
+best = dec.groupby(level=<span class="st">&#x27;Country&#x27;</span>)[<span class="st">&#x27;RevenueShare&#x27;</span>].idxmax()  <span class="cm"># one full index tuple per country</span>
+dec.loc[best.tolist(), [<span class="st">&#x27;TotalRevenue&#x27;</span>, <span class="st">&#x27;RevenueShare&#x27;</span>]]      <span class="cm"># pull those rows</span></code></pre>
+<div class="md"><h2 id="task-g-final-deliverables-combining-everything">Task G — Final deliverables (combining everything)</h2>
+<p><strong>Variants:</strong> other months → change the list in <code>isin([...])</code> and in <code>rename</code> ; top 3 → <code>nlargest(3)</code> ; top countries by quantity → use <code>'TotalQty'</code>.</p></div>
+<pre><code><span class="cm"># G1 - tidy long table = reset_index + choose column order</span>
+tidy = f3.reset_index()[[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>, <span class="st">&#x27;StockCode&#x27;</span>, <span class="st">&#x27;TotalRevenue&#x27;</span>, <span class="st">&#x27;RevenueShare&#x27;</span>]]
+tidy.head()</code></pre>
+<pre><code><span class="cm"># G2 - wide table: Country on top, Dec_2010/Jan_2011 underneath, top-5 products</span>
+two = df_clean[df_clean[<span class="st">&#x27;Month&#x27;</span>].isin([<span class="st">&#x27;2010-12&#x27;</span>, <span class="st">&#x27;2011-01&#x27;</span>])]                 <span class="cm"># only the 2 months</span>
+top5 = two.groupby(<span class="st">&#x27;StockCode&#x27;</span>)[<span class="st">&#x27;Revenue&#x27;</span>].sum().nlargest(<span class="nu">5</span>).index            <span class="cm"># 5 best products</span>
+g2 = two[two[<span class="st">&#x27;StockCode&#x27;</span>].isin(top5)].pivot_table(index=<span class="st">&#x27;StockCode&#x27;</span>,
+                                                  columns=[<span class="st">&#x27;Country&#x27;</span>, <span class="st">&#x27;Month&#x27;</span>],   <span class="cm"># 2 column levels</span>
+                                                  values=<span class="st">&#x27;Revenue&#x27;</span>, aggfunc=<span class="st">&#x27;sum&#x27;</span>, fill_value=<span class="nu">0</span>)
+g2 = g2.rename(columns={<span class="st">&#x27;2010-12&#x27;</span>: <span class="st">&#x27;Dec_2010&#x27;</span>, <span class="st">&#x27;2011-01&#x27;</span>: <span class="st">&#x27;Jan_2011&#x27;</span>}, level=<span class="st">&#x27;Month&#x27;</span>)   <span class="cm"># rename only inside Month level</span>
+g2</code></pre>
+<pre><code><span class="cm"># G3 - one IndexSlice call: Dec + Jan rows for top-2 countries</span>
+top2 = summary.groupby(level=<span class="st">&#x27;Country&#x27;</span>)[<span class="st">&#x27;TotalRevenue&#x27;</span>].sum().nlargest(<span class="nu">2</span>).index.tolist()   <span class="cm"># list of 2 names</span>
+summary.loc[idx[top2, :, [<span class="st">&#x27;2010-12&#x27;</span>, <span class="st">&#x27;2011-01&#x27;</span>]], :]     <span class="cm"># list on level 1, all products, list on level 3</span></code></pre></main></body></html>

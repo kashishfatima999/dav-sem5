@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 03 — Data Preparation · DAV Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1622;
+    --bg-2:#0e1c2b;
+    --surface:#122536;
+    --surface-2:#173049;
+    --line:#24435f;
+    --text:#e9eef2;
+    --text-dim:#8fa4b5;
+    --teal:#4fb8ae;
+    --teal-dim:#2c5c58;
+    --bronze:#b3814b;
+    --silver:#b9c3cb;
+    --gold:#d9a441;
+    --danger:#e0685a;
+    --success:#5cc28f;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #163049 0%, var(--bg) 55%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 90px;}
+  h1,h2,h3,h4{font-family:'Source Serif 4',Georgia,serif;font-weight:700;margin:0;}
+
+  /* Masthead */
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--bg);background:linear-gradient(90deg,var(--bronze),var(--silver) 50%,var(--gold));
+    padding:3px 8px;border-radius:3px;font-weight:600;white-space:nowrap;
+  }
+  .brand h1{font-size:28px;line-height:1.2;}
+  .tagline{color:var(--text-dim);font-size:15px;margin-top:4px;max-width:640px;}
+  .divider{height:1px;background:linear-gradient(90deg,var(--bronze),var(--silver),var(--gold));margin:28px 0;opacity:.55;}
+  .crumbs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px;letter-spacing:.02em;}
+  .crumbs a{color:var(--teal);text-decoration:none;}
+  .crumbs a:hover{text-decoration:underline;}
+
+  /* Table of contents */
+  .toc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:16px 20px;margin-bottom:8px;}
+  .toc h4{font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-weight:500;letter-spacing:.04em;margin-bottom:10px;}
+  .toc ol{margin:0;padding-left:20px;color:var(--text-dim);font-size:14.5px;}
+  .toc li{margin:5px 0;}
+  .toc a{color:var(--text);text-decoration:none;}
+  .toc a:hover{color:var(--teal);}
+
+  /* Section shells */
+  section.block{margin-top:44px;scroll-margin-top:18px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--bg);
+    background:var(--teal);padding:3px 8px;border-radius:3px;font-weight:600;
+  }
+  .sec-head h2{font-size:23px;}
+  .sec-head .sub{color:var(--text-dim);font-size:13.5px;width:100%;margin-top:2px;}
+  .block h3{font-size:19px;margin:30px 0 10px;color:var(--text);}
+  .block h4{font-size:15.5px;margin:20px 0 8px;color:var(--teal);}
+  .block p{font-size:15px;color:#cfdae3;margin:10px 0;}
+  .block ul,.block ol{font-size:15px;color:#cfdae3;padding-left:22px;margin:10px 0;}
+  .block li{margin:6px 0;}
+  .block strong{color:var(--text);}
+  .block em{color:var(--silver);font-style:italic;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:3px;color:#a8e0d8;}
+
+  /* Callouts */
+  .callout{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--surface);
+    border-radius:var(--radius);padding:14px 18px;margin:18px 0;font-size:14.5px;color:#cfdae3;}
+  .callout .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;
+    color:var(--teal);margin-bottom:6px;font-weight:600;}
+  .callout p{margin:6px 0;font-size:14.5px;}
+  .callout.exam{border-left-color:var(--gold);}
+  .callout.exam .lbl{color:var(--gold);}
+  .callout.trap{border-left-color:var(--danger);}
+  .callout.trap .lbl{color:var(--danger);}
+  .callout.key{border-left-color:var(--success);}
+  .callout.key .lbl{color:var(--success);}
+
+  /* Concept cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;border-top:3px solid var(--teal);}
+  .card.bronze{border-top-color:var(--bronze);}
+  .card.silver{border-top-color:var(--silver);}
+  .card.gold{border-top-color:var(--gold);}
+  .card h4{margin:0 0 6px;font-size:16px;color:var(--text);font-family:'Source Serif 4',Georgia,serif;}
+  .card p{margin:0;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:.05em;display:block;margin-bottom:8px;}
+
+  /* Tables */
+  .tbl-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px;min-width:460px;}
+  table.breakdown th,table.breakdown td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  table.breakdown thead th{color:var(--text-dim);font-weight:600;font-size:12px;background:var(--bg-2);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;text-transform:uppercase;}
+  table.breakdown tbody tr:last-child td{border-bottom:none;}
+  table.breakdown tbody tr:nth-child(even){background:rgba(23,48,73,0.35);}
+  table.breakdown td strong{color:var(--text);}
+
+  /* Diagrams */
+  pre.diagram{
+    background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--silver);
+    border-radius:var(--radius);padding:16px 18px;overflow-x:auto;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;color:#b7cbd8;margin:18px 0;
+  }
+  .svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:18px 0;overflow-x:auto;}
+  .svg-wrap svg{display:block;width:100%;height:auto;min-width:430px;}
+  .fig-cap{font-size:12.5px;color:var(--text-dim);margin-top:8px;font-style:italic;}
+
+  /* Code blocks */
+  .code-block{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);}
+  .code-block .code-head{
+    background:var(--surface-2);padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--text-dim);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .code-block .code-head .lang{color:var(--gold);font-weight:600;}
+  .code-block pre{margin:0;padding:15px 18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;
+    font-size:12.8px;line-height:1.62;color:#d6e3ec;}
+  .code-block pre .c{color:#6f8a9c;font-style:italic;}
+  .code-block pre .k{color:#d9a441;}
+  .code-block pre .s{color:#7fd3a4;}
+  .code-block pre .f{color:#6fc9de;}
+  .code-block pre .n{color:#e0968a;}
+  .code-note{font-size:13.5px;color:var(--text-dim);margin:-8px 0 18px;padding-left:12px;border-left:2px solid var(--line);}
+
+  /* Line-by-line breakdown */
+  ol.linebreak{list-style:none;padding-left:0;}
+  ol.linebreak li{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;margin:8px 0;font-size:14px;color:#cfdae3;
+  }
+  ol.linebreak li code{background:var(--bg);}
+
+  /* Flashcards */
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0;}
+  .fcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;min-height:126px;display:flex;flex-direction:column;justify-content:center;
+    transition:border-color .12s ease, transform .12s ease, background .12s ease;position:relative;
+  }
+  .fcard:hover{border-color:var(--teal-dim);transform:translateY(-2px);}
+  .fcard .fq{font-size:15px;font-weight:600;line-height:1.45;padding-right:36px;}
+  .fcard .fa{font-size:14px;color:#bfeee4;line-height:1.5;}
+  .fcard .fa .term{color:var(--success);font-family:'IBM Plex Mono',monospace;font-size:12px;display:block;margin-bottom:6px;letter-spacing:.03em;}
+  .fcard .flip-hint{position:absolute;top:10px;right:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);opacity:.65;}
+  .fcard.flipped{background:var(--surface-2);border-color:var(--teal-dim);}
+  .flash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+
+  /* Quiz */
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px;}
+  .q-text{font-size:16px;line-height:1.5;margin-bottom:16px;font-weight:600;}
+  .q-text .qn{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:13px;margin-right:8px;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option{
+    display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:var(--radius);cursor:pointer;background:var(--bg-2);font-size:14.5px;color:#cfdae3;
+    transition:border-color .1s ease, background .1s ease;
+  }
+  .option:hover{border-color:var(--teal-dim);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);width:22px;height:22px;flex:0 0 22px;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .option.correct{border-color:var(--success);background:rgba(92,194,143,0.10);}
+  .option.correct .letter{border-color:var(--success);color:var(--success);}
+  .option.incorrect{border-color:var(--danger);background:rgba(224,104,90,0.10);}
+  .option.incorrect .letter{border-color:var(--danger);color:var(--danger);}
+  .option.disabled{cursor:default;}
+  .feedback{margin-top:16px;padding:13px 16px;border-radius:var(--radius);font-size:14px;line-height:1.55;}
+  .feedback.correct{background:rgba(92,194,143,0.10);border:1px solid rgba(92,194,143,0.4);}
+  .feedback.incorrect{background:rgba(224,104,90,0.10);border:1px solid rgba(224,104,90,0.4);}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .q-counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .progress-track{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:120px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold));width:0%;transition:width .25s ease;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:99px;
+    border:1px solid var(--line);color:var(--text-dim);letter-spacing:.02em;display:inline-block;
+  }
+  .badge.t{border-color:var(--teal-dim);color:var(--teal);}
+  .badge.g{border-color:var(--bronze);color:#e0be8b;}
+  .badge.d{border-color:rgba(224,104,90,.5);color:var(--danger);}
+
+  /* Collapsible answer keys */
+  .qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;}
+  .qa > .qa-q{
+    padding:15px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;
+    font-size:15px;font-weight:600;line-height:1.5;background:var(--surface);
+    transition:background .12s ease;
+  }
+  .qa > .qa-q:hover{background:var(--surface-2);}
+  .qa > .qa-q .chev{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:13px;flex:0 0 auto;transition:transform .15s ease;margin-top:2px;}
+  .qa.open > .qa-q .chev{transform:rotate(90deg);}
+  .qa > .qa-q .marks{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:400;flex:0 0 auto;
+  }
+  .qa-a{display:none;padding:2px 18px 18px;border-top:1px solid var(--line);background:var(--bg-2);}
+  .qa.open .qa-a{display:block;}
+  .qa-a .model{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--success);
+    margin:14px 0 8px;font-weight:600;
+  }
+  .qa-a p,.qa-a li{font-size:14.5px;color:#cfdae3;}
+  .qa-a h4{font-size:15px;margin:16px 0 6px;color:var(--teal);}
+
+  /* Buttons */
+  button.primary{
+    background:linear-gradient(90deg,var(--bronze),var(--gold));color:#161008;border:none;
+    font-weight:700;font-size:14px;padding:10px 18px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    font-size:13px;padding:8px 15px;border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  }
+  button.ghost:hover{color:var(--text);border-color:var(--teal-dim);}
+
+  /* Score box */
+  .score-block{display:flex;align-items:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+  .score-circle{
+    width:104px;height:104px;border-radius:50%;flex:0 0 104px;
+    background:conic-gradient(var(--gold) calc(var(--pct,0)*1%), var(--surface-2) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-circle .inner{width:82px;height:82px;border-radius:50%;background:var(--bg);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;}
+  .score-circle .pct{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .score-circle .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.03em;}
+  .score-meta p{margin:2px 0;color:var(--text-dim);font-size:14px;}
+  .score-meta strong{color:var(--text);}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--text-dim);font-size:12.5px;text-align:center;line-height:1.7;}
+  footer a{color:var(--teal);text-decoration:none;}
+
+  .totop{position:fixed;right:18px;bottom:18px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s ease;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);border-radius:var(--radius);
+    padding:8px 13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .totop.show{opacity:1;pointer-events:auto;}
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 80px;}
+    .brand h1{font-size:23px;}
+    .sec-head h2{font-size:20px;}
+    .code-block pre{font-size:12px;}
+  }
+  @media print{
+    body{background:#fff;color:#000;}
+    .qa-a{display:block !important;}
+    .totop{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="DAV_00_Index.html">DAV Study Hub</a> &nbsp;/&nbsp; Module 03 &nbsp;/&nbsp; Week 2</div>
+
+<div class="brand"><span class="mark">MODULE 03</span><h1>Data Preparation</h1></div>
+<p class="tagline">Cleaning versus preprocessing, tidy data, the four-step procedure and best practices &mdash; then the three hand-worked numerical techniques the Mid&nbsp;1 paper is built from: <strong>regression imputation, IQR outlier detection, and min&ndash;max scaling</strong>.</p>
+
+<div class="divider"></div>
+
+<div class="toc">
+  <h4>IN THIS MODULE</h4>
+  <ol>
+    <li><a href="#s1">Core conceptual notes</a> &mdash; cleaning vs preprocessing, tidy data, 4-step procedure, best practices</li>
+    <li><a href="#s2">Coding templates</a> &mdash; missing values, IQR, scaling, encoding, featurization in Spark</li>
+    <li><a href="#s3">Active-recall flashcards</a> &mdash; 22 cards incl. every formula</li>
+    <li><a href="#s4">Interactive quiz</a> &mdash; 16 MCQs incl. numerical prediction</li>
+    <li><a href="#s5">Past-paper practice</a> &mdash; the full Mid&nbsp;1 Fall 2024 Q1, worked line by line</li>
+  </ol>
+</div>
+
+<div class="callout exam">
+  <span class="lbl">THIS IS THE HIGHEST-YIELD MODULE IN THE COURSE</span>
+  <p><strong>Mid&nbsp;1 Fall&nbsp;2024 Q1 was worth 20 of 40 marks</strong> and consisted of exactly three sub-parts on one messy table: linear-regression imputation (10), IQR outlier detection (5), and min&ndash;max scaling (5). The rubric said <em>&ldquo;show all the working to get full marks&rdquo;</em>. Section&nbsp;5 reproduces that entire question with the complete worked solution. Learn the three procedures until you can execute them without notes.</p>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section class="block" id="s1">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 1</span>
+    <h2>Core Conceptual Notes</h2>
+    <span class="sub">Sources: Lecture 03 deck &ldquo;Data Preparation &amp; EDA&rdquo;, Veridical Data Science Ch.&nbsp;4.</span>
+  </div>
+
+  <h3>3.1 Data cleaning versus data preprocessing</h3>
+  <p>These are <strong>two different activities</strong> and the distinction is examinable. The deck defines each with a definition, a goal, and a shared pair of warnings.</p>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th></th><th>Data Cleaning</th><th>Data Preprocessing</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Definition</strong></td>
+        <td>Modifying <em>raw</em> data to be unambiguous, well-formatted and readable by computers, <strong>without altering the original files</strong>.</td>
+        <td>Modifying <em>clean</em> data to meet a specific <strong>algorithmic requirement</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Goal</strong></td>
+        <td>Correcting errors, standardising column names, fixing variable types, eliminating ambiguities.</td>
+        <td>Preparing data objects specifically tailored for model execution and statistical analysis.</td>
+      </tr>
+      <tr>
+        <td><strong>Typical operations</strong></td>
+        <td>Fix inconsistent date formats; repair messy column names; coerce a numeric column stored as text; mark <code>-999</code> as missing; drop impossible values.</td>
+        <td>Scale normalisation; numeric encodings (one-hot); Gaussian transformation; featurization.</td>
+      </tr>
+      <tr>
+        <td><strong>Driven by</strong></td>
+        <td>The data&rsquo;s own defects and the domain.</td>
+        <td>The requirements of the algorithm you intend to run.</td>
+      </tr>
+      <tr>
+        <td><strong>Shared warning 1</strong></td>
+        <td colspan="2">There are <strong>many different possible valid outputs</strong> &mdash; many clean versions of a dataset, many preprocessed versions.</td>
+      </tr>
+      <tr>
+        <td><strong>Shared warning 2</strong></td>
+        <td colspan="2"><strong>Document the judgment calls</strong> you made, and <strong>investigate whether your downstream results are stable</strong> across them (the &ldquo;S&rdquo; of PCS).</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout key">
+    <span class="lbl">THE ONE-LINE DISTINCTION TO WRITE</span>
+    <p>Cleaning makes data <strong>correct</strong>; preprocessing makes data <strong>suitable for a specific algorithm</strong>. Converting &ldquo;Jan&nbsp;1,&nbsp;2023&rdquo; and &ldquo;2023-01-01&rdquo; to one format is <em>cleaning</em>. Scaling weight to [0,&nbsp;1] because your algorithm is distance-based is <em>preprocessing</em>.</p>
+  </div>
+
+  <h3>3.2 Why data cleaning matters</h3>
+  <div class="cards">
+    <div class="card bronze"><span class="tag">REASON 1</span><h4>Time-intensive bedrock</h4><p>Data preparation consumes a significant slice of the total time spent on any data science project lifecycle.</p></div>
+    <div class="card bronze"><span class="tag">REASON 2</span><h4>Requires human judgment</h4><p>It <strong>cannot be fully automated</strong>. It requires human critical thinking, domain expertise and contextual decision-making.</p></div>
+    <div class="card bronze"><span class="tag">REASON 3</span><h4>Deep domain learning</h4><p>Hands-on cleaning builds intimate knowledge of the data&rsquo;s limits, quirks and collection flaws &mdash; knowledge that is essential for valid downstream results.</p></div>
+  </div>
+
+  <h3>3.3 The four-step cleaning procedure</h3>
+  <pre class="diagram">
+  ┌──────────────────────┐   Learn collection details, survey parameters
+  │ 1. DOMAIN RESEARCH   │   and domain constraints.
+  └──────────┬───────────┘   • What does each variable measure?
+             │               • How was the data collected?
+             │               • What are the observational units?
+             │               • Is the data relevant to my project?
+             │               • What questions do I have, what assumptions
+             ▼                 am I making?
+  ┌──────────────────────┐   Import safely WITHOUT modifying the raw
+  │ 2. LOAD DATA         │   source files directly.
+  └──────────┬───────────┘   • How is the data stored?
+             │               • Multiple tables → is there a key variable
+             │                 that connects them?
+             │               • Multiple entities (e.g. deeply nested JSON)?
+             │               • Which parts are relevant to the question?
+             ▼
+  ┌──────────────────────┐   Identify messy traits, formulate precise
+  │ 3. EXAMINE & PLAN    │   ACTION ITEMS.
+  └──────────┬───────────┘   • Invalid or inconsistent values
+             │               • Improperly formatted missing values
+             │               • Nonstandard data format ("tidy" vs "long")
+             │               • Messy column names
+             │               • Improper variable types
+             │               • Incomplete data
+             │               • Remaining data-specific questions/assumptions
+             ▼
+  ┌──────────────────────┐   Apply changes in ENCAPSULATED, REUSABLE
+  │ 4. EXECUTE CLEAN     │   functions — not ad-hoc edits.
+  └──────────────────────┘
+             │
+             └──►  loop back to step 3 whenever EDA or modelling
+                   uncovers a new defect (the DSLC is iterative)
+  </pre>
+
+  <h3>3.4 Tidy data</h3>
+  <div class="callout key">
+    <span class="lbl">DEFINITION &mdash; ASKED VERBATIM IN QUIZ 1-A Q5</span>
+    <p>Data is <strong>tidy</strong> when <strong>every variable is a column and every observation is a row</strong> (and each type of observational unit forms a table).</p>
+    <p>It is <em>not</em> about replacing missing values with zeros, normalising to a standard scale, or containing only numeric variables &mdash; those were the three distractors.</p>
+  </div>
+
+  <p>The counterpart is <strong>long</strong> format, where one column holds variable <em>names</em> and another holds values. Neither is universally right; the deck lists &ldquo;nonstandard data format (&lsquo;tidy&rsquo; vs &lsquo;long&rsquo;)&rdquo; as a messy trait to identify and act on.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 210" role="img" aria-label="Side-by-side comparison of wide untidy data and tidy data layout">
+      <style>
+        .hd{fill:#173049;stroke:#24435f}
+        .cl{fill:#122536;stroke:#24435f}
+        .tx{fill:#cfdae3;font-family:'IBM Plex Mono',monospace;font-size:10px}
+        .th{fill:#d9a441;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600}
+        .cap{fill:#e9eef2;font-family:'Source Serif 4',Georgia,serif;font-size:13px;font-weight:700}
+        .note{fill:#8fa4b5;font-family:'Inter',sans-serif;font-size:10px}
+        .arw{stroke:#4fb8ae;stroke-width:1.6;fill:none;marker-end:url(#a3)}
+      </style>
+      <defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#4fb8ae"/></marker></defs>
+
+      <text class="cap" x="6" y="16">NOT tidy &mdash; years are values, not variables</text>
+      <g transform="translate(6,26)">
+        <rect class="hd" x="0" y="0" width="70" height="22"/><text class="th" x="8" y="15">country</text>
+        <rect class="hd" x="70" y="0" width="52" height="22"/><text class="th" x="82" y="15">2022</text>
+        <rect class="hd" x="122" y="0" width="52" height="22"/><text class="th" x="134" y="15">2023</text>
+        <rect class="hd" x="174" y="0" width="52" height="22"/><text class="th" x="186" y="15">2024</text>
+        <rect class="cl" x="0" y="22" width="70" height="20"/><text class="tx" x="8" y="36">PK</text>
+        <rect class="cl" x="70" y="22" width="52" height="20"/><text class="tx" x="82" y="36">4.1</text>
+        <rect class="cl" x="122" y="22" width="52" height="20"/><text class="tx" x="134" y="36">4.8</text>
+        <rect class="cl" x="174" y="22" width="52" height="20"/><text class="tx" x="186" y="36">5.2</text>
+        <rect class="cl" x="0" y="42" width="70" height="20"/><text class="tx" x="8" y="56">IN</text>
+        <rect class="cl" x="70" y="42" width="52" height="20"/><text class="tx" x="82" y="56">6.3</text>
+        <rect class="cl" x="122" y="42" width="52" height="20"/><text class="tx" x="134" y="56">6.9</text>
+        <rect class="cl" x="174" y="42" width="52" height="20"/><text class="tx" x="186" y="56">7.1</text>
+      </g>
+      <text class="note" x="6" y="112">&ldquo;2022&rdquo; is a VALUE of the variable <tspan style="fill:#e0685a">year</tspan>, yet it sits in a column header.</text>
+      <text class="note" x="6" y="128">One observation (PK in 2022) is not one row.</text>
+
+      <path class="arw" d="M250,60 L300,60"/>
+      <text class="note" x="246" y="50" style="fill:#4fb8ae">pivot longer</text>
+
+      <text class="cap" x="330" y="16">Tidy &mdash; one variable per column</text>
+      <g transform="translate(330,26)">
+        <rect class="hd" x="0" y="0" width="64" height="22"/><text class="th" x="8" y="15">country</text>
+        <rect class="hd" x="64" y="0" width="54" height="22"/><text class="th" x="76" y="15">year</text>
+        <rect class="hd" x="118" y="0" width="58" height="22"/><text class="th" x="126" y="15">growth</text>
+        <rect class="cl" x="0" y="22" width="64" height="18"/><text class="tx" x="8" y="35">PK</text>
+        <rect class="cl" x="64" y="22" width="54" height="18"/><text class="tx" x="76" y="35">2022</text>
+        <rect class="cl" x="118" y="22" width="58" height="18"/><text class="tx" x="126" y="35">4.1</text>
+        <rect class="cl" x="0" y="40" width="64" height="18"/><text class="tx" x="8" y="53">PK</text>
+        <rect class="cl" x="64" y="40" width="54" height="18"/><text class="tx" x="76" y="53">2023</text>
+        <rect class="cl" x="118" y="40" width="58" height="18"/><text class="tx" x="126" y="53">4.8</text>
+        <rect class="cl" x="0" y="58" width="64" height="18"/><text class="tx" x="8" y="71">PK</text>
+        <rect class="cl" x="64" y="58" width="54" height="18"/><text class="tx" x="76" y="71">2024</text>
+        <rect class="cl" x="118" y="58" width="58" height="18"/><text class="tx" x="126" y="71">5.2</text>
+        <rect class="cl" x="0" y="76" width="64" height="18"/><text class="tx" x="8" y="89">IN</text>
+        <rect class="cl" x="64" y="76" width="54" height="18"/><text class="tx" x="76" y="89">2022</text>
+        <rect class="cl" x="118" y="76" width="58" height="18"/><text class="tx" x="126" y="89">6.3</text>
+      </g>
+      <text class="note" x="330" y="142">Every variable a column, every observation a row.</text>
+      <text class="note" x="330" y="158">Now groupBy(year), filter(year &gt; 2022) etc. all work.</text>
+    </svg>
+    <p class="fig-cap">Figure 3-1. The same data untidy (wide) and tidy (long). Untidy layouts break every group-by and filter you would want to write.</p>
+  </div>
+
+  <h3>3.5 The seven messy traits to look for</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Messy trait</th><th>What it looks like</th><th>Action item</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Invalid or inconsistent values</strong></td><td>Age 250; <code>M</code>/<code>Male</code>/<code>male</code>/<code>1</code> in one column; negative work experience</td><td>Define the valid domain per variable; map synonyms to one canonical value; decide whether invalid means &ldquo;drop&rdquo; or &ldquo;missing&rdquo;.</td></tr>
+      <tr><td><strong>Improperly formatted missing values</strong></td><td><code>-999</code>, <code>"NA"</code>, <code>"N/A"</code>, <code>""</code>, <code>0</code> used as a sentinel</td><td>Convert all sentinels to a true NULL <em>before</em> any statistic is computed, or your means are silently wrong.</td></tr>
+      <tr><td><strong>Nonstandard data format</strong></td><td>Wide layout where years are column headers</td><td>Reshape to tidy: every variable a column, every observation a row.</td></tr>
+      <tr><td><strong>Messy column names</strong></td><td><code>"Salary (USD) per hour"</code>, mixed case, spaces, duplicated names</td><td>Snake_case, no spaces or punctuation, unique, documented.</td></tr>
+      <tr><td><strong>Improper variable types</strong></td><td>Numbers stored as strings; dates as text; categoricals as integers implying order</td><td>Cast explicitly; declare a schema up front rather than inferring.</td></tr>
+      <tr><td><strong>Incomplete data</strong></td><td>Whole periods, groups or columns missing</td><td>Quantify missingness by group; decide drop / impute / restrict scope &mdash; and document the choice.</td></tr>
+      <tr><td><strong>Remaining questions &amp; assumptions</strong></td><td>&ldquo;Does salary include bonus?&rdquo;</td><td>Record in DSLC documentation; resolve with the domain expert.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>3.6 Common preprocessing steps</h3>
+  <div class="cards">
+    <div class="card silver"><span class="tag">STEP 1</span><h4>Standardise / normalise</h4><p>Put variables on different scales onto a comparable footing. Required by distance-based and gradient-based algorithms.</p></div>
+    <div class="card silver"><span class="tag">STEP 2</span><h4>Gaussian transformation</h4><p>Transform a variable so it follows a more normal (bell-curve) distribution &mdash; e.g. log for right-skewed money variables.</p></div>
+    <div class="card silver"><span class="tag">STEP 3</span><h4>One-hot encoding</h4><p>Split a categorical variable into binary indicator variables, so no false ordering is implied.</p></div>
+    <div class="card silver"><span class="tag">STEP 4</span><h4>Featurization</h4><p>Create new variables from existing ones &mdash; <code>age = report_year − year_of_birth</code>, <code>bmi = kg / m&sup2;</code>, day-of-week from a timestamp.</p></div>
+  </div>
+
+  <h4>The two scaling formulas &mdash; memorise both</h4>
+  <div class="callout key">
+    <span class="lbl">MIN&ndash;MAX SCALING (NORMALISATION)</span>
+    <p>General form, mapping to an arbitrary <code>[newmin, newmax]</code>:</p>
+    <pre class="diagram" style="margin:10px 0;">        v − min
+  v' = ───────────── × (newmax − newmin) + newmin
+        max − min
+
+  For the usual target range [0, 1] this collapses to:
+
+              v − min
+  v'  =  ─────────────
+              max − min
+
+  Properties: bounded output, preserves the shape of the
+  distribution, HIGHLY SENSITIVE TO OUTLIERS (one extreme
+  value compresses everything else toward 0).</pre>
+  </div>
+
+  <div class="callout key">
+    <span class="lbl">Z-SCORE STANDARDISATION</span>
+    <pre class="diagram" style="margin:10px 0;">        v − μ
+  z  =  ───────        μ = mean,  σ = standard deviation
+          σ
+
+  Properties: mean 0, standard deviation 1, UNBOUNDED output.
+  Less distorted by outliers than min–max, but does not bound
+  the range — use when the algorithm assumes centred data
+  (PCA, regularised regression) rather than a fixed range.</pre>
+  </div>
+
+  <div class="callout trap">
+    <span class="lbl">EXAM TRAP</span>
+    <p>&ldquo;Apply scaling to map values to the range [0,&nbsp;1]&rdquo; means <strong>min&ndash;max</strong>, not z-score &mdash; z-scores are unbounded and will not land in [0,&nbsp;1]. Read the target range in the question stem.</p>
+  </div>
+
+  <h3>3.7 Handling missing values &mdash; the decision table</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Strategy</th><th>When appropriate</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Listwise deletion (drop rows)</strong></td><td>Few missing, missing completely at random, plenty of data</td><td>Loses information; introduces bias if missingness relates to the outcome</td></tr>
+      <tr><td><strong>Drop the column</strong></td><td>The column is mostly missing or missing systematically by group</td><td>Loses a potentially useful predictor</td></tr>
+      <tr><td><strong>Mean imputation</strong></td><td>Roughly symmetric distribution, small fraction missing</td><td>Shrinks variance; distorted by skew and outliers</td></tr>
+      <tr><td><strong>Median imputation</strong></td><td>Skewed distribution or outliers present</td><td>Shrinks variance; ignores relationships between columns</td></tr>
+      <tr><td><strong>Mode imputation</strong></td><td>Categorical variables</td><td>Over-represents the majority class</td></tr>
+      <tr><td><strong>Regression imputation</strong> &nbsp;<span class="badge d">MID&nbsp;1</span></td><td>A <em>known linear relationship</em> exists with another column, and the question says so</td><td>Under-states uncertainty &mdash; imputed points sit exactly on the line, artificially strengthening the relationship</td></tr>
+      <tr><td><strong>Indicator + impute</strong></td><td>Missingness itself may be informative</td><td>Adds a column; requires the model to use it</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Whatever you choose is a <strong>judgment call</strong>: document it, and test whether your downstream conclusion survives the alternatives.</p>
+
+  <h3>3.8 Outliers &mdash; the IQR method</h3>
+  <pre class="diagram">
+  STEP 1  Sort the values ascending.
+  STEP 2  Q2 = median.
+  STEP 3  Q1 = median of the LOWER half   (exclusive method:
+          exclude Q2 itself when n is odd — this is the
+          convention used in the DAV Mid 1 solution)
+          Q3 = median of the UPPER half.
+  STEP 4  IQR = Q3 − Q1
+  STEP 5  Lower bound  LB = Q1 − 1.5 × IQR
+          Upper bound  UB = Q3 + 1.5 × IQR
+  STEP 6  Any value  v < LB  or  v > UB  is an OUTLIER.
+
+  ┌───────────────── the 1.5 × IQR fence ─────────────────┐
+  │                                                        │
+  │   •                 ┌───┬────┐                    •    │
+  │ outlier   ├─────────┤ Q1│ Q3 ├─────────┤        outlier│
+  │             whisker └───┴────┘  whisker                │
+  │   LB                   IQR                       UB    │
+  └────────────────────────────────────────────────────────┘
+  </pre>
+  <div class="callout trap">
+    <span class="lbl">TWO QUARTILE CONVENTIONS &mdash; KNOW WHICH YOU ARE USING</span>
+    <p>With an odd <code>n</code>, the <strong>exclusive</strong> method (Tukey) excludes the median from both halves; the <strong>inclusive</strong> method includes it. They give different Q1/Q3 and therefore different fences. <strong>The DAV Mid&nbsp;1 solution used the exclusive method</strong> &mdash; verified in Section&nbsp;5, where it yields IQR&nbsp;=&nbsp;20, LB&nbsp;=&nbsp;&minus;25, UB&nbsp;=&nbsp;55. State your convention in the answer and you cannot be marked wrong for the other.</p>
+  </div>
+
+  <h3>3.9 Best practices &mdash; the four rules</h3>
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>Rule</th><th>What it means</th><th>Why (link to PCS)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Never overwrite raw data</strong></td><td>Always write code to transform memory-loaded objects, keeping the original source files untouched.</td><td>Reproducibility &mdash; anyone can re-run from the true origin. <em>Computability.</em></td></tr>
+      <tr><td><strong>Encapsulate in functions</strong></td><td>Wrap cleaning steps in modular functions with <strong>explicit parameters for key judgment calls</strong>.</td><td>Makes the process reproducible and changes trackable; makes the stability loop a four-line <code>for</code>. <em>Computability + Stability.</em></td></tr>
+      <tr><td><strong>Document alternative choices</strong></td><td>Record all subjective decisions in the DSLC documentation.</td><td>Enables someone else to run the stability analysis. <em>Stability.</em></td></tr>
+      <tr><td><strong>Investigate stability</strong></td><td>Test whether downstream conclusions hold across different valid cleaning options.</td><td>This <em>is</em> the &ldquo;S&rdquo; of PCS applied to cleaning. <em>Stability.</em></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout trap">
+    <span class="lbl">WHY HAND-EDITING IN EXCEL IS THE WRONG ANSWER &mdash; QUIZ 1-B Q5</span>
+    <p>The primary risk is not file size, nor that Excel deletes anything: it is that <strong>manual edits are hard to track, making the cleaning process irreproducible</strong>. A reviewer cannot tell what changed, why, or re-derive the clean file from the raw one. This violates Computability directly and destroys any hope of a stability analysis.</p>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section class="block" id="s2">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 2</span>
+    <h2>Coding Templates &amp; Problem-Solving Patterns</h2>
+    <span class="sub">Spark-style templates for every operation in Section 1, written so you can swap the column names and go.</span>
+  </div>
+
+  <h3>3.10 Template &mdash; the reusable cleaning module</h3>
+  <p>This is the shape that satisfies &ldquo;encapsulate in functions with explicit parameters for key judgment calls&rdquo;.</p>
+
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>clean.py &mdash; every judgment call is a parameter</span></div>
+<pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession, DataFrame
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+<span class="k">from</span> pyspark.sql.types <span class="k">import</span> *
+
+spark = SparkSession.builder.appName(<span class="s">"Cleaning"</span>).getOrCreate()
+
+<span class="c"># ---- STEP 2 of the 4-step procedure: LOAD, never touching the raw file</span>
+SCHEMA = StructType([
+    StructField(<span class="s">"id"</span>,              IntegerType(), <span class="k">True</span>),
+    StructField(<span class="s">"year_of_birth"</span>,   IntegerType(), <span class="k">True</span>),
+    StructField(<span class="s">"gender"</span>,          StringType(),  <span class="k">True</span>),
+    StructField(<span class="s">"weight_kg"</span>,       DoubleType(),  <span class="k">True</span>),
+    StructField(<span class="s">"hours_per_day"</span>,   DoubleType(),  <span class="k">True</span>),
+    StructField(<span class="s">"work_exp_months"</span>, DoubleType(),  <span class="k">True</span>),
+    StructField(<span class="s">"salary_usd"</span>,      DoubleType(),  <span class="k">True</span>),
+])
+
+raw = (spark.read.format(<span class="s">"csv"</span>)
+         .option(<span class="s">"header"</span>, <span class="s">"true"</span>)
+         .option(<span class="s">"nullValue"</span>, <span class="s">"NA"</span>)        <span class="c"># sentinel -&gt; real NULL, before any stat</span>
+         .option(<span class="s">"nanValue"</span>,  <span class="s">"N/A"</span>)
+         .schema(SCHEMA)
+         .load(<span class="s">"employees.csv"</span>))
+
+<span class="c"># ---- STEP 3: EXAMINE — produce the action-item list --------------------</span>
+<span class="k">def</span> <span class="f">examine</span>(df):
+    <span class="s">"""Print everything needed to write the cleaning action items."""</span>
+    df.printSchema()                                   <span class="c"># improper variable types</span>
+    df.select([F.sum(F.col(c).isNull().cast(<span class="s">"int"</span>)).alias(c)
+               <span class="k">for</span> c <span class="k">in</span> df.columns]).show()             <span class="c"># incomplete data</span>
+    df.describe().show()                               <span class="c"># invalid values (min/max)</span>
+    <span class="k">for</span> c <span class="k">in</span> [<span class="s">"gender"</span>]:                              <span class="c"># inconsistent categories</span>
+        df.groupBy(c).count().orderBy(F.desc(<span class="s">"count"</span>)).show()
+    <span class="c"># messy column names</span>
+    bad = [c <span class="k">for</span> c <span class="k">in</span> df.columns
+           <span class="k">if</span> c != c.lower() <span class="k">or</span> <span class="s">" "</span> <span class="k">in</span> c <span class="k">or</span> <span class="s">"("</span> <span class="k">in</span> c]
+    print(<span class="s">"messy column names:"</span>, bad)
+
+<span class="c"># ---- STEP 4: EXECUTE — encapsulated, parameterised --------------------</span>
+GENDER_MAP = {<span class="s">"m"</span>: <span class="s">"M"</span>, <span class="s">"male"</span>: <span class="s">"M"</span>, <span class="s">"1"</span>: <span class="s">"M"</span>,
+              <span class="s">"f"</span>: <span class="s">"F"</span>, <span class="s">"female"</span>: <span class="s">"F"</span>, <span class="s">"0"</span>: <span class="s">"F"</span>}
+
+<span class="k">def</span> <span class="f">clean_employees</span>(
+        df: DataFrame, *,
+        invalid_exp=<span class="s">"null"</span>,        <span class="c"># judgment call: "null" | "drop" | "keep"</span>
+        max_plausible_hours=<span class="n">24</span>,   <span class="c"># judgment call: domain constraint</span>
+) -&gt; DataFrame:
+
+    out = df
+
+    <span class="c"># 1. messy column names -&gt; snake_case (already done in SCHEMA here)</span>
+    out = out.toDF(*[c.lower().replace(<span class="s">" "</span>, <span class="s">"_"</span>) <span class="k">for</span> c <span class="k">in</span> out.columns])
+
+    <span class="c"># 2. inconsistent categorical values -&gt; one canonical value</span>
+    mapping = F.create_map([F.lit(x) <span class="k">for</span> kv <span class="k">in</span> GENDER_MAP.items() <span class="k">for</span> x <span class="k">in</span> kv])
+    out = out.withColumn(
+        <span class="s">"gender"</span>,
+        F.coalesce(mapping[F.lower(F.trim(F.col(<span class="s">"gender"</span>)))], F.col(<span class="s">"gender"</span>)))
+
+    <span class="c"># 3. invalid values in the domain of each variable</span>
+    out = out.withColumn(<span class="s">"hours_per_day"</span>,
+            F.when((F.col(<span class="s">"hours_per_day"</span>) &lt; <span class="n">0</span>) |
+                   (F.col(<span class="s">"hours_per_day"</span>) &gt; max_plausible_hours), <span class="k">None</span>)
+             .otherwise(F.col(<span class="s">"hours_per_day"</span>)))
+
+    <span class="k">if</span> invalid_exp == <span class="s">"null"</span>:      <span class="c"># negative experience is impossible</span>
+        out = out.withColumn(<span class="s">"work_exp_months"</span>,
+                F.when(F.col(<span class="s">"work_exp_months"</span>) &lt; <span class="n">0</span>, <span class="k">None</span>)
+                 .otherwise(F.col(<span class="s">"work_exp_months"</span>)))
+    <span class="k">elif</span> invalid_exp == <span class="s">"drop"</span>:
+        out = out.filter(F.col(<span class="s">"work_exp_months"</span>).isNull() |
+                         (F.col(<span class="s">"work_exp_months"</span>) &gt;= <span class="n">0</span>))
+
+    <span class="c"># 4. featurization: age from year of birth (a PREPROCESSING step)</span>
+    out = out.withColumn(<span class="s">"age"</span>, F.lit(<span class="n">2026</span>) - F.col(<span class="s">"year_of_birth"</span>))
+
+    <span class="k">return</span> out
+
+<span class="c"># The raw file on disk is untouched. Re-runnable, trackable, testable.</span>
+clean_df = clean_employees(raw)
+</pre>
+  </div>
+
+  <ol class="linebreak">
+    <li><code>.option("nullValue","NA")</code> &mdash; converts the sentinel at <em>read</em> time. If you skip this, <code>"NA"</code> in a numeric column becomes <code>null</code> anyway under a typed schema, but in a <em>string</em> column it survives as literal text and poisons every <code>groupBy</code>.</li>
+    <li><code>F.when(cond, None).otherwise(col)</code> &mdash; the idiom for &ldquo;mark invalid as missing&rdquo;. Note it <em>preserves the row</em>: you have recorded that the value was invalid rather than silently discarding the observation.</li>
+    <li><code>F.create_map([...])</code> with a flattened key/value list is the Spark way to apply a lookup dictionary without a UDF &mdash; far faster than a Python UDF because it stays inside the JVM.</li>
+    <li><code>F.coalesce(mapping[...], F.col("gender"))</code> &mdash; unmapped values fall through unchanged instead of becoming <code>null</code>. Without <code>coalesce</code>, any category you forgot silently vanishes.</li>
+    <li>Keyword-only parameters (<code>*,</code>) force call sites to name the judgment call, so the choice is visible in the code and in the diff.</li>
+  </ol>
+
+  <h3>3.11 Template &mdash; IQR outlier detection</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>IQR fences and outlier flagging</span></div>
+<pre><span class="k">def</span> <span class="f">iqr_bounds</span>(df, colname, k=<span class="n">1.5</span>):
+    <span class="s">"""Return (Q1, Q3, IQR, lower_bound, upper_bound)."""</span>
+    q1, q3 = df.approxQuantile(colname, [<span class="n">0.25</span>, <span class="n">0.75</span>], <span class="n">0.0</span>)  <span class="c"># 0.0 = exact</span>
+    iqr = q3 - q1
+    <span class="k">return</span> q1, q3, iqr, q1 - k * iqr, q3 + k * iqr
+
+<span class="k">def</span> <span class="f">flag_outliers</span>(df, colname, k=<span class="n">1.5</span>):
+    q1, q3, iqr, lb, ub = iqr_bounds(df, colname, k)
+    print(<span class="s">f"{colname}: Q1={q1} Q3={q3} IQR={iqr} LB={lb} UB={ub}"</span>)
+    <span class="k">return</span> df.withColumn(
+        <span class="s">f"{colname}_is_outlier"</span>,
+        (F.col(colname) &lt; lb) | (F.col(colname) &gt; ub))
+
+flagged = flag_outliers(clean_df, <span class="s">"work_exp_months"</span>)
+flagged.filter(<span class="s">"work_exp_months_is_outlier"</span>).show()
+
+<span class="c"># Then CHOOSE and DOCUMENT what to do — flagging is not fixing:</span>
+<span class="c">#   keep    : an outlier may be the most interesting observation</span>
+<span class="c">#   null    : if domain-impossible (e.g. negative months)</span>
+<span class="c">#   cap     : winsorise to the fence, if the model is fence-sensitive</span>
+<span class="c">#   drop    : only with a documented domain reason</span>
+capped = flagged.withColumn(<span class="s">"work_exp_capped"</span>,
+    F.least(F.greatest(F.col(<span class="s">"work_exp_months"</span>), F.lit(lb)), F.lit(ub)))
+</pre>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">EDGE CASE THAT COSTS MARKS</span>
+    <p><code>approxQuantile</code> uses a <strong>different quartile convention</strong> from the hand-worked exclusive method. On the Mid&nbsp;1 data it happens to agree, but it can differ on small samples. <strong>In a hand-worked exam answer, do the quartiles by hand using the stated convention</strong> &mdash; do not quote a library result.</p>
+  </div>
+
+  <h3>3.12 Template &mdash; scaling, both formulas</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>min&ndash;max and z-score, by hand and with MLlib</span></div>
+<pre><span class="c"># ---------- min–max, written out (matches the exam formula) -----------</span>
+<span class="k">def</span> <span class="f">min_max_scale</span>(df, colname, new_min=<span class="n">0.0</span>, new_max=<span class="n">1.0</span>):
+    <span class="s">"""v' = (v - min)/(max - min) * (new_max - new_min) + new_min"""</span>
+    row = df.select(F.min(colname).alias(<span class="s">"lo"</span>),
+                    F.max(colname).alias(<span class="s">"hi"</span>)).collect()[<span class="n">0</span>]
+    lo, hi = row[<span class="s">"lo"</span>], row[<span class="s">"hi"</span>]
+    <span class="k">if</span> hi == lo:                       <span class="c"># EDGE CASE: constant column</span>
+        <span class="k">return</span> df.withColumn(<span class="s">f"{colname}_scaled"</span>, F.lit(new_min))
+    <span class="k">return</span> df.withColumn(
+        <span class="s">f"{colname}_scaled"</span>,
+        (F.col(colname) - F.lit(lo)) / F.lit(hi - lo)
+            * F.lit(new_max - new_min) + F.lit(new_min))
+
+<span class="c"># ---------- z-score, written out --------------------------------------</span>
+<span class="k">def</span> <span class="f">z_standardise</span>(df, colname):
+    <span class="s">"""z = (v - mean) / stddev"""</span>
+    row = df.select(F.mean(colname).alias(<span class="s">"mu"</span>),
+                    F.stddev(colname).alias(<span class="s">"sd"</span>)).collect()[<span class="n">0</span>]
+    mu, sd = row[<span class="s">"mu"</span>], row[<span class="s">"sd"</span>]
+    <span class="k">if</span> sd <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> sd == <span class="n">0</span>:            <span class="c"># EDGE CASE: zero variance</span>
+        <span class="k">return</span> df.withColumn(<span class="s">f"{colname}_z"</span>, F.lit(<span class="n">0.0</span>))
+    <span class="k">return</span> df.withColumn(<span class="s">f"{colname}_z"</span>,
+                         (F.col(colname) - F.lit(mu)) / F.lit(sd))
+
+scaled = min_max_scale(clean_df, <span class="s">"weight_kg"</span>)
+scaled.select(<span class="s">"weight_kg"</span>, <span class="s">"weight_kg_scaled"</span>).show()
+
+<span class="c"># ---------- MLlib equivalents (vector input required) ------------------</span>
+<span class="k">from</span> pyspark.ml.feature <span class="k">import</span> VectorAssembler, MinMaxScaler, StandardScaler
+
+vec = VectorAssembler(inputCols=[<span class="s">"weight_kg"</span>], outputCol=<span class="s">"w_vec"</span>).transform(clean_df)
+mm  = MinMaxScaler(inputCol=<span class="s">"w_vec"</span>, outputCol=<span class="s">"w_mm"</span>).fit(vec).transform(vec)
+ss  = StandardScaler(inputCol=<span class="s">"w_vec"</span>, outputCol=<span class="s">"w_z"</span>,
+                     withMean=<span class="k">True</span>, withStd=<span class="k">True</span>).fit(vec).transform(vec)
+</pre>
+  </div>
+  <p class="code-note"><strong>Marks-losing detail:</strong> <code>StandardScaler</code> defaults to <code>withMean=False</code> &mdash; it divides by the standard deviation but does <em>not</em> subtract the mean. To get a true z-score you must pass <code>withMean=True</code>.</p>
+
+  <div class="callout trap">
+    <span class="lbl">SCALING AND DATA LEAKAGE</span>
+    <p>Fit the scaler on the <strong>training set only</strong>, then apply those parameters to the test set. Computing min/max or mean/sd over the whole dataset before splitting leaks test-set information into training and inflates your reported score &mdash; a predictability failure.</p>
+  </div>
+
+  <h3>3.13 Template &mdash; linear-regression imputation (the Mid&nbsp;1 technique)</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>least-squares fit, then impute the gaps</span></div>
+<pre><span class="k">def</span> <span class="f">regression_impute</span>(df, target, predictor):
+    <span class="s">"""Fit target = m*predictor + c on COMPLETE rows only,</span>
+<span class="s">       then fill the missing target values from the fitted line."""</span>
+
+    <span class="c"># 1. complete cases only — rows with a missing target teach us nothing</span>
+    complete = df.filter(F.col(target).isNotNull() &amp;
+                         F.col(predictor).isNotNull())
+
+    <span class="c"># 2. the five sums of the least-squares normal equations, in ONE pass</span>
+    s = complete.select(
+        F.count(<span class="s">"*"</span>).alias(<span class="s">"n"</span>),
+        F.sum(predictor).alias(<span class="s">"Sx"</span>),
+        F.sum(target).alias(<span class="s">"Sy"</span>),
+        F.sum(F.col(predictor) * F.col(target)).alias(<span class="s">"Sxy"</span>),
+        F.sum(F.col(predictor) * F.col(predictor)).alias(<span class="s">"Sxx"</span>),
+    ).collect()[<span class="n">0</span>]
+
+    n, Sx, Sy, Sxy, Sxx = s[<span class="s">"n"</span>], s[<span class="s">"Sx"</span>], s[<span class="s">"Sy"</span>], s[<span class="s">"Sxy"</span>], s[<span class="s">"Sxx"</span>]
+
+    <span class="c">#        n·Σxy − Σx·Σy                Σy − m·Σx</span>
+    <span class="c">#  m = ─────────────────       c = ───────────────</span>
+    <span class="c">#        n·Σx² − (Σx)²                    n</span>
+    denom = n * Sxx - Sx * Sx
+    <span class="k">if</span> denom == <span class="n">0</span>:                 <span class="c"># EDGE CASE: predictor is constant</span>
+        <span class="k">raise</span> ValueError(<span class="s">"predictor has zero variance; cannot fit a slope"</span>)
+    m = (n * Sxy - Sx * Sy) / denom
+    c = (Sy - m * Sx) / n
+    print(<span class="s">f"fitted:  {target} = {m:.4f} * {predictor} + {c:.4f}   (n={n})"</span>)
+
+    <span class="c"># 3. impute ONLY where the target is missing and the predictor is known</span>
+    out = df.withColumn(
+        target,
+        F.when(F.col(target).isNotNull(), F.col(target))
+         .when(F.col(predictor).isNotNull(),
+               F.lit(m) * F.col(predictor) + F.lit(c))
+         .otherwise(F.lit(<span class="k">None</span>)))          <span class="c"># still missing: be honest</span>
+
+    <span class="c"># 4. flag what was imputed — never lose this information</span>
+    <span class="k">return</span> out.withColumn(<span class="s">f"{target}_was_imputed"</span>,
+                          F.col(target).isNotNull() &amp;
+                          ~F.col(target).eqNullSafe(F.col(target))), m, c
+
+imputed, m, c = regression_impute(clean_df, <span class="s">"salary_usd"</span>, <span class="s">"hours_per_day"</span>)
+</pre>
+  </div>
+  <div class="callout trap">
+    <span class="lbl">CONCEPTUAL COST YOU SHOULD STATE IN A WRITTEN ANSWER</span>
+    <p>Regression imputation places every imputed point <strong>exactly on the fitted line</strong>. This artificially <em>strengthens</em> the very relationship you used, understating uncertainty and biasing any correlation or R&sup2; computed afterwards. Mention this and add a <code>_was_imputed</code> flag &mdash; it is the difference between a technically-correct answer and a top answer.</p>
+  </div>
+
+  <h3>3.14 Template &mdash; one-hot encoding and featurization</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="lang">PySpark</span><span>categorical encoding without implying order</span></div>
+<pre><span class="k">from</span> pyspark.ml.feature <span class="k">import</span> StringIndexer, OneHotEncoder
+<span class="k">from</span> pyspark.ml <span class="k">import</span> Pipeline
+
+<span class="c"># WRONG: mapping M->0, F->1, NA->2 implies NA &gt; F &gt; M to any</span>
+<span class="c"># distance- or gradient-based algorithm. That ordering is fictional.</span>
+
+<span class="c"># RIGHT: index, then explode into binary indicator columns.</span>
+idx = StringIndexer(inputCol=<span class="s">"gender"</span>, outputCol=<span class="s">"gender_idx"</span>,
+                    handleInvalid=<span class="s">"keep"</span>)       <span class="c"># unseen/null -&gt; own bucket</span>
+ohe = OneHotEncoder(inputCols=[<span class="s">"gender_idx"</span>], outputCols=[<span class="s">"gender_vec"</span>],
+                    dropLast=<span class="k">True</span>)               <span class="c"># avoid the dummy-variable trap</span>
+
+encoded = Pipeline(stages=[idx, ohe]).fit(clean_df).transform(clean_df)
+
+<span class="c"># ---- featurization: new variables from existing ones ------------------</span>
+featured = (encoded
+    .withColumn(<span class="s">"age"</span>, F.lit(<span class="n">2026</span>) - F.col(<span class="s">"year_of_birth"</span>))
+    .withColumn(<span class="s">"exp_years"</span>, F.col(<span class="s">"work_exp_months"</span>) / <span class="n">12.0</span>)
+    .withColumn(<span class="s">"weekly_hours"</span>, F.col(<span class="s">"hours_per_day"</span>) * <span class="n">5</span>)
+    <span class="c"># log transform: pull a right-skewed money variable toward Gaussian</span>
+    .withColumn(<span class="s">"log_salary"</span>, F.log1p(F.col(<span class="s">"salary_usd"</span>))))
+</pre>
+  </div>
+  <ol class="linebreak">
+    <li><code>handleInvalid="keep"</code> &mdash; the default is <code>"error"</code>, which makes the job crash at scoring time the first time an unseen category appears in production. Know all three: <code>error</code>, <code>skip</code>, <code>keep</code>.</li>
+    <li><code>dropLast=True</code> &mdash; drops one indicator column. With an intercept present, keeping all <em>k</em> columns makes them linearly dependent (the dummy-variable trap) and the regression is unidentifiable.</li>
+    <li><code>F.log1p(x)</code> computes <code>log(1+x)</code>, which is defined at <code>x = 0</code>. Plain <code>F.log(0)</code> returns <code>-Infinity</code> and silently poisons downstream aggregates.</li>
+  </ol>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section class="block" id="s3">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 3</span>
+    <h2>Active-Recall Flashcards</h2>
+    <span class="sub">22 cards. Every formula you need for the numerical questions is here.</span>
+  </div>
+
+  <div class="flash-tools">
+    <button class="ghost" onclick="flipAll(true)">Reveal all</button>
+    <button class="ghost" onclick="flipAll(false)">Hide all</button>
+    <button class="ghost" onclick="shuffleCards()">Shuffle</button>
+  </div>
+
+  <div class="flash-grid" id="flashGrid">
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;EVERY VARIABLE A COLUMN, EVERY OBSERVATION A ROW&lt;/span&gt;Not: zeros for missing, not normalised scale, not numeric-only.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is the defining characteristic of &ldquo;tidy data&rdquo;?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;CLEANING = CORRECT · PREPROCESSING = SUITABLE&lt;/span&gt;Cleaning modifies raw data to be unambiguous and well-formatted; preprocessing modifies clean data to meet a specific algorithmic requirement.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Data cleaning vs data preprocessing &mdash; one-line distinction?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;v&#39; = (v − min)/(max − min) × (newmax − newmin) + newmin&lt;/span&gt;For the range [0,1] this reduces to (v − min)/(max − min).&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Write the general min&ndash;max scaling formula.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;z = (v − μ) / σ&lt;/span&gt;Mean 0, standard deviation 1, and UNBOUNDED — so it cannot be used when the question demands the range [0,1].&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Write the z-score standardisation formula and its output properties.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;IQR = Q3 − Q1 · LB = Q1 − 1.5×IQR · UB = Q3 + 1.5×IQR&lt;/span&gt;Any value below LB or above UB is an outlier.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Give the IQR outlier rule in full.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;m = (nΣxy − ΣxΣy) / (nΣx² − (Σx)²)&lt;/span&gt;and c = (Σy − mΣx)/n. Fit on COMPLETE rows only.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Least-squares slope and intercept formulas?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;IT PLACES IMPUTED POINTS EXACTLY ON THE LINE&lt;/span&gt;This artificially strengthens the relationship, understates uncertainty, and biases any correlation or R² computed afterwards.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is the statistical cost of regression imputation?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DOMAIN RESEARCH → LOAD → EXAMINE &amp; PLAN → EXECUTE CLEAN&lt;/span&gt;Then loop back to Examine whenever EDA or modelling uncovers a new defect.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the four steps of the cleaning procedure in order.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;MANUAL EDITS ARE HARD TO TRACK → IRREPRODUCIBLE&lt;/span&gt;Not file size, not deletion of missing values. It breaks Computability and makes a stability analysis impossible.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Primary risk of hand-editing a raw file in Excel?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;TO ENSURE THE PROCESS IS REPRODUCIBLE AND CHANGES TRACKABLE&lt;/span&gt;Plus: explicit parameters for judgment calls make the PCS stability loop trivial.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Why encapsulate cleaning steps in functions or scripts?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;NEVER OVERWRITE RAW · ENCAPSULATE IN FUNCTIONS · DOCUMENT ALTERNATIVES · INVESTIGATE STABILITY&lt;/span&gt;The four best practices, each mapping to a PCS principle.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">List the four data-cleaning best practices.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;TIME-INTENSIVE · REQUIRES HUMAN JUDGMENT · BUILDS DOMAIN KNOWLEDGE&lt;/span&gt;It consumes a significant slice of project time, cannot be fully automated, and teaches you the data&#39;s quirks and collection flaws.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Three reasons data cleaning matters?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;STANDARDISE/NORMALISE · GAUSSIAN TRANSFORM · ONE-HOT ENCODE · FEATURIZE&lt;/span&gt;The four common preprocessing steps listed in the deck.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Name the four common preprocessing steps.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;CREATING NEW VARIABLES FROM EXISTING VARIABLES&lt;/span&gt;e.g. age from year of birth, BMI from height and weight, day-of-week from a timestamp.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What is featurization?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;IT IMPLIES A FALSE ORDERING&lt;/span&gt;Integer codes tell a distance- or gradient-based model that category 2 &gt; category 1. One-hot encoding removes the fictional order.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Why not just map categories to integers 0, 1, 2?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;MIN–MAX&lt;/span&gt;One extreme value expands the range and compresses every other observation toward 0. Z-score is less distorted, but unbounded.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Which scaling method is more sensitive to outliers, and why?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;FIT ON TRAINING ONLY, THEN APPLY TO TEST&lt;/span&gt;Computing min/max or mean/sd over the whole dataset leaks test information into training — a predictability failure.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">How do you avoid data leakage when scaling?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;MEDIAN&lt;/span&gt;The mean is pulled by the tail and by outliers; the median is not. Better still: model the relationship (regression imputation) if one exists.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Skewed numeric column with a few missing values &mdash; mean or median imputation?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;INVALID VALUES · BAD MISSING FORMATS · NONSTANDARD FORMAT · MESSY NAMES · IMPROPER TYPES · INCOMPLETE DATA · OPEN QUESTIONS&lt;/span&gt;The seven messy traits of the Examine step.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">List the messy traits you look for in the Examine step.</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;DROP LAST = TRUE&lt;/span&gt;With an intercept, keeping all k indicator columns makes them linearly dependent (the dummy-variable trap) and the model is unidentifiable.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">Why does OneHotEncoder drop one column by default?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;IT DIVIDES BY SD BUT DOES NOT SUBTRACT THE MEAN&lt;/span&gt;withMean defaults to False. Pass withMean=True for a true z-score.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What does Spark&rsquo;s StandardScaler do by default &mdash; and what is the trap?</div></div></div>
+
+    <div class="fcard" onclick="flipCard(this)" data-back="&lt;div class='fa'&gt;&lt;span class='term'&gt;MANY VALID VERSIONS EXIST&lt;/span&gt;So: document the judgment calls, and investigate whether downstream results are stable across them. This applies to cleaning AND preprocessing.&lt;/div&gt;"><span class="flip-hint">FRONT</span><div class="face"><div class="fq">What warning does the deck repeat for both cleaning and preprocessing?</div></div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section class="block" id="s4">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 4</span>
+    <h2>Interactive Quiz</h2>
+    <span class="sub">16 MCQs, including numerical-answer prediction of the kind the Mid&nbsp;1 rewards.</span>
+  </div>
+  <div id="quizHost"></div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section class="block" id="s5">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 5</span>
+    <h2>Past-Paper Practice &amp; Exam Scenarios</h2>
+    <span class="sub">The actual Mid 1 Fall 2024 Q1, worked in full &mdash; plus variants to drill the same procedures.</span>
+  </div>
+
+  <div class="flash-tools" style="margin-bottom:14px;">
+    <button class="ghost" onclick="openAllQA(true)">Open all answers</button>
+    <button class="ghost" onclick="openAllQA(false)">Close all</button>
+  </div>
+
+  <h3>5.1 The Mid&nbsp;1 Fall 2024 dataset</h3>
+  <p>All three sub-parts below operate on this one table. <strong>Attempt each part on paper before opening the solution.</strong></p>
+
+  <div class="tbl-scroll">
+  <table class="breakdown">
+    <thead><tr><th>ID</th><th>Year of Birth</th><th>Gender</th><th>Weight (kg)</th><th>Working hours/day</th><th>Work Experience (months)</th><th>Salary USD/hour</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>1998</td><td>M</td><td>94</td><td>10</td><td>&minus;29</td><td>12</td></tr>
+      <tr><td>2</td><td>1999</td><td>F</td><td>54</td><td>8</td><td>12</td><td>18</td></tr>
+      <tr><td>3</td><td>2000</td><td>F</td><td>63</td><td>16</td><td>18</td><td>15</td></tr>
+      <tr><td>4</td><td>2002</td><td>M</td><td>55</td><td>24</td><td>0</td><td><strong>NA</strong></td></tr>
+      <tr><td>5</td><td>1994</td><td>M</td><td>93</td><td>13</td><td>46</td><td>25</td></tr>
+      <tr><td>6</td><td>1998</td><td>NA</td><td>45</td><td>12</td><td>5</td><td>17</td></tr>
+      <tr><td>7</td><td>1998</td><td>M</td><td>63</td><td>16</td><td>18</td><td>25</td></tr>
+      <tr><td>8</td><td>1998</td><td>F</td><td>41</td><td>13</td><td>21</td><td><strong>NA</strong></td></tr>
+      <tr><td>9</td><td>1999</td><td>M</td><td>19</td><td>14</td><td>25</td><td>45</td></tr>
+      <tr><td>10</td><td>2000</td><td>F</td><td>27</td><td>15</td><td>6</td><td>85</td></tr>
+      <tr><td>11</td><td>2001</td><td>M</td><td>42</td><td>10</td><td>129</td><td>62</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Q1(1).</strong> Suppose there is a linear relationship between working hours per day and Salary (USD), while all other variables are redundant. Use <strong>linear regression imputation</strong> to impute the missing values in the Salary column. Show all working.</span>
+      <span class="marks">10 marks</span></div>
+    <div class="qa-a">
+      <div class="model">FULL WORKED SOLUTION</div>
+
+      <h4>Step 1 &mdash; identify complete cases</h4>
+      <p>Rows 4 and 8 have missing salary, so they are excluded from the fit. The remaining <strong>n = 9</strong> rows are used, with <em>x</em> = working hours/day and <em>y</em> = salary.</p>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>ID</th><th>x (hours)</th><th>y (salary)</th><th>x&middot;y</th><th>x&sup2;</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>10</td><td>12</td><td>120</td><td>100</td></tr>
+          <tr><td>2</td><td>8</td><td>18</td><td>144</td><td>64</td></tr>
+          <tr><td>3</td><td>16</td><td>15</td><td>240</td><td>256</td></tr>
+          <tr><td>5</td><td>13</td><td>25</td><td>325</td><td>169</td></tr>
+          <tr><td>6</td><td>12</td><td>17</td><td>204</td><td>144</td></tr>
+          <tr><td>7</td><td>16</td><td>25</td><td>400</td><td>256</td></tr>
+          <tr><td>9</td><td>14</td><td>45</td><td>630</td><td>196</td></tr>
+          <tr><td>10</td><td>15</td><td>85</td><td>1275</td><td>225</td></tr>
+          <tr><td>11</td><td>10</td><td>62</td><td>620</td><td>100</td></tr>
+          <tr><td><strong>&Sigma;</strong></td><td><strong>114</strong></td><td><strong>304</strong></td><td><strong>3958</strong></td><td><strong>1510</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>Step 2 &mdash; least-squares slope</h4>
+      <pre class="diagram">       n·Σxy − Σx·Σy        9(3958) − (114)(304)      35 622 − 34 656
+  m = ─────────────────  =  ──────────────────────  =  ─────────────────
+       n·Σx² − (Σx)²         9(1510) − (114)²          13 590 − 12 996
+
+           966
+  m  =  ───────  =  1.6263      (1.626 to 3 d.p.)
+           594</pre>
+
+      <h4>Step 3 &mdash; intercept</h4>
+      <pre class="diagram">       Σy − m·Σx      304 − (1.6263)(114)      304 − 185.40      118.60
+  c = ───────────  =  ────────────────────  =  ─────────────  =  ────────
+            n                  9                      9              9
+
+  c  =  13.178</pre>
+
+      <div class="callout key">
+        <span class="lbl">FITTED MODEL</span>
+        <p style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--gold);margin:4px 0;">Salary = 1.626 &times; hours + 13.178</p>
+        <p>This matches the marked solution on the paper exactly (<code>m = 1.626</code>, <code>C = 13.178</code>, with <code>y = mx + c</code> written at the top of the question).</p>
+      </div>
+
+      <h4>Step 4 &mdash; impute the two missing values</h4>
+      <pre class="diagram">  ID 4:  hours = 24
+         Salary = 1.6263 × 24 + 13.178
+                = 39.03 + 13.178
+                = 52.21        →  52.20   ✓ (matches the marked answer)
+
+  ID 8:  hours = 13
+         Salary = 1.6263 × 13 + 13.178
+                = 21.14 + 13.178
+                = 34.32        →  34.31   ✓ (matches the marked answer)</pre>
+      <p class="code-note">The small differences (52.21 vs 52.20, 34.32 vs 34.31) come from rounding <em>m</em> to 1.626 before multiplying. Either is accepted &mdash; but carry full precision through the calculation and round only at the end, and state that you have done so.</p>
+
+      <h4>Step 5 &mdash; completed column</h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>ID</th><th>hours</th><th>Salary (original)</th><th>Salary (after imputation)</th><th>imputed?</th></tr></thead>
+        <tbody>
+          <tr><td>4</td><td>24</td><td>NA</td><td><strong>52.20</strong></td><td>yes</td></tr>
+          <tr><td>8</td><td>13</td><td>NA</td><td><strong>34.31</strong></td><td>yes</td></tr>
+          <tr><td colspan="5" style="color:var(--text-dim);">all other rows unchanged</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>Marks-earning remarks to add</h4>
+      <ul>
+        <li><strong>State the assumption:</strong> the question grants that a linear relationship holds and that other variables are redundant &mdash; say so explicitly, because otherwise a univariate fit would need justifying.</li>
+        <li><strong>State the limitation:</strong> both imputed points now lie <em>exactly</em> on the fitted line, so any correlation or R&sup2; computed after imputation is inflated. Flag the imputed rows.</li>
+        <li><strong>Note the fit quality:</strong> with rows&nbsp;9, 10 and 11 showing high salary at moderate hours, this line fits poorly &mdash; a real analysis would question the &ldquo;linear relationship&rdquo; premise. The exam grants it; a good answer says it noticed.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Q1(2).</strong> Apply IQR methods on the Work Experience column to find outliers.</span>
+      <span class="marks">5 marks</span></div>
+    <div class="qa-a">
+      <div class="model">FULL WORKED SOLUTION</div>
+
+      <h4>Step 1 &mdash; sort the 11 values</h4>
+      <pre class="diagram">  raw:     −29,  12,  18,   0,  46,   5,  18,  21,  25,   6, 129
+
+  sorted:  −29,   0,   5,   6,  12,  18,  18,  21,  25,  46, 129
+  position   1    2    3    4    5    6    7    8    9   10   11
+                                     ↑
+                                 median (Q2 = 18)</pre>
+
+      <h4>Step 2 &mdash; quartiles (exclusive method, n odd)</h4>
+      <p>With <em>n</em> = 11 the median sits at position 6. The exclusive method <strong>excludes the median</strong> from both halves:</p>
+      <pre class="diagram">  Lower half (positions 1–5):   −29,   0,   5,   6,  12
+                                            ↑
+                                    Q1 = 5  (middle of 5 values)
+
+  Upper half (positions 7–11):    18,  21,  25,  46, 129
+                                            ↑
+                                    Q3 = 25 (middle of 5 values)</pre>
+
+      <h4>Step 3 &mdash; IQR and fences</h4>
+      <pre class="diagram">  IQR = Q3 − Q1 = 25 − 5 = 20                    ✓ matches marked "IQR = 20"
+
+  LB = Q1 − 1.5 × IQR = 5  − 1.5(20) = 5  − 30 = −25   ✓ matches "LB = −25"
+  UB = Q3 + 1.5 × IQR = 25 + 1.5(20) = 25 + 30 =  55   ✓ matches "UB = 55"</pre>
+
+      <h4>Step 4 &mdash; identify outliers</h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>Value</th><th>Test</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td><strong>&minus;29</strong></td><td>&minus;29 &lt; &minus;25 (below LB)</td><td><strong style="color:var(--danger);">OUTLIER</strong></td></tr>
+          <tr><td>0, 5, 6, 12, 18, 18, 21, 25, 46</td><td>all within [&minus;25, 55]</td><td>not outliers</td></tr>
+          <tr><td><strong>129</strong></td><td>129 &gt; 55 (above UB)</td><td><strong style="color:var(--danger);">OUTLIER</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Answer: the outliers are &minus;29 (ID&nbsp;1) and 129 (ID&nbsp;11)</strong> &mdash; exactly the two values circled in the marked solution.</p>
+
+      <h4>Marks-earning remarks to add</h4>
+      <ul>
+        <li><strong>State your quartile convention.</strong> &ldquo;Using the exclusive (Tukey) method, excluding the median from each half&rdquo; protects you if the marker used the other convention.</li>
+        <li><strong>Distinguish the two outliers.</strong> &minus;29 months is <em>domain-impossible</em> &mdash; work experience cannot be negative &mdash; so it is a <strong>data error</strong> to be set to NULL or corrected. 129 months (&asymp;&nbsp;10.75&nbsp;years) is <em>statistically extreme but entirely plausible</em>, so it is a <strong>genuine observation</strong> and should be kept and investigated, not deleted. Making this distinction is what separates a 5/5 from a 3/5.</li>
+        <li><strong>Note the effect on the earlier part.</strong> Work experience was not used in Q1(1), so imputation is unaffected &mdash; but if it had been, these outliers would have distorted the fit badly.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Q1(3).</strong> Apply scaling on the weight column to map all weight values to the range [0,&nbsp;1].</span>
+      <span class="marks">5 marks</span></div>
+    <div class="qa-a">
+      <div class="model">FULL WORKED SOLUTION</div>
+
+      <h4>Step 1 &mdash; identify the method</h4>
+      <p>&ldquo;Map to the range [0,&nbsp;1]&rdquo; means <strong>min&ndash;max scaling (normalisation)</strong>. Z-score is wrong here because it is unbounded.</p>
+      <pre class="diagram">        v − min
+  v' = ───────────── × (newmax − newmin) + newmin
+        max − min
+
+  with newmin = 0 and newmax = 1:
+
+        v − min
+  v' = ───────────── × (1 − 0) + 0
+        max − min
+
+        v − min
+  v' = ─────────────
+        max − min</pre>
+
+      <h4>Step 2 &mdash; find min and max</h4>
+      <pre class="diagram">  weights:  94, 54, 63, 55, 93, 45, 63, 41, 19, 27, 42
+
+  min = 19   (ID 9)
+  max = 94   (ID 1)
+  range = max − min = 94 − 19 = 75
+
+        v − 19
+  v' = ────────          ✓ matches the marked working
+          75</pre>
+
+      <h4>Step 3 &mdash; apply to every row</h4>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>ID</th><th>Weight v</th><th>v &minus; 19</th><th>(v &minus; 19) / 75</th><th>Scaled (2 d.p.)</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>94</td><td>75</td><td>75/75</td><td><strong>1.00</strong></td></tr>
+          <tr><td>2</td><td>54</td><td>35</td><td>35/75</td><td>0.47</td></tr>
+          <tr><td>3</td><td>63</td><td>44</td><td>44/75</td><td>0.59</td></tr>
+          <tr><td>4</td><td>55</td><td>36</td><td>36/75</td><td>0.48</td></tr>
+          <tr><td>5</td><td>93</td><td>74</td><td>74/75</td><td>0.99</td></tr>
+          <tr><td>6</td><td>45</td><td>26</td><td>26/75</td><td>0.35</td></tr>
+          <tr><td>7</td><td>63</td><td>44</td><td>44/75</td><td>0.59</td></tr>
+          <tr><td>8</td><td>41</td><td>22</td><td>22/75</td><td>0.29</td></tr>
+          <tr><td>9</td><td>19</td><td>0</td><td>0/75</td><td><strong>0.00</strong></td></tr>
+          <tr><td>10</td><td>27</td><td>8</td><td>8/75</td><td>0.11</td></tr>
+          <tr><td>11</td><td>42</td><td>23</td><td>23/75</td><td>0.31</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>These match the marked values written beside the weight column on the paper (1, 0.46, 0.58, 0.48, 0.98, 0.34, 0.58, 0.29, 0, 0.10, 0.30 &mdash; the paper truncated rather than rounded).</p>
+
+      <h4>Sanity checks that earn marks</h4>
+      <ul>
+        <li>The minimum value maps to exactly <strong>0</strong> and the maximum to exactly <strong>1</strong>. If yours do not, you have the wrong min/max.</li>
+        <li>Equal inputs map to equal outputs (IDs&nbsp;3 and 7 are both 63 &rarr; both 0.59).</li>
+        <li>Order is preserved &mdash; min&ndash;max is a monotone transformation, so the ranking of weights is unchanged.</li>
+      </ul>
+
+      <h4>Remarks worth adding</h4>
+      <ul>
+        <li><strong>This is preprocessing, not cleaning</strong> &mdash; it is done to satisfy an algorithmic requirement, not to correct an error.</li>
+        <li><strong>Outlier sensitivity:</strong> the scaling is anchored on just two observations (19 and 94). One erroneous 500&nbsp;kg entry would compress every real value into the bottom 15% of the range.</li>
+        <li><strong>Leakage:</strong> in a modelling context, min and max must be computed on the training set only and reused on test data. Test values may then fall outside [0,&nbsp;1], which is expected and correct.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>5.2 Variants &mdash; drill the same three procedures</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Variant A.</strong> A column of <em>exam scores</em> reads: 34, 41, 45, 47, 52, 55, 58, 60, 63, 91, 98. Find the IQR fences and identify outliers. Then min&ndash;max scale the column to the range [&minus;1,&nbsp;1].</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">WORKED SOLUTION</div>
+      <h4>Part 1 &mdash; IQR</h4>
+      <pre class="diagram">  Already sorted, n = 11 → median at position 6 → Q2 = 55
+
+  Lower half (1–5):  34, 41, 45, 47, 52   → Q1 = 45
+  Upper half (7–11): 58, 60, 63, 91, 98   → Q3 = 63
+
+  IQR = 63 − 45 = 18
+  LB  = 45 − 1.5(18) = 45 − 27 = 18
+  UB  = 63 + 1.5(18) = 63 + 27 = 90
+
+  Values &lt; 18: none
+  Values &gt; 90: 91 and 98   →  OUTLIERS</pre>
+      <p><em>Interpretation:</em> both are plausible exam scores, not data errors. They should be kept. Note how a tight IQR in the middle of the distribution makes moderately high scores look extreme &mdash; the IQR rule flags <em>distributional</em> unusualness, not invalidity.</p>
+
+      <h4>Part 2 &mdash; min&ndash;max to [&minus;1, 1]</h4>
+      <p>Here the general form matters, because <code>newmin &ne; 0</code>:</p>
+      <pre class="diagram">        v − min
+  v' = ───────────── × (newmax − newmin) + newmin
+        max − min
+
+  min = 34, max = 98, range = 64, newmax − newmin = 1 − (−1) = 2
+
+        v − 34
+  v' = ──────── × 2 − 1
+          64</pre>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>v</th><th>(v&minus;34)/64</th><th>&times;2 &minus; 1</th></tr></thead>
+        <tbody>
+          <tr><td>34</td><td>0.000</td><td><strong>&minus;1.000</strong></td></tr>
+          <tr><td>45</td><td>0.172</td><td>&minus;0.656</td></tr>
+          <tr><td>55</td><td>0.328</td><td>&minus;0.344</td></tr>
+          <tr><td>63</td><td>0.453</td><td>&minus;0.094</td></tr>
+          <tr><td>91</td><td>0.891</td><td>0.781</td></tr>
+          <tr><td>98</td><td>1.000</td><td><strong>1.000</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Check:</strong> min &rarr; &minus;1, max &rarr; +1. If you forget the <code>&times; (newmax &minus; newmin) + newmin</code> tail you get [0,&nbsp;1] instead &mdash; the single commonest error on this question type.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Variant B.</strong> Given <code>x</code> = advertising spend (2, 4, 6, 8, 10) and <code>y</code> = sales (5, 9, 12, 17, 22), with one further observation at <code>x = 7</code> whose <code>y</code> is missing: fit the least-squares line and impute. Then state two reasons this imputation may be misleading.</span>
+      <span class="marks">7 marks</span></div>
+    <div class="qa-a">
+      <div class="model">WORKED SOLUTION</div>
+      <div class="tbl-scroll">
+      <table class="breakdown">
+        <thead><tr><th>x</th><th>y</th><th>xy</th><th>x&sup2;</th></tr></thead>
+        <tbody>
+          <tr><td>2</td><td>5</td><td>10</td><td>4</td></tr>
+          <tr><td>4</td><td>9</td><td>36</td><td>16</td></tr>
+          <tr><td>6</td><td>12</td><td>72</td><td>36</td></tr>
+          <tr><td>8</td><td>17</td><td>136</td><td>64</td></tr>
+          <tr><td>10</td><td>22</td><td>220</td><td>100</td></tr>
+          <tr><td><strong>&Sigma; = 30</strong></td><td><strong>65</strong></td><td><strong>474</strong></td><td><strong>220</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <pre class="diagram">  n = 5
+
+       n·Σxy − Σx·Σy      5(474) − (30)(65)     2370 − 1950      420
+  m = ───────────────  =  ──────────────────  = ─────────────  = ──── = 2.1
+       n·Σx² − (Σx)²       5(220) − (30)²        1100 − 900       200
+
+       Σy − m·Σx      65 − 2.1(30)     65 − 63       2
+  c = ───────────  =  ─────────────  = ─────────  = ─── = 0.4
+            n               5              5         5
+
+  Fitted:  y = 2.1x + 0.4
+
+  Impute at x = 7:   y = 2.1(7) + 0.4 = 14.7 + 0.4 = 15.1</pre>
+      <h4>Two reasons this may be misleading</h4>
+      <ol>
+        <li><strong>It understates uncertainty.</strong> The imputed point sits exactly on the line with zero residual, whereas every observed point has some residual. Any correlation, R&sup2; or standard error computed after imputation is therefore optimistically biased &mdash; the imputation manufactures evidence for the relationship it assumed.</li>
+        <li><strong>It assumes the relationship is real, linear, and applies to the missing case.</strong> If <code>y</code> is missing <em>because</em> of something (e.g. the campaign was pulled early, which is exactly why sales were not recorded), the missingness is informative and the fitted line &mdash; built from campaigns that ran normally &mdash; does not describe this observation at all.</li>
+      </ol>
+      <p><em>Better practice:</em> impute, flag the row with <code>y_was_imputed = true</code>, and run the downstream analysis with and without the imputed row as a stability check.</p>
+    </div>
+  </div>
+
+  <h3>5.3 Conceptual past-paper questions</h3>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span>Differentiate data cleaning from data preprocessing with two examples each, and explain the warning the text attaches to both.</span>
+      <span class="marks">6 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <p><strong>Data cleaning</strong> is modifying <em>raw</em> data so it is unambiguous, well-formatted and readable by computers, <strong>without altering the original files</strong>. Its goal is correcting errors, standardising column names, fixing variable types and eliminating ambiguities. <em>Examples:</em> (i) converting &ldquo;Jan&nbsp;1,&nbsp;2023&rdquo; and &ldquo;2023-01-01&rdquo; to a single date format; (ii) converting the sentinel value &minus;999 into a true NULL so it stops corrupting the mean.</p>
+      <p><strong>Data preprocessing</strong> is modifying <em>clean</em> data to meet a specific <strong>algorithmic requirement</strong>. Its goal is preparing data objects tailored for model execution and statistical analysis. <em>Examples:</em> (i) min&ndash;max scaling weight to [0,&nbsp;1] because a distance-based algorithm would otherwise be dominated by the largest-magnitude column; (ii) one-hot encoding a gender column so no false ordering is implied.</p>
+      <p><strong>The shared warning</strong> applies identically to both: there are <strong>many different possible valid outputs</strong> &mdash; many clean versions of a dataset, many preprocessed versions. Therefore you must <strong>document the judgment calls</strong> you made, and <strong>investigate whether your downstream results are stable</strong> across the reasonable alternatives. This is the Stability principle of PCS applied to data preparation: if your conclusion depends on which defensible cleaning choice you happened to make, the conclusion belongs to you rather than to the data, and must be reported as unstable.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q" onclick="toggleQA(this)"><span class="chev">&#9656;</span>
+      <span><strong>Scenario.</strong> A junior analyst hands you a cleaned file and says &ldquo;I fixed all the problems in Excel &mdash; the dates are consistent now and I removed the outliers&rdquo;. List everything wrong with this, referencing the four best practices.</span>
+      <span class="marks">8 marks</span></div>
+    <div class="qa-a">
+      <div class="model">MODEL ANSWER</div>
+      <h4>1. Violates &ldquo;never overwrite raw data&rdquo;</h4>
+      <p>Editing in Excel almost certainly modified the source file. The raw data no longer exists, so the cleaning cannot be re-derived, checked, or corrected if a mistake is found. Best practice is to write <em>code</em> that transforms a memory-loaded object while the original file stays untouched.</p>
+      <h4>2. Violates &ldquo;encapsulate in functions&rdquo; &mdash; and the process is irreproducible</h4>
+      <p>Manual edits are hard to track. Nobody can tell which cells changed, in what order, or why. This is the primary risk the text identifies with spreadsheet editing, and it directly breaks <strong>Computability</strong>: the analysis cannot be re-run end to end from the raw source.</p>
+      <h4>3. Violates &ldquo;document alternative choices&rdquo;</h4>
+      <p>&ldquo;Fixed the dates&rdquo; hides judgment calls: which format was canonical? How were ambiguous entries like 03/04/2023 resolved &mdash; day-first or month-first? An undocumented resolution here can silently shift thousands of records by months.</p>
+      <h4>4. &ldquo;Removed the outliers&rdquo; is the most serious error</h4>
+      <ul>
+        <li><strong>No method stated.</strong> IQR fences? Z-score threshold? Eyeballing? Each gives a different set.</li>
+        <li><strong>No distinction between error and extreme.</strong> A negative work-experience value is a <em>data error</em> and should become NULL; a genuinely long tenure is a <em>real observation</em> and deleting it discards the most informative row in the dataset.</li>
+        <li><strong>Deletion is not reversible</strong> once the raw file is gone, so the effect of the choice can never be measured.</li>
+      </ul>
+      <h4>5. Violates &ldquo;investigate stability&rdquo;</h4>
+      <p>Because only one cleaned version exists and the raw file is gone, it is now impossible to test whether the downstream conclusion survives alternative reasonable choices. The Stability evidence required by PCS cannot be produced at all.</p>
+      <h4>What to do instead</h4>
+      <p>Recover the raw file from backup. Rewrite the cleaning as a parameterised function &mdash; <code>clean(df, *, date_format, outlier_policy)</code> &mdash; run it under each defensible setting, and report the conclusion together with its stability across them. Flag rather than delete: add an <code>is_outlier</code> column and let the downstream analysis decide.</p>
+    </div>
+  </div>
+
+  <div class="callout exam">
+    <span class="lbl">EXAM STRATEGY FOR NUMERICAL QUESTIONS</span>
+    <p><strong>1.</strong> Write the formula before you substitute anything &mdash; formula marks are awarded separately from arithmetic marks. <strong>2.</strong> Build the &Sigma; table (x, y, xy, x&sup2;) as a table; markers look for it. <strong>3.</strong> Carry full precision, round only at the end, and say so. <strong>4.</strong> State your quartile convention. <strong>5.</strong> Sanity-check: min&rarr;0 and max&rarr;1 after min&ndash;max; imputed values should sit inside the observed range of the target. <strong>6.</strong> Add one sentence of interpretation &mdash; is this outlier an error or a real observation? It is frequently worth a mark on its own.</p>
+  </div>
+</section>
+
+<script>
+const QUIZ = [
+  {tag:"Direct Textbook", q:"What is the defining characteristic of &ldquo;Tidy Data&rdquo;?",
+   o:["All missing values have been replaced with zeros","The data has been normalized to a standard scale","Every variable is a column, and every observation is a row","The dataset contains only numerical variables"],
+   a:2,
+   e:"Tidy data: every variable a column, every observation a row (and each type of observational unit its own table). The other three describe preprocessing outcomes, not tidiness."},
+
+  {tag:"Purpose", q:"Why is it considered best practice to encapsulate your cleaning steps into functions or scripts?",
+   o:["To make the data file size smaller","To ensure the process is reproducible and changes can be tracked","To permanently overwrite the original raw data","To prevent other researchers from seeing the raw data"],
+   a:1,
+   e:"Reproducibility and traceability. &ldquo;Permanently overwrite the original raw data&rdquo; is the exact opposite of the &ldquo;never overwrite raw data&rdquo; rule."},
+
+  {tag:"Tricky Wording", q:"What is the primary risk of manually editing a raw data file in a spreadsheet program like Excel?",
+   o:["Spreadsheets cannot handle numerical data","Manual edits are hard to track, making the cleaning process irreproducible","Spreadsheets automatically delete all missing values","It is illegal to use spreadsheets in data science"],
+   a:1,
+   e:"Irreproducibility. A reviewer cannot tell what changed or why, and the analysis can no longer be re-run from the raw source &mdash; a direct Computability failure."},
+
+  {tag:"Comparison", q:"Which of the following is an example of a data <em>cleaning</em> task rather than preprocessing?",
+   o:["Formulating a domain question","Standardizing inconsistent date formats, e.g. converting &lsquo;Jan 1, 2023&rsquo; and &lsquo;2023-01-01&rsquo; to a single format","Building a random forest model","Min-max scaling a column to [0,1] for a distance-based algorithm"],
+   a:1,
+   e:"Date standardisation corrects an ambiguity in the raw data &mdash; cleaning. Scaling is done to satisfy an algorithm &mdash; preprocessing. Cleaning makes data correct; preprocessing makes it suitable."},
+
+  {tag:"Terminology", q:"Which pair correctly matches the definitions?",
+   o:["Cleaning = modifying clean data for an algorithm; Preprocessing = modifying raw data to be unambiguous","Cleaning = modifying raw data to be unambiguous and well-formatted; Preprocessing = modifying clean data to meet a specific algorithmic requirement","Both mean the same thing","Cleaning applies only to text; preprocessing only to numbers"],
+   a:1,
+   e:"Cleaning operates on raw data and targets correctness; preprocessing operates on already-clean data and targets algorithmic fitness."},
+
+  {tag:"Numerical", q:"For values 5, 9, 12, 18, 30, 44, 90 (n = 7), using the exclusive method, what is the IQR?",
+   o:["21","31","35","39"],
+   a:2,
+   e:"Median (position 4) = 18. Lower half = 5, 9, 12 &rarr; Q1 = 9. Upper half = 30, 44, 90 &rarr; Q3 = 44. IQR = 44 &minus; 9 = <strong>35</strong>."},
+
+  {tag:"Numerical", q:"Continuing the previous question (Q1 = 9, Q3 = 44, IQR = 35), which values are outliers by the 1.5&times;IQR rule?",
+   o:["Only 90","Only 5","90 and 5","None of them"],
+   a:3,
+   e:"LB = 9 &minus; 52.5 = &minus;43.5 and UB = 44 + 52.5 = 96.5. Every value lies inside [&minus;43.5, 96.5], so there are <strong>no outliers</strong> &mdash; 90 looks extreme but a wide IQR produces wide fences. Do the arithmetic, do not eyeball."},
+
+  {tag:"Formula", q:"To map values to the range [0, 1], which formula do you use?",
+   o:["z = (v &minus; &mu;) / &sigma;","v&prime; = (v &minus; min) / (max &minus; min)","v&prime; = v / max","v&prime; = (v &minus; median) / IQR"],
+   a:1,
+   e:"Min&ndash;max scaling. The z-score formula is unbounded and will not land in [0,1]; dividing by max alone fails to map the minimum to 0; and the median/IQR form is robust scaling, also unbounded."},
+
+  {tag:"Numerical", q:"A column has min = 20 and max = 70. What is the min&ndash;max scaled value of 45 mapped to [0, 1]?",
+   o:["0.36","0.50","0.64","0.45"],
+   a:1,
+   e:"(45 &minus; 20)/(70 &minus; 20) = 25/50 = <strong>0.50</strong>. Sanity check: 45 is exactly midway between 20 and 70, so it must scale to exactly 0.5."},
+
+  {tag:"Numerical", q:"Using min = 20, max = 70, map v = 45 to the range [&minus;1, 1] instead.",
+   o:["0.00","0.50","&minus;0.50","1.00"],
+   a:0,
+   e:"v&prime; = (45&minus;20)/50 &times; (1 &minus; (&minus;1)) + (&minus;1) = 0.5 &times; 2 &minus; 1 = <strong>0.00</strong>. The midpoint of the input range maps to the midpoint of the output range. Forgetting the &times;(newmax&minus;newmin)+newmin tail is the commonest error."},
+
+  {tag:"Formula", q:"In the least-squares fit, the slope is given by:",
+   o:["m = (&Sigma;y &minus; &Sigma;x) / n","m = (n&Sigma;xy &minus; &Sigma;x&Sigma;y) / (n&Sigma;x&sup2; &minus; (&Sigma;x)&sup2;)","m = &Sigma;xy / &Sigma;x&sup2;","m = (&Sigma;y &minus; c&Sigma;x) / n"],
+   a:1,
+   e:"That is the standard normal-equation form. The form &ldquo;(&Sigma;y &minus; c&Sigma;x)/n&rdquo; is the <em>intercept</em> formula with m and c swapped &mdash; a very common mix-up under exam pressure."},
+
+  {tag:"Scenario", q:"When fitting the regression line used for imputation, which rows should be included in the fit?",
+   o:["All rows, treating missing targets as zero","Only rows where both the predictor and the target are present","Only rows where the target is missing","All rows, after filling missing targets with the column mean"],
+   a:1,
+   e:"Complete cases only. A row with a missing target carries no information about the relationship; treating it as zero (A) or pre-filling with the mean (D) actively corrupts the fitted line."},
+
+  {tag:"Tricky Wording", q:"What is the main statistical drawback of regression imputation?",
+   o:["It is computationally expensive","Imputed values sit exactly on the fitted line, understating uncertainty and inflating the apparent strength of the relationship","It can only be used on categorical variables","It always produces values outside the observed range"],
+   a:1,
+   e:"Zero residual for every imputed point means any correlation or R&sup2; computed afterwards is optimistically biased. Flag imputed rows and run the analysis with and without them."},
+
+  {tag:"Code Output", q:"In PySpark, <code>StandardScaler(inputCol=&quot;v&quot;, outputCol=&quot;z&quot;)</code> is applied with no other arguments. What does the output contain?",
+   o:["A true z-score: mean 0, standard deviation 1","Values divided by the standard deviation but NOT mean-centred, because withMean defaults to False","Values scaled to the range [0, 1]","An error, because withMean is required"],
+   a:1,
+   e:"<code>withMean</code> defaults to <code>False</code>. You must pass <code>withMean=True</code> for a genuine z-score. A silent, easily-missed difference."},
+
+  {tag:"Exception", q:"Which of the following is NOT one of the four data-cleaning best practices?",
+   o:["Never overwrite raw data","Encapsulate cleaning steps in functions with explicit parameters","Delete all rows containing any missing value before starting","Document alternative choices and investigate stability"],
+   a:2,
+   e:"Blanket deletion is a judgment call with real costs (lost information, bias if missingness is related to the outcome), not a best practice. The four practices are: never overwrite raw, encapsulate in functions, document alternatives, investigate stability."},
+
+  {tag:"Scenario", q:"An IQR analysis flags two values in a work-experience column: &minus;29 months and 129 months. What is the correct treatment?",
+   o:["Delete both rows as outliers","Keep both, since the IQR rule is unreliable","Treat &minus;29 as a data error (set to NULL or correct it) and keep 129 as a genuine extreme observation to investigate","Replace both with the column median"],
+   a:2,
+   e:"Negative experience is domain-impossible &mdash; a data error. 129 months (about 10.75 years) is statistically extreme but entirely plausible &mdash; a real observation, and possibly the most informative row. Distinguishing error from extreme is what earns the mark."},
+];
+</script>
+<footer>
+  <p><strong>DS-3001 Data Analysis and Visualization</strong> &middot; generated study guide &middot; Module 03 · Week 2 · Veridical Data Science Ch.4 · Mid 1 Q1 patterns</p>
+  <p>Built from the local syllabus, lecture decks, set texts and past quiz/mid papers in this folder.
+     Always verify against your own course material before the exam.</p>
+  <p><a href="DAV_00_Index.html">&larr; Back to study hub</a></p>
+</footer>
+</div>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr; TOP</button>
+
+<script>
+/* ============ COLLAPSIBLE ANSWER KEYS ============ */
+function toggleQA(el){ el.parentElement.classList.toggle('open'); }
+function openAllQA(open){
+  document.querySelectorAll('.qa').forEach(function(q){ q.classList.toggle('open', open); });
+}
+
+/* ============ FLASHCARDS ============ */
+function flipCard(el){
+  var flipped = el.classList.toggle('flipped');
+  el.querySelector('.face').innerHTML = flipped ? el.dataset.back : el.dataset.front;
+  el.querySelector('.flip-hint').textContent = flipped ? 'BACK' : 'FRONT';
+}
+function flipAll(open){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    var isFlipped = c.classList.contains('flipped');
+    if(isFlipped !== open) flipCard(c);
+  });
+}
+function shuffleCards(){
+  var grid = document.getElementById('flashGrid');
+  if(!grid) return;
+  var kids = Array.prototype.slice.call(grid.children);
+  for(var i=kids.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = kids[i]; kids[i] = kids[j]; kids[j] = t;
+  }
+  kids.forEach(function(k){ grid.appendChild(k); });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.fcard').forEach(function(c){
+    c.dataset.front = c.querySelector('.face').innerHTML;
+    c.querySelector('.flip-hint').textContent = 'FRONT';
+  });
+});
+
+/* ============ QUIZ ENGINE ============ */
+/* QUIZ is defined per page: [{q, o:[...], a:index, e:"explanation", tag:"category"}] */
+var qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:[] };
+
+function qStart(shuffleIt){
+  /* Always randomise OPTION order so position carries no signal,
+     even when the question order itself is kept. */
+  var pool = QUIZ.map(randomiseOptions);
+  if(shuffleIt) shuffleArr(pool);
+  qState = { i:0, score:0, answered:0, picked:null, submitted:false, pool:pool };
+  qRender();
+}
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function randomiseOptions(q){
+  var idx = q.o.map(function(_,i){ return i; });
+  shuffleArr(idx);
+  return {
+    q: q.q,
+    tag: q.tag,
+    e: q.e,
+    o: idx.map(function(i){ return q.o[i]; }),
+    a: idx.indexOf(q.a)
+  };
+}
+function qRender(){
+  var host = document.getElementById('quizHost');
+  if(!host) return;
+  if(qState.i >= qState.pool.length){ qResults(); return; }
+  var q = qState.pool[qState.i];
+  var total = qState.pool.length;
+  var pct = Math.round((qState.i/total)*100);
+
+  var opts = q.o.map(function(opt,i){
+    var cls = 'option';
+    if(qState.submitted){
+      cls += ' disabled';
+      if(i===q.a) cls += ' correct';
+      else if(i===qState.picked) cls += ' incorrect';
+    }
+    return '<div class="'+cls+'" onclick="qPick('+i+')">'+
+           '<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+opt+'</span></div>';
+  }).join('');
+
+  var fb = '';
+  if(qState.submitted){
+    var ok = qState.picked===q.a;
+    fb = '<div class="feedback '+(ok?'correct':'incorrect')+'">'+
+         '<span class="verdict">'+(ok?'Correct.':'Not quite — answer is '+String.fromCharCode(65+q.a)+'.')+'</span>'+
+         q.e+'</div>';
+  }
+
+  host.innerHTML =
+    '<div class="quiz-bar">'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%;"></div></div>'+
+      '<span class="q-counter">Q '+(qState.i+1)+' / '+total+' &nbsp;&middot;&nbsp; SCORE '+qState.score+'/'+qState.answered+'</span>'+
+    '</div>'+
+    '<div style="margin-bottom:12px;"><span class="badge t">'+(q.tag||'Concept')+'</span></div>'+
+    '<div class="q-card">'+
+      '<div class="q-text"><span class="qn">'+(qState.i+1)+'.</span>'+q.q+'</div>'+
+      '<div class="options">'+opts+'</div>'+
+      fb+
+      '<div style="display:flex;justify-content:flex-end;margin-top:20px;gap:10px;">'+
+        '<button class="primary" id="qBtn" onclick="'+(qState.submitted?'qNext()':'qSubmit()')+'" '+
+          (qState.picked===null?'disabled':'')+'>'+
+          (qState.submitted ? (qState.i+1<total?'Next question':'See results') : 'Submit answer')+
+        '</button>'+
+      '</div>'+
+    '</div>';
+}
+function qPick(i){ if(qState.submitted) return; qState.picked = i; qRender(); }
+function qSubmit(){
+  if(qState.picked===null || qState.submitted) return;
+  qState.submitted = true;
+  qState.answered++;
+  if(qState.picked === qState.pool[qState.i].a) qState.score++;
+  qRender();
+}
+function qNext(){ qState.i++; qState.picked=null; qState.submitted=false; qRender(); }
+function qResults(){
+  var host = document.getElementById('quizHost');
+  var total = qState.answered;
+  var pct = total ? Math.round((qState.score/total)*100) : 0;
+  var verdict = pct>=85 ? 'Exam-ready on this module. Move to the past-paper section below.'
+              : pct>=60 ? 'Solid base — re-read the flashcards for the items you missed, then retake.'
+              : 'Go back to Section 1 and re-read the core notes before retaking this quiz.';
+  host.innerHTML =
+    '<div class="score-block">'+
+      '<div class="score-circle" style="--pct:'+pct+';"><div class="inner">'+
+        '<span class="pct">'+pct+'%</span><span class="lbl">SCORE</span></div></div>'+
+      '<div class="score-meta"><p><strong>'+qState.score+' / '+total+'</strong> correct</p><p>'+verdict+'</p></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+      '<button class="primary" onclick="qStart(true)">Retake (shuffled)</button>'+
+      '<button class="ghost" onclick="qStart(false)">Retake in order</button>'+
+    '</div>';
+}
+
+/* ============ BACK TO TOP ============ */
+window.addEventListener('scroll', function(){
+  document.getElementById('totop').classList.toggle('show', window.scrollY > 600);
+});
+
+/* ============ INIT ============ */
+if (typeof QUIZ !== 'undefined') qStart(false);
+</script>
+</body>
+</html>
